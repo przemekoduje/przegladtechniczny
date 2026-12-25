@@ -9,10 +9,10 @@ const auth = new google.auth.GoogleAuth({
 });
 const calendar = google.calendar({ version: "v3", auth });
 
-const CALENDAR_ID = "przemek.rakotny@gmail.com";
-const BOT_EMAIL = "przemek.rakotny@gmail.com";
-const BOT_PASSWORD = "fjax fevs qlsb etjq";
-const ADMIN_EMAIL = "przemek.rakotny@gmail.com";
+const CALENDAR_ID = process.env.GMAIL_USER || "przemek.rakotny@gmail.com";
+const BOT_EMAIL = process.env.GMAIL_USER || "przemek.rakotny@gmail.com";
+const BOT_PASSWORD = process.env.GMAIL_APP_PASSWORD || "";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "przemek.rakotny@gmail.com";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",

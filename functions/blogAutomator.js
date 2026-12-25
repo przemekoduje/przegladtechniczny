@@ -13,9 +13,9 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY || "dummy_key_for_firebase_deploy"
 });
 
-const BOT_EMAIL = "przemek.rakotny@gmail.com";
-const BOT_PASSWORD = "fjax fevs qlsb etjq";
-const ADMIN_EMAIL = "przemek.rakotny@gmail.com";
+const BOT_EMAIL = process.env.GMAIL_USER || "przemek.rakotny@gmail.com";
+const BOT_PASSWORD = process.env.GMAIL_APP_PASSWORD || "";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "przemek.rakotny@gmail.com";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",

@@ -13,9 +13,9 @@ const axios = require("axios");
 require("dotenv").config({ path: path.resolve(__dirname, ".env") });
 const nodemailer = require("nodemailer");
 
-const BOT_EMAIL = "przemek.rakotny@gmail.com";
-const BOT_PASSWORD = "fjax fevs qlsb etjq";
-const ADMIN_EMAIL = "przemek.rakotny@gmail.com";
+const BOT_EMAIL = process.env.GMAIL_USER || "przemek.rakotny@gmail.com";
+const BOT_PASSWORD = process.env.GMAIL_APP_PASSWORD || "";
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "przemek.rakotny@gmail.com";
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
