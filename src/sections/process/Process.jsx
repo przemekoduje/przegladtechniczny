@@ -29,7 +29,7 @@ const processSteps = [
         data: [
             { label: "STATUS", value: "EWALUACJA" },
             { label: "NORMA", value: "PN-EN 1990" },
-            { label: "CZAS", value: "48H" }
+            { label: "CZAS", value: "1H" }
         ]
     },
     {
