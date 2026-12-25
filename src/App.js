@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, Suspense, lazy } from "react";
 
 import {
   BrowserRouter as Router,
@@ -10,31 +10,11 @@ import {
 } from "react-router-dom";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 
-// --- IMPORTY STRON I KOMPONENTÓW ---
+// --- IMPORTY KRYTYCZNE (STRONA GŁÓWNA I LAYOUT) ---
 import Home from "./routes/Home/Home";
-import Login from "./components/Login/Login";
-import AdminRoute from "./components/AdminRoute/AdminRoute";
-import SignUp from "./components/SignUp/SignUp";
-import PrzewodnikOcena from "./routes/Landingi/PrzewodnikOcena/PrzewodnikOcena";
-import BlogDB from "./routes/BlogDB/BlogDB";
-import AdminPanel from "./routes/AdminPanel/AdminPanel";
-import UserDashboard from "./routes/UserDashboard/UserDashboard";
-import PrzegladB from "./routes/PrzegladB/PrzegladB";
-import PrzegladG from "./routes/PrzegladG/PrzegladG";
-import PrzegladE from "./routes/PrzegladE/PrzegladE";
-import PrzegladW from "./routes/PrzegladW/PrzegladW";
 import Layout from "./layouts/Layout";
-import FormLanding from "./routes/FormLanding/FormLanding";
-import Terms from "./routes/legal/Terms.jsx";
-import PrivacyPolicy from "./routes/legal/PrivacyPolicy.jsx";
-import SingleBlogPost from "./routes/SingleBlogPost/SingleBlogPost";
-import ThankYouPage from "./routes/ThankYouPage/ThankYouPage";
-import OrderStatusPage from "./routes/OrderStatusPage/OrderStatusPage";
-
-// --- NOWE IMPORTY DLA MIAST I LANDINGÓW ---
-import CityLandingPage from "./routes/CityLandingPage/CityLandingPage"; // Twój nowy komponent
-import { citiesData } from "./helpers/citiesData"; // Dane miast do generowania ścieżek
-import AggressiveLanding from "./routes/AggressiveLanding/AggressiveLanding"; // Sprzedażowy landing page
+import AdminRoute from "./components/AdminRoute/AdminRoute";
+import { citiesData } from "./helpers/citiesData";
 import CookieConsent from "./components/CookieConsent/CookieConsent";
 import MyOrderSideBanner from "./components/MyOrderSideBanner/MyOrderSideBanner";
 import {
@@ -43,6 +23,26 @@ import {
   initGlobalLinkTracking,
   useScrollDepthTracker,
 } from "./utils/analytics";
+
+// --- LAZY-LOADED PODSTRONY (CODE SPLITTING: Quill, Recharts, podstrony usług i bloga) ---
+const Login = lazy(() => import("./components/Login/Login"));
+const SignUp = lazy(() => import("./components/SignUp/SignUp"));
+const PrzewodnikOcena = lazy(() => import("./routes/Landingi/PrzewodnikOcena/PrzewodnikOcena"));
+const BlogDB = lazy(() => import("./routes/BlogDB/BlogDB"));
+const AdminPanel = lazy(() => import("./routes/AdminPanel/AdminPanel"));
+const UserDashboard = lazy(() => import("./routes/UserDashboard/UserDashboard"));
+const PrzegladB = lazy(() => import("./routes/PrzegladB/PrzegladB"));
+const PrzegladG = lazy(() => import("./routes/PrzegladG/PrzegladG"));
+const PrzegladE = lazy(() => import("./routes/PrzegladE/PrzegladE"));
+const PrzegladW = lazy(() => import("./routes/PrzegladW/PrzegladW"));
+const FormLanding = lazy(() => import("./routes/FormLanding/FormLanding"));
+const Terms = lazy(() => import("./routes/legal/Terms.jsx"));
+const PrivacyPolicy = lazy(() => import("./routes/legal/PrivacyPolicy.jsx"));
+const SingleBlogPost = lazy(() => import("./routes/SingleBlogPost/SingleBlogPost"));
+const ThankYouPage = lazy(() => import("./routes/ThankYouPage/ThankYouPage"));
+const OrderStatusPage = lazy(() => import("./routes/OrderStatusPage/OrderStatusPage"));
+const CityLandingPage = lazy(() => import("./routes/CityLandingPage/CityLandingPage"));
+const AggressiveLanding = lazy(() => import("./routes/AggressiveLanding/AggressiveLanding"));
 
 function BlogSlugRedirect() {
   const { slug } = useParams();
@@ -133,6 +133,7 @@ function AppContent() {
   return (
     <div className={`App ${isFullWidthPage ? "full-width" : ""}`}>
       <ScrollToTop />
+      <Suspense fallback={<div style={{ minHeight: "100vh", background: "#f8fafc" }} />}>
       <Routes>
         {/* --- STRONA GŁÓWNA --- */}
         <Route
@@ -270,6 +271,7 @@ function AppContent() {
         {/* --- FALLBACK 404 --- */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
       <MyOrderSideBanner />
       <CookieConsent />
     </div>

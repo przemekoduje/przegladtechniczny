@@ -1,4 +1,4 @@
-import React, { useState, Suspense, lazy } from "react";
+import React, { useState, useEffect, useRef, Suspense, lazy } from "react";
 import "./CityListBanner.scss";
 import { useNavigate, Link } from "react-router-dom";
 import { citiesData } from "../../helpers/citiesData";
@@ -10,7 +10,29 @@ const CityListBanner = () => {
   const allCities = citiesData.map((c) => c.name);
 
   const [hoveredCity, setHoveredCity] = useState(null);
+  const [shouldLoadMap, setShouldLoadMap] = useState(false);
+  const mapContainerRef = useRef(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!el || shouldLoadMap) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoadMap(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoadMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoadMap]);
 
   const handleCityClick = (slug) => {
     if (slug) {
@@ -67,14 +89,18 @@ const CityListBanner = () => {
           </div>
 
           {/* PRAWA STRONA: Mapa 3D */}
-          <div className="city-map-side">
-            <Suspense fallback={<div className="map-loading-placeholder" style={{ minHeight: "260px", width: "100%" }}></div>}>
-              <SilesiaMapGL
-                hoveredCity={hoveredCity}
-                onCityHover={setHoveredCity}
-                onCityClick={handleCityClick}
-              />
-            </Suspense>
+          <div className="city-map-side" ref={mapContainerRef}>
+            {shouldLoadMap ? (
+              <Suspense fallback={<div className="map-loading-placeholder" style={{ minHeight: "260px", width: "100%" }}></div>}>
+                <SilesiaMapGL
+                  hoveredCity={hoveredCity}
+                  onCityHover={setHoveredCity}
+                  onCityClick={handleCityClick}
+                />
+              </Suspense>
+            ) : (
+              <div className="map-loading-placeholder" style={{ minHeight: "260px", width: "100%" }}></div>
+            )}
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import React, { useState, Suspense, lazy } from "react";
+import React, { useState, useEffect, useRef, Suspense, lazy } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin } from "lucide-react";
 import iconMining from "../../assets/mining-risk-icon.png";
@@ -43,6 +43,28 @@ const LocalContext = ({
 }) => {
   const navigate = useNavigate();
   const [hoveredCityMap, setHoveredCityMap] = useState(null);
+  const [shouldLoadMap, setShouldLoadMap] = useState(false);
+  const mapContainerRef = useRef(null);
+
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!el || shouldLoadMap) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoadMap(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoadMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoadMap]);
 
   const handleCityClick = (slug) => {
     if (slug) {
@@ -67,22 +89,26 @@ const LocalContext = ({
             <p className="local-description">{description}</p>
           </div>
 
-          <div className="local-map-visual">
-            <Suspense fallback={<div className="map-loading-placeholder" style={{ minHeight: "260px", width: "100%" }}></div>}>
-              <SilesiaMapGL
-                hoveredCity={hoveredCityMap || city} // Podświetlamy hover, a jak brak to obecne miasto
-                onCityHover={setHoveredCityMap}
-                onCityClick={handleCityClick}
-                interactive={true} // Włączamy interakcję (klik, hover)
-                initialViewState={{
-                  longitude: 18.90, // Lekko przesunięte, żeby pasowało do układu
-                  latitude: 50.28,
-                  zoom: 8.5,
-                  pitch: 45,
-                  bearing: 0
-                }}
-              />
-            </Suspense>
+          <div className="local-map-visual" ref={mapContainerRef}>
+            {shouldLoadMap ? (
+              <Suspense fallback={<div className="map-loading-placeholder" style={{ minHeight: "260px", width: "100%" }}></div>}>
+                <SilesiaMapGL
+                  hoveredCity={hoveredCityMap || city} // Podświetlamy hover, a jak brak to obecne miasto
+                  onCityHover={setHoveredCityMap}
+                  onCityClick={handleCityClick}
+                  interactive={true} // Włączamy interakcję (klik, hover)
+                  initialViewState={{
+                    longitude: 18.90, // Lekko przesunięte, żeby pasowało do układu
+                    latitude: 50.28,
+                    zoom: 8.5,
+                    pitch: 45,
+                    bearing: 0
+                  }}
+                />
+              </Suspense>
+            ) : (
+              <div className="map-loading-placeholder" style={{ minHeight: "260px", width: "100%" }}></div>
+            )}
           </div>
         </div>
 

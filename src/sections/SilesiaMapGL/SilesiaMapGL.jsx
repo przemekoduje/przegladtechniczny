@@ -37,11 +37,8 @@ const SilesiaMapGL = ({ hoveredCity, onCityHover, onCityClick }) => {
         type: 'fill', // WAŻNE: Fill, nie Line
         paint: {
             'fill-color': '#000000',     // Czarny cień
-            'fill-opacity': 0.4,         // Półprzezroczysty
-            'fill-translate': [15, 20],  // Przesunięcie cienia (w dół i w prawo)
-            'fill-blur': 2               // Lekkie rozmycie krawędzi
-            // Uwaga: blur działa najlepiej, gdy polygon jest prosty. 
-            // Jeśli cień jest "ostry", można zwiększyć translate.
+            'fill-opacity': 0.28,        // Półprzezroczysty
+            'fill-translate': [12, 16]   // Przesunięcie cienia (w dół i w prawo)
         }
     };
 
