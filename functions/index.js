@@ -335,8 +335,23 @@ const isRealClientEmail = (email) =>
 
 const formatPolishDate = (dateStr) => {
   if (!dateStr) return "Do ustalenia";
-  const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return dateStr;
+  const str = String(dateStr).trim();
+
+  // Daty z <input type="datetime-local"> (np. "2026-12-28T10:00") są już w czasie polskim —
+  // bez sufiksu strefy serwer Cloud Functions (UTC) interpretowałby je jako UTC i dodawał +1h/+2h!
+  const naiveMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::\d{2})?$/);
+  if (naiveMatch) {
+    const [, year, month, day, hour, minute] = naiveMatch;
+    const noonUtc = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), 12, 0, 0));
+    const weekday = noonUtc.toLocaleDateString("pl-PL", {
+      weekday: "long",
+      timeZone: "UTC",
+    });
+    return `${weekday}, ${day}.${month}.${year}, ${hour}:${minute}`;
+  }
+
+  const d = new Date(str);
+  if (isNaN(d.getTime())) return str;
   return d.toLocaleString("pl-PL", {
     timeZone: "Europe/Warsaw",
     weekday: "long",
