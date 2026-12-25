@@ -11,7 +11,8 @@ const firebaseConfig = {
     projectId: "przegladtechniczny-6b336",
     storageBucket: "przegladtechniczny-6b336.firebasestorage.app",
     messagingSenderId: "390111216383",
-    appId: "1:390111216383:web:7adf0275431877706042ca"
+    appId: "1:390111216383:web:7adf0275431877706042ca",
+    measurementId: "G-032BEY0YZ9"
   };
 
 // Inicjalizacja Firebase

@@ -2,7 +2,10 @@ import React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async'; // 1. Import biblioteki
 import App from './App';
+import { initWebVitalsTracking } from './utils/analytics';
 import "./styles/global.scss";
+
+initWebVitalsTracking();
 
 const container = document.getElementById("root");
 

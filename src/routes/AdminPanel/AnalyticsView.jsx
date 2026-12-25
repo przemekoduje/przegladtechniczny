@@ -17,7 +17,8 @@ import {
     Pie,
     Cell
 } from 'recharts';
-import { Activity, Clock, Users, Calendar, Shield, Trash2, Plus } from 'lucide-react';
+import { Activity, Clock, Users, Calendar, Shield, Trash2, Plus, ExternalLink, CheckCircle2 } from 'lucide-react';
+import { GA_MEASUREMENT_ID } from '../../utils/analytics';
 import './analyticsView.scss';
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#a855f7', '#ef4444'];
@@ -171,6 +172,52 @@ export default function AnalyticsView() {
 
     return (
         <div className="analytics-view">
+            <div
+                style={{
+                    background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
+                    color: '#f8fafc',
+                    borderRadius: '12px',
+                    padding: '18px 22px',
+                    marginBottom: '20px',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '16px',
+                }}
+            >
+                <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                        <CheckCircle2 size={18} color="#22c55e" />
+                        <strong style={{ fontSize: '15px' }}>Google Analytics 4 podłączone (Desktop + Mobile /m/)</strong>
+                    </div>
+                    <p style={{ margin: 0, fontSize: '13px', color: '#cbd5e1' }}>
+                        Measurement ID: <code style={{ background: 'rgba(255,255,255,0.1)', padding: '2px 6px', borderRadius: '4px', color: '#fb923c' }}>{GA_MEASUREMENT_ID}</code>
+                        {' • '}Consent Mode v2 (RODO){' • '}SPA Pageviews{' • '}Zdarzenia: <code>generate_lead</code>, <code>phone_click</code>, <code>cta_click</code>, <code>form_step</code>, <code>scroll_depth</code>, <code>web_vitals</code>
+                    </p>
+                </div>
+                <a
+                    href="https://analytics.google.com/analytics/web/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        background: '#f97316',
+                        color: '#fff',
+                        padding: '9px 14px',
+                        borderRadius: '8px',
+                        fontWeight: 600,
+                        fontSize: '13px',
+                        textDecoration: 'none',
+                    }}
+                >
+                    <span>Otwórz Google Analytics</span>
+                    <ExternalLink size={15} />
+                </a>
+            </div>
+
             <div className="analytics-overview-cards">
                 <div className="stat-card">
                     <div className="stat-icon"><Users size={24} /></div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './StickyOrderBar.scss';
 import OrderButton from '../OrderButton/OrderButton';
+import { trackCtaClick } from '../../utils/analytics';
 
 export default function StickyOrderBar() {
     const [isVisible, setIsVisible] = useState(false);
@@ -25,6 +26,7 @@ export default function StickyOrderBar() {
     }, []);
 
     const handleOrderClick = () => {
+        trackCtaClick("UMÓW PRZEGLĄD", "sticky_order_bar", "#inspection-form");
         setIsGenerating(true);
         setProgress(0);
 

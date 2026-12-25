@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { db } from "../../../firebase";
 import { collection, addDoc, Timestamp } from "firebase/firestore";
+import { trackGenerateLead, getAttribution } from "../../../utils/analytics";
 import "./AggressiveHero.scss";
 
 // Icons
@@ -41,7 +42,16 @@ const AggressiveHero = () => {
                 city,
                 consentType: "Ogólna zgoda na kontakt w celu ofertowym",
                 consentGrantedAt: Timestamp.now(),
-                source: "AggressiveHero Landing Page"
+                source: "AggressiveHero Landing Page",
+                attribution: getAttribution()
+            });
+
+            trackGenerateLead({
+                formName: "aggressive_landing_hero",
+                value: 350,
+                city,
+                propertyType: "landing_lead",
+                services: ["przeglad_budowlany"]
             });
 
             navigate("/dziekuje");

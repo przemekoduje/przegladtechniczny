@@ -6,6 +6,7 @@ import OrderButton from "../../components/OrderButton/OrderButton";
 import MainFooter from "../../components/MainFooter/MainFooter";
 import AnimatedText from "../../components/animations/AnimatedText";
 import MagneticButton from "../../components/animations/MagneticButton";
+import { trackCtaClick } from "../../utils/analytics";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -45,6 +46,7 @@ export default function Main({ user, customCity }) {
   }, []);
 
   const scrollToInspectionForm = () => {
+    trackCtaClick("Umów przegląd", customCity ? `hero_${customCity}` : "hero_main", "#inspection-form");
     const formSection = document.getElementById("inspection-form");
     if (formSection) {
       formSection.scrollIntoView({ behavior: "smooth" });

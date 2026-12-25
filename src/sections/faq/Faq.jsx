@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import "./faq.scss";
 import { faqs } from "./faqs";
+import { trackFaqExpand } from "../../utils/analytics";
 
 const QAItem = ({ faq, index, isSmallScreen }) => {
   const [isOpen, setIsOpen] = useState(!isSmallScreen);
@@ -38,7 +39,11 @@ const QAItem = ({ faq, index, isSmallScreen }) => {
 
   const toggleAnswer = () => {
     if (isSmallScreen) {
-      setIsOpen(!isOpen);
+      const nextState = !isOpen;
+      setIsOpen(nextState);
+      if (nextState) {
+        trackFaqExpand(faq.question, index);
+      }
     }
   };
 

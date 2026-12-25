@@ -34,10 +34,24 @@ import ThankYouPage from "./routes/ThankYouPage/ThankYouPage";
 import CityLandingPage from "./routes/CityLandingPage/CityLandingPage"; // Twój nowy komponent
 import { citiesData } from "./helpers/citiesData"; // Dane miast do generowania ścieżek
 import AggressiveLanding from "./routes/AggressiveLanding/AggressiveLanding"; // Sprzedażowy landing page
+import CookieConsent from "./components/CookieConsent/CookieConsent";
+import {
+  trackPageView,
+  captureAttribution,
+  initGlobalLinkTracking,
+  useScrollDepthTracker,
+} from "./utils/analytics";
 
 function BlogSlugRedirect() {
   const { slug } = useParams();
   return <Navigate to={`/blog/${slug}`} replace />;
+}
+
+function RedirectToMobile() {
+  useEffect(() => {
+    window.location.href = `/m/${window.location.search || ""}`;
+  }, []);
+  return null;
 }
 
 function ScrollToTop() {
@@ -61,10 +75,28 @@ function AppContent() {
 
   const location = useLocation();
 
+  useScrollDepthTracker(location.pathname);
+
   useEffect(() => {
-    import('./utils/analytics').then(({ trackPageView }) => {
-      trackPageView();
-    });
+    captureAttribution();
+    initGlobalLinkTracking();
+  }, []);
+
+  useEffect(() => {
+    trackPageView(`${location.pathname}${location.search}`);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const isMobileDevice = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (window.innerWidth <= 768 && 'ontouchstart' in window);
+    const searchParams = new URLSearchParams(window.location.search);
+    if (searchParams.get('forceDesktop') === 'true') {
+      sessionStorage.setItem('forceDesktop', 'true');
+    }
+    const forceDesktop = sessionStorage.getItem('forceDesktop') === 'true';
+
+    if (isMobileDevice && !forceDesktop && location.pathname === '/') {
+      window.location.href = `/m/${window.location.search || ""}`;
+    }
   }, [location.pathname]);
 
   const isFullWidthPage = [
@@ -221,9 +253,15 @@ function AppContent() {
         <Route path="/regulamin" element={<Terms />} />
         <Route path="/polityka-prywatnosci" element={<PrivacyPolicy />} />
 
+        {/* --- DEDYKOWANA INSTANCJA MOBILNA --- */}
+        <Route path="/m" element={<RedirectToMobile />} />
+        <Route path="/m/*" element={<RedirectToMobile />} />
+        <Route path="/mobile" element={<RedirectToMobile />} />
+
         {/* --- FALLBACK 404 --- */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <CookieConsent />
     </div>
   );
 }

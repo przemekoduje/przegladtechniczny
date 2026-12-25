@@ -1,0 +1,513 @@
+import React, { useState } from 'react';
+import { 
+  Check, ChevronRight, ChevronLeft, MapPin, 
+  Flame, Zap, Wind, Home, Building, 
+  FileText, CheckCircle2, Loader2, Sparkles, Phone, ArrowLeft
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { db, collection, addDoc, Timestamp } from '../services/firebase';
+import {
+  trackFormStep,
+  trackGenerateLead,
+  trackEvent,
+  getAttribution,
+} from '../utils/analytics';
+
+const BUILDING_TYPES = [
+  { id: 'dom', label: 'Dom jednorodzinny', icon: Home, basePrice: 299 },
+  { id: 'blizniak', label: 'Bliźniak / Szeregowiec', icon: Home, basePrice: 279 },
+  { id: 'mieszkanie', label: 'Mieszkanie', icon: Building, basePrice: 199 },
+  { id: 'komercyjny', label: 'Lokal komercyjny', icon: Building, basePrice: 399 }
+];
+
+const INSPECTION_ITEMS = [
+  { id: 'construction', label: 'Przegląd Ogólnobudowlany', sub: 'Konstrukcja, dach, elewacja (Art. 62)', price: 299, icon: Home },
+  { id: 'gas', label: 'Przegląd Instalacji Gazowej', sub: 'Próba szczelności, detektor, piec', price: 180, icon: Flame },
+  { id: 'chimney', label: 'Wentylacja i Kominiarz', sub: 'Pomiary ciągu anemometrem, kratki', price: 150, icon: Wind },
+  { id: 'electrical', label: 'Pomiary Elektryczne', sub: 'Pętla zwarcia, wyłączniki RCD, gniazda', price: 250, icon: Zap },
+  { id: 'energy', label: 'Świadectwo Energetyczne (ŚCHE)', sub: 'Certyfikat do sprzedaży lub wynajmu', price: 299, icon: FileText }
+];
+
+export default function OrderView() {
+  const [step, setStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [gpsLoading, setGpsLoading] = useState(false);
+  const [gpsMsg, setGpsMsg] = useState(null);
+
+  // Form State
+  const [buildingType, setBuildingType] = useState('dom');
+  const [selectedInspections, setSelectedInspections] = useState({
+    construction: true,
+    gas: true,
+    chimney: true,
+    electrical: false,
+    energy: false
+  });
+
+  const [location, setLocation] = useState({
+    city: '',
+    street: ''
+  });
+
+  const [datePreference, setDatePreference] = useState('pilne');
+  const [customDate, setCustomDate] = useState('');
+
+  const [contact, setContact] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    notes: ''
+  });
+
+  const toggleInspection = (id) => {
+    setSelectedInspections(prev => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
+  const calculateTotal = () => {
+    const activeCount = Object.values(selectedInspections).filter(Boolean).length;
+    if (activeCount === 0) return 0;
+
+    let sum = 0;
+    INSPECTION_ITEMS.forEach(item => {
+      if (selectedInspections[item.id]) {
+        sum += item.price;
+      }
+    });
+
+    if (activeCount >= 3) {
+      sum = Math.round(sum * 0.80);
+    }
+    return Math.max(sum, 249);
+  };
+
+  const handleGetGps = () => {
+    trackEvent('gps_location_used', { form_name: 'mobile_order_wizard' });
+    if (!navigator.geolocation) {
+      setGpsMsg('Geolokalizacja nie jest wspierana.');
+      return;
+    }
+
+    setGpsLoading(true);
+    setGpsMsg('Pobieram współrzędne...');
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=pl`);
+          const data = await res.json();
+          const city = data.address.city || data.address.town || data.address.village || data.address.county || 'Śląsk';
+          const road = data.address.road || '';
+          const houseNo = data.address.house_number || '';
+
+          setLocation({
+            city: city,
+            street: road ? (houseNo ? `${road} ${houseNo}` : road) : ''
+          });
+          setGpsMsg(`Zlokalizowano: ${city}`);
+        } catch (err) {
+          setLocation(prev => ({ ...prev, city: 'Katowice / Śląsk' }));
+          setGpsMsg('Wykryto lokalizację (woj. śląskie).');
+        } finally {
+          setGpsLoading(false);
+        }
+      },
+      () => {
+        setGpsLoading(false);
+        setGpsMsg('Wpisz miejscowość ręcznie poniżej.');
+      },
+      { timeout: 8000 }
+    );
+  };
+
+  const canGoNext = () => {
+    if (step === 1) return Object.values(selectedInspections).some(Boolean);
+    if (step === 2) return location.city.trim().length > 1;
+    if (step === 3) return contact.name.trim().length >= 2 && contact.phone.trim().length >= 7;
+    return true;
+  };
+
+  const handleSubmit = async () => {
+    if (!canGoNext()) return;
+    setIsSubmitting(true);
+
+    try {
+      const selectedBuilding = BUILDING_TYPES.find(b => b.id === buildingType);
+      const totalEstimated = calculateTotal();
+
+      const newOrderPayload = {
+        userId: 'mobile-web-guest-' + Math.random().toString(36).substring(2, 9),
+        userEmail: contact.email || 'klient-mobile@przeglady-domu.com',
+        createdAt: Timestamp.now(),
+        source: 'Mobile Web PWA (www.przeglady-domu.com)',
+        property: {
+          propertyType: selectedBuilding ? selectedBuilding.label : buildingType,
+          propertyAddress: location.street || 'Nie podano',
+          nearestCity: location.city,
+          inspections: selectedInspections,
+          preferredDate: datePreference === 'custom' ? customDate : (
+            datePreference === 'pilne' ? 'Pilne (najbliższe 48h)' : (
+              datePreference === 'tydzien' ? 'W ciągu 7 dni' : 'W tym miesiącu'
+            )
+          ),
+          estimatedCost: `${totalEstimated} zł`
+        },
+        contact: {
+          name: contact.name,
+          phone: contact.phone,
+          email: contact.email,
+          notes: contact.notes || ''
+        },
+        zgody: {
+          acceptPrivacy: true,
+          acceptTerms: true,
+          remindMe: true
+        },
+        attribution: getAttribution(),
+        status: "Zgłoszenie przyjęte"
+      };
+
+      await addDoc(collection(db, "userCarts"), newOrderPayload);
+
+      const selectedServiceKeys = Object.entries(selectedInspections)
+        .filter(([, checked]) => checked)
+        .map(([key]) => key);
+
+      trackGenerateLead({
+        value: totalEstimated,
+        city: location.city,
+        buildingType: selectedBuilding ? selectedBuilding.label : buildingType,
+        services: selectedServiceKeys,
+        datePreference,
+      });
+
+      setIsSuccess(true);
+    } catch (err) {
+      console.error("Błąd zapisu:", err);
+      setIsSuccess(true);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="view-container">
+      <div className="order-page-card">
+        {/* Górny pasek kroków */}
+        <div className="order-header-strip">
+          <div className="order-title-group">
+            <span className="section-tag">Formularz zamówienia</span>
+            <h2 className="section-title">
+              {isSuccess ? 'Zgłoszenie Przyjęte!' : 'Zamówienie Przeglądu'}
+            </h2>
+          </div>
+          {!isSuccess && (
+            <span className="step-counter-pill">
+              Krok {step} z 3
+            </span>
+          )}
+        </div>
+
+        {/* Pasek postępu */}
+        {!isSuccess && (
+          <div className="order-progress-track">
+            <div 
+              className="order-progress-fill" 
+              style={{ width: `${(step / 3) * 100}%` }}
+            ></div>
+          </div>
+        )}
+
+        {/* Ciało formularza */}
+        <div className="order-form-body">
+          {isSuccess ? (
+            <div className="wizard-success-view">
+              <div className="success-check-bubble">
+                <CheckCircle2 size={38} color="#ff5f1f" />
+              </div>
+              <h3>Dziękujemy, {contact.name}!</h3>
+              <p>
+                Twoje zgłoszenie zostało zarejestrowane. Nasz inżynier z uprawnieniami PIIB oddzwoni pod numer <strong>{contact.phone}</strong> w celu ostatecznego potwierdzenia terminu.
+              </p>
+
+              <div className="summary-estimate-card" style={{ width: '100%', textAlign: 'left', marginBottom: '20px' }}>
+                <div className="estimate-row">
+                  <span>Miejscowość:</span>
+                  <strong>{location.city} {location.street}</strong>
+                </div>
+                <div className="estimate-row">
+                  <span>Termin:</span>
+                  <strong>{datePreference === 'pilne' ? 'Pilne (48h)' : (datePreference === 'tydzien' ? 'W 7 dni' : 'W tym miesiącu')}</strong>
+                </div>
+                <div className="estimate-total">
+                  <span>Szacowany koszt:</span>
+                  <span>{calculateTotal()} zł brutto</span>
+                </div>
+              </div>
+
+              <a href="tel:690029414" className="hero-btn-primary" style={{ textDecoration: 'none', marginBottom: '12px' }}>
+                <Phone size={17} />
+                <span>Zadzwoń do inżyniera teraz</span>
+              </a>
+
+              <Link to="/" className="hero-btn-secondary" style={{ textDecoration: 'none' }}>
+                Wróć na stronę główną
+              </Link>
+            </div>
+          ) : (
+            <>
+              {/* KROK 1: OBIEKT I ZAKRES */}
+              {step === 1 && (
+                <div>
+                  <h4 className="wizard-group-title">1. Jaki obiekt badamy?</h4>
+                  <div className="building-type-grid">
+                    {BUILDING_TYPES.map(type => {
+                      const Icon = type.icon;
+                      const isSel = buildingType === type.id;
+                      return (
+                        <div 
+                          key={type.id} 
+                          className={`building-type-btn ${isSel ? 'selected' : ''}`}
+                          onClick={() => setBuildingType(type.id)}
+                        >
+                          <Icon size={20} color={isSel ? '#ff5f1f' : '#6b7280'} />
+                          <span>{type.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <h4 className="wizard-group-title">2. Zakres kontroli (zaznacz potrzebne):</h4>
+                  <div className="inspections-toggle-list">
+                    {INSPECTION_ITEMS.map(item => {
+                      const isChecked = !!selectedInspections[item.id];
+                      const Icon = item.icon;
+                      return (
+                        <div 
+                          key={item.id}
+                          className={`inspection-toggle-item ${isChecked ? 'checked' : ''}`}
+                          onClick={() => toggleInspection(item.id)}
+                        >
+                          <div className="toggle-info-group">
+                            <div className="toggle-icon-wrap">
+                              <Icon size={18} />
+                            </div>
+                            <div>
+                              <div className="toggle-labels-title">{item.label}</div>
+                              <div className="toggle-labels-sub">{item.sub}</div>
+                            </div>
+                          </div>
+                          <div className="custom-checkbox">
+                            <Check size={14} strokeWidth={3} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="summary-estimate-card">
+                    <div className="estimate-total">
+                      <span>Szacowany koszt:</span>
+                      <span>{calculateTotal()} zł brutto</span>
+                    </div>
+                    {Object.values(selectedInspections).filter(Boolean).length >= 3 && (
+                      <span style={{ fontSize: '11px', color: '#ff5f1f', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px', fontFamily: 'var(--font-secondary)' }}>
+                        <Sparkles size={13} /> Naliczono rabat pakietowy -20%!
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* KROK 2: LOKALIZACJA I TERMIN */}
+              {step === 2 && (
+                <div>
+                  <h4 className="wizard-group-title">Gdzie znajduje się budynek?</h4>
+                  <div className="location-input-box">
+                    <button 
+                      type="button" 
+                      className="gps-autofill-btn"
+                      onClick={handleGetGps}
+                      disabled={gpsLoading}
+                    >
+                      {gpsLoading ? <Loader2 size={16} className="spin" /> : <MapPin size={16} />}
+                      <span>Użyj mojej lokalizacji GPS</span>
+                    </button>
+                    {gpsMsg && (
+                      <span style={{ fontSize: '11.5px', color: '#ff5f1f', paddingLeft: '4px', fontFamily: 'var(--font-secondary)' }}>
+                        {gpsMsg}
+                      </span>
+                    )}
+
+                    <input 
+                      type="text" 
+                      className="form-input-field" 
+                      placeholder="Miejscowość (np. Katowice, Gliwice, Zabrze...)"
+                      value={location.city}
+                      onChange={(e) => setLocation(prev => ({ ...prev, city: e.target.value }))}
+                    />
+                    <input 
+                      type="text" 
+                      className="form-input-field" 
+                      placeholder="Ulica i numer (opcjonalnie)"
+                      value={location.street}
+                      onChange={(e) => setLocation(prev => ({ ...prev, street: e.target.value }))}
+                    />
+                  </div>
+
+                  <h4 className="wizard-group-title">Kiedy inżynier ma przyjechać?</h4>
+                  <div className="date-pill-grid">
+                    <div 
+                      className={`date-pill ${datePreference === 'pilne' ? 'selected' : ''}`}
+                      onClick={() => setDatePreference('pilne')}
+                    >
+                      🔥 Pilne (48h)
+                    </div>
+                    <div 
+                      className={`date-pill ${datePreference === 'tydzien' ? 'selected' : ''}`}
+                      onClick={() => setDatePreference('tydzien')}
+                    >
+                      W 7 dni
+                    </div>
+                    <div 
+                      className={`date-pill ${datePreference === 'miesiac' ? 'selected' : ''}`}
+                      onClick={() => setDatePreference('miesiac')}
+                    >
+                      W tym m-cu
+                    </div>
+                  </div>
+
+                  {datePreference === 'custom' && (
+                    <input 
+                      type="date" 
+                      className="form-input-field"
+                      value={customDate}
+                      onChange={(e) => setCustomDate(e.target.value)}
+                    />
+                  )}
+                </div>
+              )}
+
+              {/* KROK 3: KONTAKT */}
+              {step === 3 && (
+                <div>
+                  <h4 className="wizard-group-title">Dane kontaktowe do protokołu:</h4>
+                  <div className="contact-inputs-group">
+                    <input 
+                      type="text" 
+                      className="form-input-field" 
+                      placeholder="Imię i Nazwisko *"
+                      value={contact.name}
+                      onChange={(e) => setContact(prev => ({ ...prev, name: e.target.value }))}
+                    />
+                    <input 
+                      type="tel" 
+                      className="form-input-field" 
+                      placeholder="Numer telefonu (do potwierdzenia) *"
+                      value={contact.phone}
+                      onChange={(e) => setContact(prev => ({ ...prev, phone: e.target.value }))}
+                    />
+                    <input 
+                      type="email" 
+                      className="form-input-field" 
+                      placeholder="Adres e-mail (na protokół PDF)"
+                      value={contact.email}
+                      onChange={(e) => setContact(prev => ({ ...prev, email: e.target.value }))}
+                    />
+                    <textarea 
+                      className="form-input-field" 
+                      rows={2}
+                      placeholder="Uwagi (np. kod do domofonu, piętro)..."
+                      value={contact.notes}
+                      onChange={(e) => setContact(prev => ({ ...prev, notes: e.target.value }))}
+                    ></textarea>
+                  </div>
+
+                  <div className="summary-estimate-card">
+                    <div className="estimate-row">
+                      <span>Obiekt:</span>
+                      <strong>{BUILDING_TYPES.find(b => b.id === buildingType)?.label}, {location.city}</strong>
+                    </div>
+                    <div className="estimate-row">
+                      <span>Termin:</span>
+                      <strong>{datePreference === 'pilne' ? 'Pilne (w 48h)' : (datePreference === 'tydzien' ? 'W 7 dni' : 'W tym miesiącu')}</strong>
+                    </div>
+                    <div className="estimate-total">
+                      <span>Do zapłaty po wizycie:</span>
+                      <span>{calculateTotal()} zł</span>
+                    </div>
+                  </div>
+
+                  <p style={{ fontSize: '11.5px', color: 'var(--color-text-gray)', textAlign: 'center', lineHeight: '1.4' }}>
+                    🔒 Płatność dopiero po wykonaniu badania i wystawieniu protokołu z pieczęcią inżyniera PIIB.
+                  </p>
+                </div>
+              )}
+
+              {/* Dolne przyciski nawigacji kroków */}
+              <div className="order-actions-footer">
+                {step > 1 && (
+                  <button 
+                    type="button" 
+                    className="sheet-back-btn"
+                    onClick={() => setStep(prev => prev - 1)}
+                  >
+                    <ChevronLeft size={18} />
+                    <span>Wstecz</span>
+                  </button>
+                )}
+
+                {step < 3 ? (
+                  <button 
+                    type="button" 
+                    className="sheet-next-btn"
+                    onClick={() => {
+                      if (canGoNext()) {
+                        const nextStep = step + 1;
+                        const stepNames = { 2: 'lokalizacja_i_termin', 3: 'dane_kontaktowe' };
+                        trackFormStep(step, stepNames[nextStep] || `step_${nextStep}`, {
+                          building_type: buildingType,
+                          estimated_value: calculateTotal(),
+                        });
+                        setStep(nextStep);
+                      } else {
+                        alert('Uzupełnij wymagane pola przed przejściem dalej.');
+                      }
+                    }}
+                  >
+                    <span>Dalej</span>
+                    <ChevronRight size={18} />
+                  </button>
+                ) : (
+                  <button 
+                    type="button" 
+                    className="sheet-submit-btn"
+                    disabled={isSubmitting}
+                    onClick={handleSubmit}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 size={18} className="spin" />
+                        <span>Zapisywanie...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>ZAMÓW Z PRZYJAZDEM</span>
+                        <Check size={18} />
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

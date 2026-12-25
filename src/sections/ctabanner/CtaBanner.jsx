@@ -2,9 +2,11 @@ import React from "react";
 import "./ctaBanner.scss";
 import CallButton from "../../components/CallButton/CallButton";
 import OrderButton from "../../components/OrderButton/OrderButton";
+import { trackCtaClick } from "../../utils/analytics";
 
 const CtaBanner = ({ customCity }) => {
   const scrollToInspectionForm = () => {
+    trackCtaClick("Umów przegląd", customCity ? `cta_banner_${customCity}` : "cta_banner", "#inspection-form");
     const formSection = document.getElementById("inspection-form");
     if (formSection) {
       formSection.scrollIntoView({ behavior: "smooth" });

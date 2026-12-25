@@ -5,6 +5,7 @@ import { db, auth } from "../../firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { Helmet } from "react-helmet-async";
 import deburr from "lodash/deburr";
+import { trackBlogPostView } from "../../utils/analytics";
 import "./singleBlogPost.scss";
 
 export default function SingleBlogPost() {
@@ -69,6 +70,7 @@ export default function SingleBlogPost() {
                 const foundPost = postsArray.find(p => createSlug(p.title) === slug);
                 if (foundPost) {
                     setPost(foundPost);
+                    trackBlogPostView(slug, foundPost.title, foundPost.category || "");
                 } else {
                     // Handle 404 or redirect
                     console.log("Post not found");

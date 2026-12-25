@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { citiesData } from '../../helpers/citiesData';
+import { openCookieSettings } from '../../utils/analytics';
 import "./footer.scss";
 
 export default function Footer() {
@@ -85,6 +86,22 @@ export default function Footer() {
             <Link to="/regulamin">Regulamin</Link>
             <span className="separator">|</span>
             <Link to="/polityka-prywatnosci">Polityka Prywatności</Link>
+            <span className="separator">|</span>
+            <button
+              type="button"
+              onClick={openCookieSettings}
+              style={{
+                background: "none",
+                border: "none",
+                padding: 0,
+                color: "inherit",
+                font: "inherit",
+                cursor: "pointer",
+                textDecoration: "underline",
+              }}
+            >
+              Ustawienia cookies
+            </button>
           </div>
         </div>
       </div>

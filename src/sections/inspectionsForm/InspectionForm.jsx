@@ -11,6 +11,12 @@ import PopupModal from "../../components/PopModal/PopModal";
 import InfoIcon from "@mui/icons-material/Info";
 import EventNoteIcon from "@mui/icons-material/EventNote";
 import HouseIcon from "@mui/icons-material/House";
+import {
+  trackFormStep,
+  trackGenerateLead,
+  trackEvent,
+  getAttribution,
+} from "../../utils/analytics";
 
 const InspectionFormSlide = () => {
   const [submittedProperties, setSubmittedProperties] = useState([]);
@@ -151,8 +157,16 @@ const InspectionFormSlide = () => {
       return;
     }
 
-    if (currentStep < steps.length - 1) {
-      setCurrentStep((prev) => prev + 1);
+    if (currentStep < filteredSteps.length - 1) {
+      const nextStepIndex = currentStep + 1;
+      const nextStepObj = filteredSteps[nextStepIndex];
+      trackFormStep(
+        "desktop_inspection_form",
+        nextStepIndex,
+        nextStepObj?.title?.trim() || `step_${nextStepIndex}`,
+        { property_type: formData.propertyType || undefined }
+      );
+      setCurrentStep(nextStepIndex);
     }
   };
 
@@ -229,6 +243,10 @@ const InspectionFormSlide = () => {
     const isLoggedIn = !!currentUser;
 
     if (!isLoggedIn) {
+      trackEvent("form_login_redirect", {
+        form_name: "desktop_inspection_form",
+        properties_count: submittedProperties.length,
+      });
       setPopupMessage(
         "Aby wysłać zapytanie, musisz być zalogowany. Zostaniesz teraz przekierowany."
       );
@@ -261,6 +279,7 @@ const InspectionFormSlide = () => {
 
       const userId = currentUser.uid;
       const userEmail = currentUser.email;
+      const attribution = getAttribution();
 
       for (const property of submittedProperties) {
         await addDoc(collection(db, "userCarts"), {
@@ -278,9 +297,24 @@ const InspectionFormSlide = () => {
             acceptPrivacy: formData.acceptPrivacy,
             acceptTerms: formData.acceptTerms,
           },
+          attribution,
           status: "Zgłoszenie przyjęte",
         });
       }
+
+      const firstProp = submittedProperties[0] || {};
+      const selectedServices = Object.entries(firstProp.inspections || {})
+        .filter(([, checked]) => checked)
+        .map(([key]) => key);
+
+      trackGenerateLead({
+        formName: "desktop_inspection_form",
+        value: Math.max(300, submittedProperties.length * 400),
+        city: firstProp.nearestCity || "",
+        propertyType: firstProp.propertyType || "",
+        services: selectedServices,
+        extra: { properties_count: submittedProperties.length },
+      });
       setPopupMessage(
         <>
           <p>Zgłoszenie zostało zapisane i wysłane do wykonawcy.</p>

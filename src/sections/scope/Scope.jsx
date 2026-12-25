@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import './scope.scss';
 import OrderButton from '../../components/OrderButton/OrderButton';
 import CallButton from '../../components/CallButton/CallButton';
+import { trackAuditInteraction, trackCtaClick } from '../../utils/analytics';
 
 const Scope = ({ user }) => {
   const [activeServiceHover, setActiveServiceHover] = useState(null);
@@ -11,6 +12,8 @@ const Scope = ({ user }) => {
 
   const handleServiceClick = (id) => {
     setActiveServiceClick(id);
+    const matched = services.find((s) => s.id === id);
+    trackAuditInteraction(id, matched?.title || id);
     if (window.innerWidth < 1024) {
       setIsMobileModalOpen(true);
     }
@@ -21,6 +24,7 @@ const Scope = ({ user }) => {
   };
 
   const scrollToInspectionForm = () => {
+    trackCtaClick("Umów przegląd", `audit_${activeServiceId}`, "#inspection-form");
     const formSection = document.getElementById("inspection-form");
     if (formSection) {
       formSection.scrollIntoView({ behavior: "smooth" });

@@ -43,10 +43,12 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "npm run mobile:build && react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "bundle:code": "node scripts/bundle-codebase.js"
+    "bundle:code": "node scripts/bundle-codebase.js",
+    "mobile:dev": "npm --prefix mobile run dev",
+    "mobile:build": "npm --prefix mobile run build && mkdir -p public/m && cp -R mobile/dist/* public/m/"
   },
   "eslintConfig": {
     "extends": [

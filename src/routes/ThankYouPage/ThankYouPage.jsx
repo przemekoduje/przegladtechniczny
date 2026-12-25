@@ -1,10 +1,17 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import { trackEvent } from "../../utils/analytics";
 import "./ThankYouPage.scss";
 
 const ThankYouPage = () => {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    trackEvent("thank_you_view", {
+      page_path: "/dziekuje",
+    });
+  }, []);
 
   return (
     <div className="thank-you-page">
