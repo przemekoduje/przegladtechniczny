@@ -12,6 +12,7 @@ import {
   trackEvent,
   getAttribution,
 } from '../utils/analytics';
+import { saveOrderLocally } from '../utils/myOrdersStorage';
 
 const BUILDING_TYPES = [
   { id: 'dom', label: 'Dom jednorodzinny', icon: Home, basePrice: 400 },
@@ -223,6 +224,12 @@ export default function OrderView() {
       };
 
       const docRef = await addDoc(collection(db, "userCarts"), newOrderPayload);
+      saveOrderLocally({
+        orderId: docRef.id,
+        token: accessToken,
+        propertyLabel: `${selectedBuilding ? selectedBuilding.label : buildingType} – ${location.city}`,
+        status: newOrderPayload.status,
+      });
       setCreatedOrderUrl(`/termin/${docRef.id}/${accessToken}`);
 
       const selectedServiceKeys = Object.entries(selectedInspections)

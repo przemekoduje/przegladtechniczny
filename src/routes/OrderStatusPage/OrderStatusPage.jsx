@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { db } from "../../firebase";
 import { trackEvent } from "../../utils/analytics";
+import { saveOrderLocally, markOrderStatusSeen } from "../../utils/myOrdersStorage";
 import "./OrderStatusPage.scss";
 
 const INSPECTION_LABELS = {
@@ -95,6 +96,13 @@ export default function OrderStatusPage() {
           } else {
             setOrder({ id: snap.id, ...data });
             setError(null);
+            saveOrderLocally({
+              orderId: snap.id,
+              token,
+              propertyLabel: `${data.property?.propertyType || "Przegląd"} – ${data.property?.nearestCity || ""}`,
+              status: data.status || "Zgłoszenie przyjęte",
+            });
+            markOrderStatusSeen(snap.id, data.status || "Zgłoszenie przyjęte");
             if (data.scheduledDate) {
               setSelectedDate(toDateTimeLocalValue(data.scheduledDate));
             }

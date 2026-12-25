@@ -4,6 +4,7 @@ import './styles/mobile.css';
 import DesktopHeaderMobile from './components/DesktopHeaderMobile';
 import BottomTabBar from './components/BottomTabBar';
 import CookieConsentMobile from './components/CookieConsentMobile';
+import MyOrderSideBannerMobile from './components/MyOrderSideBannerMobile';
 import {
   trackMobilePageView,
   captureAttribution,
@@ -61,6 +62,7 @@ export default function App() {
 
         {/* Dyskretna dolna nawigacja kciukowa */}
         <BottomTabBar />
+        <MyOrderSideBannerMobile />
         <CookieConsentMobile />
       </div>
     </Router>

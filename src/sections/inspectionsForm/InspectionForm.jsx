@@ -16,6 +16,7 @@ import {
   trackGenerateLead,
   getAttribution,
 } from "../../utils/analytics";
+import { saveOrderLocally } from "../../utils/myOrdersStorage";
 
 const HOUSE_INSPECTION_PRICES = {
   specjalista: 500,
@@ -339,6 +340,7 @@ const InspectionFormSlide = () => {
       for (const property of submittedProperties) {
         const accessToken = generateAccessToken();
         const hasChosenDate = Boolean(property.customDate && property.customDate.trim());
+        const initialStatus = hasChosenDate ? "KLIENT PROPONUJE TERMIN" : "Zgłoszenie przyjęte";
         const docRef = await addDoc(collection(db, "userCarts"), {
           userId,
           userEmail,
@@ -359,7 +361,14 @@ const InspectionFormSlide = () => {
             acceptTerms: formData.acceptTerms,
           },
           attribution,
-          status: hasChosenDate ? "KLIENT PROPONUJE TERMIN" : "Zgłoszenie przyjęte",
+          status: initialStatus,
+        });
+
+        saveOrderLocally({
+          orderId: docRef.id,
+          token: accessToken,
+          propertyLabel: `${property.propertyType} – ${property.nearestCity || ""}`,
+          status: initialStatus,
         });
 
         createdLinks.push({

@@ -36,6 +36,7 @@ import CityLandingPage from "./routes/CityLandingPage/CityLandingPage"; // Twój
 import { citiesData } from "./helpers/citiesData"; // Dane miast do generowania ścieżek
 import AggressiveLanding from "./routes/AggressiveLanding/AggressiveLanding"; // Sprzedażowy landing page
 import CookieConsent from "./components/CookieConsent/CookieConsent";
+import MyOrderSideBanner from "./components/MyOrderSideBanner/MyOrderSideBanner";
 import {
   trackPageView,
   captureAttribution,
@@ -265,6 +266,7 @@ function AppContent() {
         {/* --- FALLBACK 404 --- */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <MyOrderSideBanner />
       <CookieConsent />
     </div>
   );
