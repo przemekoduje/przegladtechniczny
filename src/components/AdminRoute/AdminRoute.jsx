@@ -3,7 +3,11 @@ import { useAuth } from "../../contexts/AuthContext";
 import { Navigate } from "react-router-dom";
 
 export default function AdminRoute({ children }) {
-    const { currentUser, isAdmin } = useAuth();
+    const { currentUser, isAdmin, adminLoading } = useAuth();
+
+    if (adminLoading) {
+        return <div style={{ padding: "40px", textAlign: "center" }}>Weryfikacja uprawnień administratora...</div>;
+    }
 
     if (!currentUser) {
         // Nie zalogowany? Wyślij na główny login z dopiskiem (żeby wrócić tu po zalogowaniu)

@@ -13,12 +13,13 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [adminLoading, setAdminLoading] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setCurrentUser(user);
-
       if (user) {
+        setAdminLoading(true);
+        setCurrentUser(user);
         try {
           const adminsRef = collection(db, "admins");
           const q = query(adminsRef, where("email", "==", user.email), where("isActive", "==", true));
@@ -27,9 +28,13 @@ export function AuthProvider({ children }) {
         } catch (error) {
           console.error("Error checking admin status:", error);
           setIsAdmin(false);
+        } finally {
+          setAdminLoading(false);
         }
       } else {
+        setCurrentUser(null);
         setIsAdmin(false);
+        setAdminLoading(false);
       }
 
       setLoading(false);
@@ -40,7 +45,8 @@ export function AuthProvider({ children }) {
 
   const value = {
     currentUser,
-    isAdmin
+    isAdmin,
+    adminLoading
   };
 
   return (

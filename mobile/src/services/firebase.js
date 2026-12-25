@@ -4,7 +4,7 @@ import { getFirestore, collection, addDoc, getDocs, query, orderBy, limit, Times
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyC079iqi5vJd18ilZe3ZcBTKwOBl5JsztU",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBtjobpskJuTpQouoSDCJWbXE4lQDjPhkE",
   authDomain: "przegladtechniczny-6b336.firebaseapp.com",
   projectId: "przegladtechniczny-6b336",
   storageBucket: "przegladtechniczny-6b336.firebasestorage.app",
