@@ -5,21 +5,21 @@ const processSteps = [
     {
         id: "01",
         title: "Rozpoznanie i analiza",
-        desc: "Przegląd budowlany rozpoczynamy od fachowej analizy dokumentacji projektowej i weryfikacji wpisów w Książce Obiektu Budowlanego (KOB). Przeprowadzamy szczegółowy wywiad inżynieryjny i planujemy precyzyjny zakres audytu technicznego.",
+        desc: "Zapoznajemy się z protokołami z poprzednich przeglądów oraz zawartością wpisów w cKOB. Przeprowadzamy wywiad z właścicielem lub zarządcą obiektu.",
         data: [
             { label: "STATUS", value: "INICJACJA" },
-            { label: "WYMAGANIA", value: "KOB, RZUTY" },
-            { label: "CZAS", value: "24H" }
+            { label: "WYMAGANE", value: "cKOB, dokumentacja (jeśli dostępna), poprzednie protokoły" },
+            { label: "CZAS", value: "2H" }
         ]
     },
     {
         id: "02",
         title: "Wizja lokalna i pomiary",
-        desc: "Ekspercka inżynieryjna inspekcja oraz odbiór techniczny nieruchomości. Podczas diagnozowania uszkodzeń wykorzystujemy m.in. profesjonalne kamery termowizyjne, drony i zaawansowane mierniki do oceny stanu faktycznego nośności, szczelności oraz instalacji.",
+        desc: "Ekspercka inżynieryjna inspekcja oraz odbiór techniczny nieruchomości. Podczas diagnozowania uszkodzeń wykorzystujemy m.in. drona oraz zaawansowane mierniki szczelności i stanu instalacji elektrycznej. Możliwy jest również pomiar kamerą termowizyjną.",
         data: [
             { label: "STATUS", value: "W TOKU" },
             { label: "SPRZĘT", value: "DRON, FLIR, SONEL" },
-            { label: "CZAS", value: "1-5H" }
+            { label: "CZAS", value: "1-3H" }
         ]
     },
     {
