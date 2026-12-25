@@ -4,14 +4,15 @@ import './WhyImportant.scss';
 import insuranceIcon from '../../assets/why-insurance.png';
 import lawIcon from '../../assets/why-law.png';
 
-const WhyImportant = ({ customCity }) => {
+const WhyImportant = ({ customCity, cityLocative }) => {
+  const citySuffix = cityLocative ? ` ${cityLocative}` : customCity ? ` w ${customCity}` : "";
   return (
     <section className="why-important-section">
       <div className="why-container">
 
         {/* Nagłówek sekcji */}
         <div className="why-header">
-          <h2 className="why-title">Dlaczego przegląd{customCity ? ` w ${customCity}` : ""} jest <span className="highlight">kluczowy?</span></h2>
+          <h2 className="why-title">Dlaczego przegląd{citySuffix} jest <span className="highlight">kluczowy?</span></h2>
           <p className="why-subtitle">
             To nie tylko formalność. To bezpieczeństwo Twoich finansów i spełnienie wymogu prawnego.
           </p>

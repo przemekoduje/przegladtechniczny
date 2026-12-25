@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Home as HomeIcon, Building2 } from 'lucide-react';
 import './scope.scss';
 import OrderButton from '../../components/OrderButton/OrderButton';
 import CallButton from '../../components/CallButton/CallButton';
@@ -92,6 +93,14 @@ const Scope = ({ user }) => {
 
   const activeServiceId = activeServiceClick || activeServiceHover || 'walls'; // default to walls
   const activeService = services.find(s => s.id === activeServiceId);
+  const activeSegment = ['b2b', 'foundation'].includes(activeServiceId) ? 'b2b' : 'b2c';
+
+  const handleSegmentSelect = (segment) => {
+    const targetId = segment === 'b2b' ? 'b2b' : 'walls';
+    setActiveServiceClick(targetId);
+    setActiveServiceHover(null);
+    trackAuditInteraction(`segment_${segment}`, segment === 'b2b' ? 'Wspólnoty i firmy (B2B)' : 'Dom jednorodzinny (B2C)');
+  };
 
   return (
     <section className="scope-section" id="scope">
@@ -99,7 +108,65 @@ const Scope = ({ user }) => {
 
         <div className="scope-header-blueprint">
           <h2>Interaktywny Audyt Budowlany</h2>
-          <p>Najedź na elementy budynku, aby poznać szczegóły naszych usług inżynieryjnych.</p>
+          <p>Wybierz typ obiektu lub kliknij elementy budynku, aby poznać zakres i ceny usług inżynieryjnych.</p>
+        </div>
+
+        {/* B2C vs B2B Segment Switcher */}
+        <div className="scope-segment-switcher" role="tablist" aria-label="Typ klienta">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSegment === 'b2c'}
+            className={`segment-card ${activeSegment === 'b2c' ? 'active' : ''}`}
+            onClick={() => handleSegmentSelect('b2c')}
+          >
+            <div className="segment-icon">
+              <HomeIcon size={22} />
+            </div>
+            <div className="segment-body">
+              <div className="segment-top">
+                <span className="segment-tag">Klienci indywidualni (B2C)</span>
+                <span className="segment-price-pill">Ceny od 250 zł · Pakiet 5-letni 800 zł</span>
+              </div>
+              <h4>Dom jednorodzinny i mieszkanie</h4>
+              <p>Przegląd 5-letni do polisy (800 zł), kompletny pakiet (900 zł), gaz (250 zł), wentylacja (350 zł), odbiory (500 zł).</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSegment === 'b2b'}
+            className={`segment-card ${activeSegment === 'b2b' ? 'active' : ''}`}
+            onClick={() => handleSegmentSelect('b2b')}
+          >
+            <div className="segment-icon">
+              <Building2 size={22} />
+            </div>
+            <div className="segment-body">
+              <div className="segment-top">
+                <span className="segment-tag">Zarządcy i Biznes (B2B)</span>
+                <span className="segment-price-pill">Wpis do KOB / c-KOB · Wycena ind.</span>
+              </div>
+              <h4>Wspólnoty, spółdzielnie, hale i biura</h4>
+              <p>Kontrole roczne, półroczne (&gt;2000 m²) i 5-letnie z Art. 62 Prawa Budowlanego. Stała obsługa obiektów komercyjnych.</p>
+            </div>
+          </button>
+        </div>
+
+        {/* Quick service tabs for direct access */}
+        <div className="scope-quick-pills">
+          {services.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={`scope-pill ${activeServiceId === s.id ? 'active' : ''}`}
+              onClick={() => handleServiceClick(s.id)}
+            >
+              <span>{s.title}</span>
+              <span className="pill-price">{s.price}</span>
+            </button>
+          ))}
         </div>
 
         <div className="audit-layout">

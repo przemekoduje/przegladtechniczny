@@ -1,16 +1,24 @@
 import React, { useState, useEffect } from "react";
 import "./inspectionForm.scss";
-import CustomDropdown from "../../components/CustomDropdown/CustomDropdown";
 import { db } from "../../firebase";
 import { collection, addDoc, Timestamp } from "firebase/firestore";
-
-// import { auth } from "../../firebase";
-// import { onAuthStateChanged } from "firebase/auth";
 import { useAuth } from "../../contexts/AuthContext";
 import PopupModal from "../../components/PopModal/PopModal";
-import InfoIcon from "@mui/icons-material/Info";
-import EventNoteIcon from "@mui/icons-material/EventNote";
-import HouseIcon from "@mui/icons-material/House";
+import avatarImg from "../../assets/avatar.jpg";
+import {
+  Home,
+  Building2,
+  Briefcase,
+  Check,
+  ChevronRight,
+  ChevronLeft,
+  ShieldCheck,
+  Phone,
+  Calendar,
+  Sparkles,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import {
   trackFormStep,
   trackGenerateLead,
@@ -18,14 +26,96 @@ import {
 } from "../../utils/analytics";
 import { saveOrderLocally } from "../../utils/myOrdersStorage";
 
-const HOUSE_INSPECTION_PRICES = {
-  specjalista: 500,
-  budowlany: 400,
-  gaz: 250,
-  elektryka: 400,
-  wentylacja: 350,
-  kompletny: 900,
-};
+const HOUSE_ITEMS = [
+  {
+    key: "kompletny",
+    title: "Kompletny przegląd 5-letni (pakiet)",
+    desc: "Budowlany + elektryczny + gaz + wentylacja",
+    price: 900,
+    priceLabel: "900 zł",
+    badge: "Najkorzystniej",
+  },
+  {
+    key: "budowlany",
+    title: "Przegląd budowlany",
+    desc: "Konstrukcja, dach, elewacja (raz na 5 lat)",
+    price: 400,
+    priceLabel: "400 zł",
+  },
+  {
+    key: "elektryka",
+    title: "Przegląd instalacji elektrycznej",
+    desc: "Pomiary SEP, różnicówki RCD, uziemienie (co 5 lat)",
+    price: 400,
+    priceLabel: "400 zł",
+  },
+  {
+    key: "wentylacja",
+    title: "Przegląd wentylacji grawitacyjnej",
+    desc: "Pomiary ciągu anemometrem (co 1 rok)",
+    price: 350,
+    priceLabel: "350 zł",
+  },
+  {
+    key: "gaz",
+    title: "Przegląd instalacji gazowej",
+    desc: "Próba szczelności, detektor gazu (co 1 rok)",
+    price: 250,
+    priceLabel: "250 zł",
+  },
+  {
+    key: "specjalista",
+    title: "Odbiór techniczny nieruchomości",
+    desc: "Kontrola usterek przed zakupem lub od dewelopera",
+    price: 500,
+    priceLabel: "500 zł",
+  },
+];
+
+const B2B_ITEMS = [
+  {
+    key: "budowlany_roczny",
+    title: "Przegląd budowlany roczny (B2B / KOB)",
+    desc: "Wspólnoty, bloki, hale, obiekty > 2000 m²",
+    price: null,
+    priceLabel: "wyc. ind.",
+  },
+  {
+    key: "budowlany_5lat",
+    title: "Przegląd budowlany 5-letni (B2B)",
+    desc: "Kompleksowa kontrola + wpis do c-KOB",
+    price: null,
+    priceLabel: "wyc. ind.",
+  },
+  {
+    key: "gaz",
+    title: "Przegląd instalacji gazowej",
+    desc: "Części wspólne i lokale (co 1 rok)",
+    price: null,
+    priceLabel: "wyc. ind.",
+  },
+  {
+    key: "elektryka",
+    title: "Pomiary instalacji elektrycznej (SEP)",
+    desc: "Protokoły dla wspólnot i firm (co 5 lat)",
+    price: null,
+    priceLabel: "wyc. ind.",
+  },
+  {
+    key: "kompletny",
+    title: "Kompletny pakiet przeglądów 5-letnich",
+    desc: "Pełna obsługa obiektu z jednym harmonogramem",
+    price: null,
+    priceLabel: "wyc. ind.",
+  },
+  {
+    key: "specjalista",
+    title: "Odbiór techniczny / ekspertyza",
+    desc: "Nadzór inwestorski, opinia techniczna",
+    price: 500,
+    priceLabel: "od 500 zł",
+  },
+];
 
 const INSPECTION_LABELS = {
   specjalista: "odbiór techniczny nieruchomości",
@@ -35,37 +125,36 @@ const INSPECTION_LABELS = {
   gaz: "przegląd instalacji gazowej",
   elektryka: "przegląd instalacji elektrycznej",
   wentylacja: "przegląd wentylacji grawitacyjnej",
-  kompletny: "kompletny przegląd 5-letni",
-  gas: "instalacja gazowa",
-  construction: "przegląd budowlany",
-  electrical: "instalacja elektryczna",
-  chimney: "wentylacja",
-  energy: "świadectwo energetyczne",
+  kompletny: "kompletny przegląd 5-letni (pakiet)",
 };
 
-const calculatePropertyCost = (propertyType, inspections = {}) => {
-  if (propertyType !== "dom jednorodzinny") {
-    return inspections.specjalista ? 500 : null;
-  }
+const PROPERTY_TYPES = [
+  {
+    value: "dom jednorodzinny",
+    label: "Dom jednorodzinny",
+    sub: "Dokładne ceny z góry",
+    icon: Home,
+  },
+  {
+    value: "budynek wielorodzinny",
+    label: "Wspólnota / Blok",
+    sub: "Obsługa B2B i KOB",
+    icon: Building2,
+  },
+  {
+    value: "nieruchomość komercyjna",
+    label: "Obiekt komercyjny",
+    sub: "Biura, hale, lokale",
+    icon: Briefcase,
+  },
+];
 
-  if (inspections.kompletny) {
-    return 900 + (inspections.specjalista ? 500 : 0);
-  }
-
-  let total = 0;
-  Object.entries(inspections).forEach(([key, checked]) => {
-    if (checked && HOUSE_INSPECTION_PRICES[key]) {
-      total += HOUSE_INSPECTION_PRICES[key];
-    }
-  });
-  return total > 0 ? total : null;
-};
-
-const formatInspectionsSummary = (inspections = {}) =>
-  Object.entries(inspections)
-    .filter(([_, checked]) => checked)
-    .map(([key]) => INSPECTION_LABELS[key] || key)
-    .join(", ") || "brak";
+const TIME_OPTIONS = [
+  { value: "pilne", label: "🔥 Jak najszybciej (48h)" },
+  { value: "konkretna_data", label: "📅 Wybieram datę i godzinę" },
+  { value: "miesiac", label: "W przyszłym miesiącu" },
+  { value: "inny", label: "Inny termin" },
+];
 
 const generateAccessToken = () => {
   if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
@@ -76,190 +165,192 @@ const generateAccessToken = () => {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 };
 
-const InspectionFormSlide = () => {
-  const [submittedProperties, setSubmittedProperties] = useState([]);
-  const [showSummary, setShowSummary] = useState(false);
-  const [showList, setShowList] = useState(false);
-  const [selectedType, setSelectedType] = useState(null);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+const isFullHousePackage = (propertyType, inspections = {}) => {
+  if (propertyType !== "dom jednorodzinny") return false;
+  return Boolean(
+    inspections.kompletny ||
+      (inspections.budowlany &&
+        inspections.elektryka &&
+        inspections.gaz &&
+        inspections.wentylacja)
+  );
+};
+
+const calculatePropertyCost = (propertyType, inspections = {}) => {
+  if (propertyType !== "dom jednorodzinny") {
+    return null;
+  }
+
+  if (isFullHousePackage(propertyType, inspections)) {
+    return 900 + (inspections.specjalista ? 500 : 0);
+  }
+
+  let total = 0;
+  HOUSE_ITEMS.forEach((item) => {
+    if (inspections[item.key] && item.price) {
+      total += item.price;
+    }
+  });
+  return total > 0 ? total : null;
+};
+
+const formatInspectionsSummary = (inspections = {}) =>
+  Object.entries(inspections)
+    .filter(([, checked]) => checked)
+    .map(([key]) => INSPECTION_LABELS[key] || key)
+    .join(", ") || "brak";
+
+const InspectionFormSlide = ({ customCity = "" }) => {
   const { currentUser } = useAuth();
-  // const [currentUser, setCurrentUser] = useState(null);
+  const [step, setStep] = useState(1); // 1: Obiekt i zakres, 2: Adres i termin, 3: Kontakt i wysyłka
+  const [extraProperties, setExtraProperties] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [popupMessage, setPopupMessage] = useState(null);
 
   const [formData, setFormData] = useState({
-    propertyType: "",
+    propertyType: "dom jednorodzinny",
     numberOfBlocks: "",
     propertyAddress: "",
-    nearestCity: "",
-    area: "",
-    volume: "",
-    floors: "",
+    nearestCity: customCity || "",
     inspections: {
-      gas: false,
-      construction: false,
-      electrical: false,
-      chimney: false,
-      energy: false,
+      budowlany: true,
+      elektryka: true,
     },
-    preferredDate: "",
+    preferredDate: "pilne",
     customDate: "",
     contactName: "",
     contactEmail: "",
     contactPhone: "",
     selectAll: false,
-    remindMe: false,
+    remindMe: true,
     acceptPrivacy: false,
     acceptTerms: false,
   });
 
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("firebaseUser"));
-    if (user?.email) {
-      setFormData((prev) => ({
-        ...prev,
-        contactEmail: user.email,
-      }));
+    if (customCity) {
+      setFormData((prev) =>
+        prev.nearestCity ? prev : { ...prev, nearestCity: customCity }
+      );
     }
-  }, []);
+  }, [customCity]);
 
-  // useEffect(() => {
-  //   const unsubscribe = onAuthStateChanged(auth, (user) => {
-  //     if (user) {
-  //       setCurrentUser(user);
-  //     }
-  //   });
-  //
-  //   return () => unsubscribe();
-  // }, []);
-
-  // 1. Odczyt danych po powrocie z logowania
   useEffect(() => {
-    const savedProps = localStorage.getItem("pendingProperties");
-    const savedContact = localStorage.getItem("pendingContact");
-
-    if (savedProps) {
-      setSubmittedProperties(JSON.parse(savedProps));
-      setShowSummary(true);
-      localStorage.removeItem("pendingProperties");
-    }
-
-    if (savedContact) {
-      const contact = JSON.parse(savedContact);
-      setFormData((prev) => ({
-        ...prev,
-        contactName: contact.name,
-        contactEmail: contact.email,
-        contactPhone: contact.phone,
-        remindMe: contact.remindMe,
-        acceptPrivacy: contact.acceptPrivacy,
-        acceptTerms: contact.acceptTerms,
-      }));
-      localStorage.removeItem("pendingContact");
-    }
-
-    // 2. Przewiń do #inspectionForm
-    // const hash = window.location.hash;
-    // if (hash === "#inspectionForm") {
-    //   const section = document.querySelector(hash);
-    //   if (section) {
-    //     setTimeout(() => section.scrollIntoView({ behavior: "smooth" }), 300);
-    //   }
-    // }
-  }, []);
-
-
-
-
-  const options = [
-    { value: "dom jednorodzinny", label: "Dom jednorodzinny" },
-    { value: "budynek wielorodzinny", label: "Budynek wielorodzinny" },
-    { value: "nieruchomość komercyjna", label: "Nieruchomość komercyjna" },
-  ];
-  const optionsTime = [
-    { value: "pilne", label: "jak najszybciej" },
-    { value: "miesiac", label: "w przyszłym miesiącu" },
-    { value: "konkretna_data", label: "wybieram konkretną datę i godzinę" },
-    { value: "inny", label: "w innym terminie" },
-  ];
-
-  const isCurrentStepValid = () => {
-    const step = filteredSteps[currentStep];
-
-    if (step.title === "Wybierz rodzaj nieruchomości") {
-      return formData.propertyType !== "";
-    }
-
-    if (step.title === "Podaj liczbę klatek") {
-      return formData.numberOfBlocks !== "";
-    }
-
-    if (step.title === "Wybierz zakres przeglądów") {
-      return Object.values(formData.inspections).some((v) => v === true);
-    }
-
-    if (step.title === "Adres nieruchomości") {
-      return (
-        formData.propertyAddress.trim() !== "" &&
-        formData.nearestCity.trim() !== ""
-      );
-    }
-
-    if (step.title === "Jak pilne jest przeprowadzenie przeglądu?") {
-      if (formData.preferredDate === "konkretna_data") {
-        return formData.customDate.trim() !== "";
+    const emailFromAuth = currentUser?.email;
+    const savedUser = (() => {
+      try {
+        return JSON.parse(localStorage.getItem("firebaseUser"));
+      } catch {
+        return null;
       }
-      return formData.preferredDate !== "";
-    }
+    })();
 
-    return true;
-  };
-
-  const next = () => {
-    if (!isCurrentStepValid()) {
-      alert("Uzupełnij wymagane dane przed przejściem dalej.");
-      return;
-    }
-
-    if (currentStep < filteredSteps.length - 1) {
-      const nextStepIndex = currentStep + 1;
-      const nextStepObj = filteredSteps[nextStepIndex];
-      trackFormStep(
-        "desktop_inspection_form",
-        nextStepIndex,
-        nextStepObj?.title?.trim() || `step_${nextStepIndex}`,
-        { property_type: formData.propertyType || undefined }
+    const initialEmail = emailFromAuth || savedUser?.email || "";
+    if (initialEmail) {
+      setFormData((prev) =>
+        prev.contactEmail ? prev : { ...prev, contactEmail: initialEmail }
       );
-      setCurrentStep(nextStepIndex);
     }
+  }, [currentUser]);
+
+  const isHouse = formData.propertyType === "dom jednorodzinny";
+  const currentItems = isHouse ? HOUSE_ITEMS : B2B_ITEMS;
+  const liveCost = calculatePropertyCost(formData.propertyType, formData.inspections);
+  const fullPackageActive = isFullHousePackage(formData.propertyType, formData.inspections);
+
+  const handlePropertyTypeChange = (typeValue) => {
+    setFormData((prev) => ({
+      ...prev,
+      propertyType: typeValue,
+      numberOfBlocks: typeValue === "budynek wielorodzinny" ? prev.numberOfBlocks : "",
+      inspections:
+        typeValue === "dom jednorodzinny"
+          ? { budowlany: true, elektryka: true }
+          : { budowlany_roczny: true },
+    }));
   };
 
-  const prev = () => {
-    if (currentStep > 0) setCurrentStep((prev) => prev - 1);
+  const toggleInspection = (key) => {
+    setFormData((prev) => {
+      const nextChecked = !prev.inspections[key];
+      if (prev.propertyType === "dom jednorodzinny") {
+        if (key === "kompletny" && nextChecked) {
+          return {
+            ...prev,
+            inspections: {
+              ...prev.inspections,
+              kompletny: true,
+              budowlany: false,
+              elektryka: false,
+              gaz: false,
+              wentylacja: false,
+            },
+          };
+        }
+        if (
+          key !== "kompletny" &&
+          key !== "specjalista" &&
+          nextChecked &&
+          prev.inspections.kompletny
+        ) {
+          return {
+            ...prev,
+            inspections: {
+              ...prev.inspections,
+              kompletny: false,
+              [key]: true,
+            },
+          };
+        }
+      }
+
+      return {
+        ...prev,
+        inspections: {
+          ...prev.inspections,
+          [key]: nextChecked,
+        },
+      };
+    });
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmitProperty = () => {
+  const isStep1Valid = () => {
+    const hasService = Object.values(formData.inspections).some(Boolean);
+    if (!hasService) return false;
+    if (
+      formData.propertyType === "budynek wielorodzinny" &&
+      !String(formData.numberOfBlocks || "").trim()
+    ) {
+      return false;
+    }
+    return true;
+  };
+
+  const isStep2Valid = () => {
+    if (!formData.propertyAddress.trim() || !formData.nearestCity.trim()) {
+      return false;
+    }
+    if (formData.preferredDate === "konkretna_data" && !formData.customDate.trim()) {
+      return false;
+    }
+    return true;
+  };
+
+  const buildCurrentPropertyEntry = () => {
     const calculatedCost = calculatePropertyCost(
       formData.propertyType,
       formData.inspections
     );
-
-    const newEntry = {
+    return {
       propertyType: formData.propertyType,
       numberOfBlocks: formData.numberOfBlocks,
-      propertyAddress: formData.propertyAddress,
-      nearestCity: formData.nearestCity,
-      area: formData.area,
-      volume: formData.volume,
-      floors: formData.floors,
+      propertyAddress: formData.propertyAddress.trim(),
+      nearestCity: formData.nearestCity.trim(),
       inspections: formData.inspections,
       preferredDate:
         formData.preferredDate === "konkretna_data"
@@ -268,61 +359,98 @@ const InspectionFormSlide = () => {
       customDate: formData.customDate || "",
       estimatedCost: calculatedCost ? `${calculatedCost} zł` : "Wycena indywidualna",
       estimatedCostValue: calculatedCost,
-      contact: {
-        name: formData.contactName,
-        email: formData.contactEmail,
-        phone: formData.contactPhone,
-      },
     };
+  };
 
-    setSubmittedProperties((prev) => [...prev, newEntry]);
-    setShowList(true);
-    setShowSummary(false);
-    setCurrentStep(0);
+  const handleAddAnotherProperty = () => {
+    if (!isStep1Valid() || !isStep2Valid()) {
+      alert("Uzupełnij zakres i adres bieżącej nieruchomości przed dodaniem kolejnej.");
+      return;
+    }
+    setExtraProperties((prev) => [...prev, buildCurrentPropertyEntry()]);
     setFormData((prev) => ({
       ...prev,
-      propertyType: "",
-      numberOfBlocks: "",
       propertyAddress: "",
-      nearestCity: "",
-      area: "",
-      volume: "",
-      floors: "",
-      inspections: {},
-      preferredDate: "",
       customDate: "",
+      inspections:
+        prev.propertyType === "dom jednorodzinny"
+          ? { budowlany: true, elektryka: true }
+          : { budowlany_roczny: true },
     }));
-    setSelectedType(null);
+    setStep(1);
   };
 
-  const handleSendAndShowSummary = () => {
-    if (formData.propertyAddress || formData.nearestCity) {
-      handleSubmitProperty(); // tylko jeśli mamy coś wpisane
+  const handleNextStep = () => {
+    if (step === 1) {
+      if (!isStep1Valid()) {
+        alert(
+          formData.propertyType === "budynek wielorodzinny" &&
+            !String(formData.numberOfBlocks || "").trim()
+            ? "Podaj liczbę klatek dla budynku wielorodzinnego."
+            : "Wybierz co najmniej jeden rodzaj przeglądu."
+        );
+        return;
+      }
+      trackFormStep("desktop_inspection_form", 1, "adres_i_termin", {
+        property_type: formData.propertyType,
+        estimated_value: liveCost || undefined,
+      });
+      setStep(2);
+      return;
     }
 
-    setShowList(false);
-    setShowSummary(true);
+    if (step === 2) {
+      if (!isStep2Valid()) {
+        alert(
+          formData.preferredDate === "konkretna_data" && !formData.customDate.trim()
+            ? "Wybierz proponowaną datę i godzinę wizyty."
+            : "Podaj adres budynku oraz miasto."
+        );
+        return;
+      }
+      trackFormStep("desktop_inspection_form", 2, "dane_kontaktowe", {
+        property_type: formData.propertyType,
+        city: formData.nearestCity.trim(),
+      });
+      setStep(3);
+    }
   };
 
-  const handleFinalSubmit = async () => {
+  const allPropertiesForSummary = [
+    ...extraProperties,
+    ...(formData.propertyAddress.trim() && formData.nearestCity.trim()
+      ? [buildCurrentPropertyEntry()]
+      : []),
+  ];
+
+  const handleFinalSubmit = async (e) => {
+    e.preventDefault();
     if (isSubmitting) return;
 
     if (!formData.acceptPrivacy || !formData.acceptTerms) {
-      alert("Musisz zaakceptować wymagane zgody.");
+      alert("Zaakceptuj politykę prywatności i regulamin serwisu.");
       return;
     }
 
     const cleanedPhone = (formData.contactPhone || "").replace(/[^0-9]/g, "");
     const trimmedName = (formData.contactName || "").trim();
-    const trimmedEmail = (formData.contactEmail || currentUser?.email || "").trim().toLowerCase();
+    const trimmedEmail = (formData.contactEmail || currentUser?.email || "")
+      .trim()
+      .toLowerCase();
 
     if (trimmedName.length < 2) {
-      alert("Podaj proszę swoje imię, abyśmy wiedzieli, jak się do Ciebie zwrócić.");
+      alert("Podaj proszę swoje imię i nazwisko.");
       return;
     }
 
     if (cleanedPhone.length < 7) {
-      alert("Podaj poprawny numer telefonu, aby inżynier mógł oddzwonić i potwierdzić termin.");
+      alert("Podaj poprawny numer telefonu, aby inżynier mógł potwierdzić termin.");
+      return;
+    }
+
+    const propertiesToSave = allPropertiesForSummary;
+    if (propertiesToSave.length === 0) {
+      alert("Uzupełnij dane nieruchomości przed wysłaniem.");
       return;
     }
 
@@ -334,13 +462,15 @@ const InspectionFormSlide = () => {
         : "web-guest-" + Math.random().toString(36).substring(2, 9);
       const userEmail = trimmedEmail || "klient-web@przeglady-domu.com";
       const attribution = getAttribution();
-
       const createdLinks = [];
 
-      for (const property of submittedProperties) {
+      for (const property of propertiesToSave) {
         const accessToken = generateAccessToken();
         const hasChosenDate = Boolean(property.customDate && property.customDate.trim());
-        const initialStatus = hasChosenDate ? "KLIENT PROPONUJE TERMIN" : "Zgłoszenie przyjęte";
+        const initialStatus = hasChosenDate
+          ? "KLIENT PROPONUJE TERMIN"
+          : "Zgłoszenie przyjęte";
+
         const docRef = await addDoc(collection(db, "userCarts"), {
           userId,
           userEmail,
@@ -374,16 +504,15 @@ const InspectionFormSlide = () => {
         createdLinks.push({
           id: docRef.id,
           url: `/termin/${docRef.id}/${accessToken}`,
-          label: `${property.propertyAddress || property.propertyType} (${property.nearestCity || ""})`,
         });
       }
 
-      const firstProp = submittedProperties[0] || {};
+      const firstProp = propertiesToSave[0] || {};
       const selectedServices = Object.entries(firstProp.inspections || {})
         .filter(([, checked]) => checked)
         .map(([key]) => key);
 
-      const totalLeadValue = submittedProperties.reduce(
+      const totalLeadValue = propertiesToSave.reduce(
         (sum, prop) => sum + (prop.estimatedCostValue || 400),
         0
       );
@@ -395,7 +524,7 @@ const InspectionFormSlide = () => {
         propertyType: firstProp.propertyType || "",
         services: selectedServices,
         extra: {
-          properties_count: submittedProperties.length,
+          properties_count: propertiesToSave.length,
           is_guest: !currentUser,
         },
       });
@@ -409,20 +538,23 @@ const InspectionFormSlide = () => {
           </p>
           <p>
             Oddzwonimy pod numer <strong>{formData.contactPhone.trim()}</strong>
-            {trimmedEmail ? ` oraz wyślemy link do zarządzania terminem na adres ${trimmedEmail}` : ""}.
+            {trimmedEmail
+              ? ` oraz wysłaliśmy wiadomość z przyciskiem wyboru terminu na adres ${trimmedEmail}`
+              : ""}
+            .
           </p>
           {primaryLink && (
-            <p style={{ marginTop: "12px" }}>
+            <p style={{ marginTop: "14px" }}>
               <a
                 href={primaryLink}
                 style={{
                   display: "inline-block",
                   background: "#f97316",
                   color: "#fff",
-                  padding: "10px 16px",
+                  padding: "11px 18px",
                   borderRadius: "10px",
                   textDecoration: "none",
-                  fontWeight: 600,
+                  fontWeight: 700,
                 }}
               >
                 📅 Wybierz lub sprawdź termin wizyty (bez logowania)
@@ -431,10 +563,10 @@ const InspectionFormSlide = () => {
           )}
           {currentUser && (
             <p style={{ marginTop: "10px" }}>
-              Wszystkie swoje zgłoszenia znajdziesz również w&nbsp;
+              Wszystkie zgłoszenia znajdziesz też w{" "}
               <a
                 href="/dashboard"
-                style={{ color: "#506446", textDecoration: "underline" }}
+                style={{ color: "#ea580c", textDecoration: "underline", fontWeight: 600 }}
               >
                 panelu klienta
               </a>
@@ -444,519 +576,531 @@ const InspectionFormSlide = () => {
         </>
       );
 
-      setSubmittedProperties([]);
-      setShowSummary(false);
+      setExtraProperties([]);
+      setStep(1);
       setFormData((prev) => ({
         ...prev,
+        propertyAddress: "",
+        customDate: "",
         contactName: "",
         contactPhone: "",
         contactEmail: currentUser?.email || "",
         selectAll: false,
-        remindMe: false,
         acceptPrivacy: false,
         acceptTerms: false,
       }));
     } catch (error) {
       console.error("Błąd zapisu do bazy:", error);
-      alert("Wystąpił błąd podczas zapisu. Zadzwoń bezpośrednio pod 690 029 414 lub spróbuj ponownie.");
+      alert(
+        "Wystąpił błąd podczas zapisu. Zadzwoń bezpośrednio pod 690 029 414 lub spróbuj ponownie."
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const getStepIcon = () => {
-    if (step.title === " ") {
-      return <InfoIcon style={{ color: "#395840", fontSize: 40 }} />;
-    }
-
-    if (step.isFinalStep) {
-      return <HouseIcon style={{ color: "#395840", fontSize: 40 }} />;
-    }
-
-    return <EventNoteIcon style={{ color: "#395840", fontSize: 40 }} />;
-  };
-
-  const steps = [
-    {
-      title: " ",
-      noValidation: true, // brak walidacji
-      content: (
-        <div className="form-steps">
-          <div className="info-content">
-            <h2>
-              Umów certyfikowany przegląd w 3 minuty
-            </h2>
-            <ul>
-              <li>
-                <span>1</span>
-                Wybierz co i gdzie mamy sprawdzić.
-              </li>
-              <li>
-                <span>2</span>Otrzymasz wycenę błyskawicznie na maila/telefon.
-              </li>
-              <li>
-                <span>3</span>
-                Ty wybierasz dogodny termin. My dopasowujemy się do Ciebie.
-              </li>
-              <li>
-                <span>4</span>Gotowe! Płacisz dopiero po otrzymaniu kompletu dokumentów.
-              </li>
-            </ul>
-            {/* <button className="start-button" onClick={next}>Zaczynamy!</button> */}
-          </div>
-        </div>
-      ),
-    },
-    {
-      title: "Wybierz rodzaj nieruchomości",
-      content: (
-        <div className="form-steps">
-          <CustomDropdown
-            className="slide-version"
-            options={options}
-            placeholder="Wybierz typ nieruchomości"
-            onSelect={(option) => {
-              setFormData((prev) => ({ ...prev, propertyType: option.value }));
-              setSelectedType(option.value);
-            }}
-            selectedValue={selectedType}
-          />
-        </div>
-      ),
-    },
-    {
-      title: "Podaj liczbę klatek",
-      condition: formData.propertyType === "budynek wielorodzinny",
-      content: (
-        <input
-          type="number"
-          name="numberOfBlocks"
-          value={formData.numberOfBlocks}
-          onChange={handleChange}
-          placeholder="np. 3"
-        />
-      ),
-    },
-    {
-      title: "Wybierz zakres przeglądów",
-      content: (
-        <div className="inspection-checklist">
-          {(formData.propertyType === "dom jednorodzinny" ? [
-            {
-              key: "specjalista",
-              title: "Odbiór techniczny nieruchomości",
-              desc: " ",
-              newPrice: "500 zł",
-            },
-            {
-              key: "budowlany",
-              title: "Przegląd budowlany",
-              desc: " (raz na 5 lat)",
-              newPrice: "400 zł",
-            },
-            {
-              key: "gaz",
-              title: "Przegląd instalacji gazowej",
-              desc: " (co 1 rok)",
-              newPrice: "250 zł",
-            },
-            {
-              key: "elektryka",
-              title: "Przegląd instalacji elektrycznej",
-              desc: " (raz na 5 lat)",
-              newPrice: "400 zł",
-            },
-            {
-              key: "wentylacja",
-              title: "Przegląd wentylacji grawitacyjnej",
-              desc: " (co 1 rok)",
-              newPrice: "350 zł",
-            },
-            {
-              key: "kompletny",
-              title: "Kompletny przegląd 5-cio letni",
-              desc: " (pakiet: budowlany + elektryczny + gaz + wentylacja)",
-              newPrice: "900 zł",
-            },
-          ] : [
-            {
-              key: "specjalista",
-              title: "Odbiór techniczny nieruchomości",
-              desc: " ",
-              newPrice: "od 500 zł",
-            },
-            {
-              key: "budowlany_5lat",
-              title: "Przegląd budowlany",
-              desc: " (raz na 5 lat)",
-              newPrice: "wyc. ind.",
-            },
-            {
-              key: "budowlany_roczny",
-              title: "Przegląd budowlany",
-              desc: " (co 1 rok)",
-              newPrice: "wyc. ind.",
-            },
-            {
-              key: "gaz",
-              title: "Przegląd instalacji gazowej",
-              desc: " (co 1 rok)",
-              newPrice: "wyc. ind.",
-            },
-            {
-              key: "elektryka",
-              title: "Przegląd instalacji elektrycznej",
-              desc: " ",
-              newPrice: "wyc. ind.",
-            },
-            {
-              key: "kompletny",
-              title: "Kompletny przegląd 5-cio letni",
-              desc: " ",
-              newPrice: "wyc. ind.",
-            },
-          ]).map((item) => (
-            <label key={item.key} className="inspection-option">
-              <input
-                type="checkbox"
-                name={item.key}
-                checked={formData.inspections[item.key] || false}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    inspections: {
-                      ...prev.inspections,
-                      [item.key]: e.target.checked,
-                    },
-                  }))
-                }
-              />
-              <div className="label-texts">
-                <span className="title">{item.title}</span>
-                <span className="desc">{item.desc}</span>
-              </div>
-              <div className="price">
-                <span className="new">{item.newPrice}</span>
-              </div>
-            </label>
-          ))}
-        </div>
-      ),
-    },
-    {
-      title: "Adres nieruchomości",
-      content: (
-        <div className="contact-form">
-          <input
-            type="text"
-            name="propertyAddress"
-            value={formData.propertyAddress}
-            onChange={handleChange}
-            placeholder="Adres budynku/ulica *"
-            required
-          />
-          <input
-            type="text"
-            name="nearestCity"
-            value={formData.nearestCity || ""}
-            onChange={handleChange}
-            placeholder="Miasto *"
-            required
-          />
-        </div>
-      ),
-    },
-    {
-      title: "Jak pilne jest przeprowadzenie przeglądu?",
-      isFinalStep: true,
-      content: (
-        <div className="form-steps" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          <CustomDropdown
-            className="slide-version"
-            options={optionsTime}
-            placeholder="Wybierz termin"
-            onSelect={(option) => {
-              setFormData((prev) => ({
-                ...prev,
-                preferredDate: option.value,
-                ...(option.value !== "konkretna_data" && option.value !== "inny"
-                  ? { customDate: "" }
-                  : {}),
-              }));
-            }}
-            selectedValue={formData.preferredDate}
-          />
-          {(formData.preferredDate === "konkretna_data" || formData.preferredDate === "inny") && (
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              <label style={{ fontSize: "14px", fontWeight: 500, color: "#475569" }}>
-                Proponowana data i godzina wizyty{formData.preferredDate === "konkretna_data" ? " *" : " (opcjonalnie)"}:
-              </label>
-              <input
-                type="datetime-local"
-                name="customDate"
-                value={formData.customDate}
-                onChange={handleChange}
-                min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
-              />
-            </div>
-          )}
-        </div>
-      ),
-    },
-    {
-      title: "Co dalej?",
-      isDecisionStep: true,
-      content: (
-        <div className="form-steps">
-          <p>
-            W następnym kroku podsumujemy wprowadzone dane nieruchomości.
-            <br />
-            Jeśli chcesz zgłosić kolejną nieruchomość, kliknij odpowiedni
-            przycisk.
-          </p>
-        </div>
-      ),
-    },
-  ];
-
-  const filteredSteps = steps.filter((step) => step.condition !== false);
-  const step = filteredSteps[currentStep];
-
-
-  // Usunięto IntersectionObserver, który blokował przewijanie do sekcji poniżej formularza (np. do FAQ)
-
-  useEffect(() => {
-    if (currentStep <= 1) return; // nie przewijaj przy pierwszym kroku
-    const section = document.getElementById("inspection-form");
-    if (!section) return;
-
-    const rect = section.getBoundingClientRect();
-    const isFullyVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
-
-    if (!isFullyVisible) {
-      section.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [currentStep]);
-
-
-
+  const minDateTime = new Date(
+    Date.now() - new Date().getTimezoneOffset() * 60000
+  )
+    .toISOString()
+    .slice(0, 16);
 
   return (
-    <div className="inspection-form-wrapper" id="inspection-form">
-      {!showSummary && (
-        <div className="inspection-form-slide">
-          <div className="icon-wrapper">{getStepIcon()}</div>
+    <section className="inspection-form-wrapper" id="inspection-form">
+      <div className="inspection-form-grid">
+        {/* LEWA KOLUMNA: 3-KROKOWY KALKULATOR I FORMULARZ BEZ LOGOWANIA */}
+        <div className="inspection-form-card">
+          <div className="form-card-header">
+            <span className="form-badge">
+              <Sparkles size={13} /> Bez logowania • Wycena na żywo
+            </span>
+            <h2>Umów certyfikowany przegląd w 60 sekund</h2>
 
-          {step.title.trim() !== "" ? <h3>{step.title}</h3> : null}
-          <div className="form-content">{step.content}</div>
-
-          <div className="form-navigation">
-            {currentStep > 0 && !step.isDecisionStep && (
-              <button className="prev" onClick={prev}>
-                Wstecz
-              </button>
-            )}
-            <div className="spacer" />
-            {step.isDecisionStep ? (
-              <>
+            <div className="steps-indicator" aria-label="Postęp formularza">
+              {[
+                { num: 1, label: "Obiekt i zakres" },
+                { num: 2, label: "Adres i termin" },
+                { num: 3, label: "Kontakt" },
+              ].map((s) => (
                 <button
-                  className="prev"
+                  key={s.num}
+                  type="button"
+                  className={`step-pill ${step === s.num ? "active" : ""} ${
+                    step > s.num ? "done" : ""
+                  }`}
                   onClick={() => {
-                    handleSubmitProperty();
-                    setCurrentStep(1); // pomijamy step 0 (intro)
+                    if (s.num < step) setStep(s.num);
                   }}
                 >
-                  Dodaj nieruchomość
+                  <span className="step-num">
+                    {step > s.num ? <Check size={13} /> : s.num}
+                  </span>
+                  <span>{s.label}</span>
                 </button>
-                <div className="spacer" />
-                <button className="next" onClick={handleSendAndShowSummary}>
-                  Dalej
-                </button>
-              </>
-            ) : (
-              <button
-                className={`next ${!isCurrentStepValid() ? "disabled" : ""}`}
-                onClick={next}
-                disabled={!isCurrentStepValid()}
-              >
-                Dalej
-              </button>
-            )}
-          </div>
-        </div> // zamknięcie inspection-form-slide
-      )}
-      {showList && (
-        <div className="summary-section">
-          <h3>Dodane nieruchomości:</h3>
-          <ul className="property-list">
-            {submittedProperties.map((property, index) => (
-              <li key={index} className="property-item">
-                <strong>{property.propertyType}</strong> –{" "}
-                {property.propertyAddress}, {property.nearestCity}
-                <br />
-                <small>
-                  Zakres: {formatInspectionsSummary(property.inspections)}
-                  {property.estimatedCost ? ` • Koszt: ${property.estimatedCost}` : ""}
-                </small>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {showSummary && (
-        <>
-          <div className="summary-section">
-            <h3>Dodane nieruchomości:</h3>
-            <ul className="property-list">
-              {submittedProperties.map((property, index) => (
-                <li key={index} className="property-item">
-                  <strong>{property.propertyType}</strong> –{" "}
-                  {property.propertyAddress}, {property.nearestCity}
-                  <br />
-                  <small>
-                    Zakres: {formatInspectionsSummary(property.inspections)}
-                    {property.estimatedCost ? ` • Koszt: ${property.estimatedCost}` : ""}
-                  </small>
-                </li>
               ))}
-            </ul>
+            </div>
           </div>
 
-          <div className="consents">
-            <label>
-              <input
-                type="checkbox"
-                checked={formData.selectAll}
-                onChange={(e) => {
-                  const checked = e.target.checked;
-                  setFormData((prev) => ({
-                    ...prev,
-                    selectAll: checked,
-                    remindMe: checked,
-                    acceptPrivacy: checked,
-                    acceptTerms: checked,
-                  }));
-                }}
-              />{" "}
-              Zaznacz wszystkie
-            </label>
+          {/* KROK 1: OBIEKT I ZAKRES + CENA NA ŻYWO */}
+          {step === 1 && (
+            <div className="step-body">
+              <div className="field-group">
+                <span className="group-label">1. Wybierz rodzaj nieruchomości</span>
+                <div className="property-type-cards">
+                  {PROPERTY_TYPES.map((type) => {
+                    const Icon = type.icon;
+                    const active = formData.propertyType === type.value;
+                    return (
+                      <button
+                        key={type.value}
+                        type="button"
+                        className={`property-type-card ${active ? "selected" : ""}`}
+                        onClick={() => handlePropertyTypeChange(type.value)}
+                      >
+                        <Icon size={20} />
+                        <strong>{type.label}</strong>
+                        <span>{type.sub}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-            <label>
-              <input
-                type="checkbox"
-                checked={formData.remindMe}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    remindMe: e.target.checked,
-                  }))
-                }
-              />{" "}
-              Przypomnij mi o dacie kolejnego przeglądu
-            </label>
+              {formData.propertyType === "budynek wielorodzinny" && (
+                <div className="field-group">
+                  <label className="group-label" htmlFor="blocks-input">
+                    Liczba klatek schodowych *
+                  </label>
+                  <input
+                    id="blocks-input"
+                    type="number"
+                    min="1"
+                    name="numberOfBlocks"
+                    value={formData.numberOfBlocks}
+                    onChange={handleChange}
+                    placeholder="np. 3"
+                    className="modern-input"
+                  />
+                </div>
+              )}
 
-            <label>
-              <input
-                type="checkbox"
-                checked={formData.acceptPrivacy}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    acceptPrivacy: e.target.checked,
-                  }))
-                }
-              />{" "}
-              Zgadzam się na przekazanie danych zgodnie z{" "}
-              <a
-                href="/polityka-prywatnosci"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                polityką prywatności
-              </a>{" "}
-              (wymagane)
-            </label>
+              <div className="field-group">
+                <span className="group-label">2. Zaznacz potrzebne przeglądy</span>
+                <div className="inspection-checklist">
+                  {currentItems.map((item) => {
+                    const checked = Boolean(formData.inspections[item.key]);
+                    return (
+                      <label
+                        key={item.key}
+                        className={`inspection-option ${checked ? "checked" : ""}`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleInspection(item.key)}
+                        />
+                        <div className="label-texts">
+                          <span className="title">
+                            {item.title}
+                            {item.badge && (
+                              <span className="option-badge">{item.badge}</span>
+                            )}
+                          </span>
+                          <span className="desc">{item.desc}</span>
+                        </div>
+                        <div className="price">{item.priceLabel}</div>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
 
-            <label>
-              <input
-                type="checkbox"
-                checked={formData.acceptTerms}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    acceptTerms: e.target.checked,
-                  }))
-                }
-              />{" "}
-              Akceptuję{" "}
-              <a href="/regulamin" target="_blank" rel="noopener noreferrer">
-                regulamin
-              </a>{" "}
-              serwisu (wymagane)
-            </label>
+              <div className="live-price-bar">
+                <div>
+                  <span className="live-price-label">
+                    {isHouse ? "Dokładna cena (płatność po wizycie):" : "Szacunkowa wycena:"}
+                  </span>
+                  {fullPackageActive && (
+                    <span className="package-note">
+                      Naliczono cenę pakietową kompletnego przeglądu 5-letniego!
+                    </span>
+                  )}
+                </div>
+                <strong className="live-price-value">
+                  {isHouse
+                    ? liveCost
+                      ? `${liveCost} zł`
+                      : "Wybierz zakres"
+                    : "Wycena indywidualna"}
+                </strong>
+              </div>
 
-            <div className="contactData">
-              <h4>Dane do kontaktu (bez zakładania konta)</h4>
-              <div className="contactData-name">
-                <label>
+              <div className="form-navigation">
+                <div />
+                <button
+                  type="button"
+                  className="btn-next"
+                  onClick={handleNextStep}
+                  disabled={!isStep1Valid()}
+                >
+                  <span>Dalej: Adres i termin</span>
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* KROK 2: ADRES I TERMIN */}
+          {step === 2 && (
+            <div className="step-body">
+              <div className="field-group">
+                <span className="group-label">Gdzie znajduje się nieruchomość?</span>
+                <div className="two-col-inputs">
                   <input
                     type="text"
-                    name="contactName"
-                    value={formData.contactName}
+                    name="propertyAddress"
+                    value={formData.propertyAddress}
                     onChange={handleChange}
-                    placeholder="Imię i nazwisko *"
+                    placeholder="Ulica i numer budynku *"
+                    className="modern-input"
                     required
                   />
-                </label>
-              </div>
-              <div className="contactData-phone">
-                <label>
                   <input
-                    type="tel"
-                    name="contactPhone"
-                    value={formData.contactPhone}
+                    type="text"
+                    name="nearestCity"
+                    value={formData.nearestCity}
                     onChange={handleChange}
-                    placeholder="Numer telefonu (do potwierdzenia terminu) *"
+                    placeholder="Miasto (np. Gliwice, Katowice) *"
+                    className="modern-input"
                     required
                   />
-                </label>
+                </div>
               </div>
-              <div className="contactData-email">
-                <label>
+
+              <div className="field-group">
+                <span className="group-label">Kiedy inżynier ma przyjechać?</span>
+                <div className="time-pills-grid">
+                  {TIME_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className={`time-pill ${
+                        formData.preferredDate === opt.value ? "selected" : ""
+                      }`}
+                      onClick={() =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          preferredDate: opt.value,
+                          ...(opt.value !== "konkretna_data" && opt.value !== "inny"
+                            ? { customDate: "" }
+                            : {}),
+                        }))
+                      }
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
+                {(formData.preferredDate === "konkretna_data" ||
+                  formData.preferredDate === "inny") && (
+                  <div className="custom-date-box">
+                    <label htmlFor="desktop-custom-date">
+                      <Calendar size={15} /> Proponowana data i godzina wizyty
+                      {formData.preferredDate === "konkretna_data" ? " *" : " (opcjonalnie)"}:
+                    </label>
+                    <input
+                      id="desktop-custom-date"
+                      type="datetime-local"
+                      name="customDate"
+                      value={formData.customDate}
+                      min={minDateTime}
+                      onChange={handleChange}
+                      className="modern-input"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="btn-add-property"
+                onClick={handleAddAnotherProperty}
+              >
+                <Plus size={15} /> Zgłaszasz więcej budynków? Dodaj kolejną nieruchomość
+              </button>
+
+              <div className="form-navigation">
+                <button
+                  type="button"
+                  className="btn-prev"
+                  onClick={() => setStep(1)}
+                >
+                  <ChevronLeft size={17} /> Wstecz
+                </button>
+                <button
+                  type="button"
+                  className="btn-next"
+                  onClick={handleNextStep}
+                  disabled={!isStep2Valid()}
+                >
+                  <span>Dalej: Dane kontaktowe</span>
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* KROK 3: PODSUMOWANIE, KONTAKT I ZGODY */}
+          {step === 3 && (
+            <form className="step-body" onSubmit={handleFinalSubmit}>
+              <div className="compact-summary">
+                <h4>Podsumowanie ({allPropertiesForSummary.length})</h4>
+                <ul>
+                  {allPropertiesForSummary.map((prop, idx) => (
+                    <li key={idx}>
+                      <div>
+                        <strong>{prop.propertyType}</strong> — {prop.propertyAddress},{" "}
+                        {prop.nearestCity}
+                        <small>
+                          {formatInspectionsSummary(prop.inspections)} •{" "}
+                          <strong>{prop.estimatedCost}</strong>
+                        </small>
+                      </div>
+                      {idx < extraProperties.length && (
+                        <button
+                          type="button"
+                          className="remove-prop-btn"
+                          title="Usuń nieruchomość"
+                          onClick={() =>
+                            setExtraProperties((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="field-group">
+                <span className="group-label">Dane do kontaktu (bez zakładania konta)</span>
+                <div className="contact-inputs-stack">
+                  <div className="two-col-inputs">
+                    <input
+                      type="text"
+                      name="contactName"
+                      value={formData.contactName}
+                      onChange={handleChange}
+                      placeholder="Imię i nazwisko *"
+                      className="modern-input"
+                      required
+                    />
+                    <input
+                      type="tel"
+                      name="contactPhone"
+                      value={formData.contactPhone}
+                      onChange={handleChange}
+                      placeholder="Numer telefonu *"
+                      className="modern-input"
+                      required
+                    />
+                  </div>
                   <input
                     type="email"
                     name="contactEmail"
                     value={formData.contactEmail}
                     onChange={handleChange}
-                    placeholder="Adres e-mail (opcjonalnie – na potwierdzenie i protokół PDF)"
+                    placeholder="Adres e-mail (wyślemy link do ustalenia/akceptacji daty oraz protokół PDF)"
+                    className="modern-input"
                   />
+                </div>
+              </div>
+
+              <div className="consents">
+                <label className="consent-all">
+                  <input
+                    type="checkbox"
+                    checked={formData.selectAll}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setFormData((prev) => ({
+                        ...prev,
+                        selectAll: checked,
+                        remindMe: checked,
+                        acceptPrivacy: checked,
+                        acceptTerms: checked,
+                      }));
+                    }}
+                  />
+                  <span>Zaznacz wszystkie zgody</span>
+                </label>
+
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={formData.acceptPrivacy}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        acceptPrivacy: e.target.checked,
+                      }))
+                    }
+                  />
+                  <span>
+                    Zgadzam się na przetwarzanie danych zgodnie z{" "}
+                    <a
+                      href="/polityka-prywatnosci"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      polityką prywatności
+                    </a>{" "}
+                    (wymagane)
+                  </span>
+                </label>
+
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={formData.acceptTerms}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        acceptTerms: e.target.checked,
+                      }))
+                    }
+                  />
+                  <span>
+                    Akceptuję{" "}
+                    <a href="/regulamin" target="_blank" rel="noopener noreferrer">
+                      regulamin
+                    </a>{" "}
+                    serwisu (wymagane)
+                  </span>
+                </label>
+
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={formData.remindMe}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        remindMe: e.target.checked,
+                      }))
+                    }
+                  />
+                  <span>Przypomnij mi o dacie kolejnego obowiązkowego przeglądu</span>
                 </label>
               </div>
+
+              <div className="form-navigation">
+                <button
+                  type="button"
+                  className="btn-prev"
+                  onClick={() => setStep(2)}
+                >
+                  <ChevronLeft size={17} /> Wstecz
+                </button>
+                <button
+                  type="submit"
+                  className="btn-submit"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting
+                    ? "Wysyłanie zgłoszenia..."
+                    : "Wyślij zgłoszenie (płatność po wizycie)"}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+
+        {/* PRAWA KOLUMNA: KARTA WIARYGODNOŚCI I UPRAWNIEŃ INŻYNIERÓW (PIIB / SEP) */}
+        <aside className="engineer-trust-card" aria-label="Kadra inżynierska i uprawnienia">
+          <div className="trust-card-tag">
+            <ShieldCheck size={15} /> Uprawnieni inżynierowie • Śląsk
+          </div>
+
+          <h3>Twoją nieruchomość zbada licencjonowany inżynier</h3>
+
+          <div className="engineer-profile">
+            <img
+              src={avatarImg}
+              alt="mgr inż. Przemysław Rakotny – Inżynier budownictwa PIIB"
+              className="engineer-avatar"
+              loading="lazy"
+            />
+            <div>
+              <strong>mgr inż. Przemysław Rakotny</strong>
+              <span className="cred-line">
+                Uprawnienia budowlane: <b>SLK/2122/OWOK/08</b>
+              </span>
+              <span className="cred-line">
+                Członek PIIB • Rejestr ŚCHE nr <b>38909</b>
+              </span>
             </div>
           </div>
 
-          <div className="form-navigation">
-            <button
-              className="next"
-              onClick={handleFinalSubmit}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? "Wysyłanie..." : "Wyślij zapytanie do Wykonawcy"}
-            </button>
+          <div className="engineer-profile secondary">
+            <div className="engineer-initials">MW</div>
+            <div>
+              <strong>Marcin Wróbel</strong>
+              <span className="cred-line">
+                Uprawnienia SEP: <b>E-1/1276/691/22, D-1/1277/691/22</b>
+              </span>
+              <span className="cred-line">Pomiary instalacji elektrycznych</span>
+            </div>
           </div>
-        </>
-      )}
+
+          <ul className="trust-guarantees">
+            <li>
+              <Check size={16} />
+              <span>
+                <strong>Płatność dopiero po wizycie</strong> i wystawieniu protokołu
+              </span>
+            </li>
+            <li>
+              <Check size={16} />
+              <span>
+                <strong>100% zgodności z Art. 62</strong> i wymogami polis (OWU)
+              </span>
+            </li>
+            <li>
+              <Check size={16} />
+              <span>
+                <strong>Termin nawet w 48h</strong> — bez zakładania konta i logowania
+              </span>
+            </li>
+            <li>
+              <Check size={16} />
+              <span>
+                <strong>Wpis do c-KOB / KOB</strong> dla wspólnot i obiektów B2B
+              </span>
+            </li>
+          </ul>
+
+          <div className="trust-direct-call">
+            <span>Wolisz ustalić termin telefonicznie?</span>
+            <a href="tel:690029414" className="trust-phone-btn">
+              <Phone size={16} />
+              <span>Zadzwoń: 690 029 414</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+
       {popupMessage && (
         <PopupModal
           message={popupMessage}
           onClose={() => {
             setPopupMessage(null);
-            setCurrentStep(0);
           }}
         />
       )}
-    </div>
+    </section>
   );
 };
 

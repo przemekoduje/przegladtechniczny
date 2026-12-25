@@ -20,7 +20,7 @@
 
 .scope-header-blueprint {
   text-align: left;
-  margin-bottom: 4rem;
+  margin-bottom: 2.25rem;
   padding-left: 1.5rem;
 
   h2 {
@@ -33,9 +33,164 @@
 
   p {
     font-family: $font-secondary;
-    font-size: 22px;
+    font-size: 20px;
     color: lighten($color-anthracite, 30%);
-    max-width: 600px;
+    max-width: 680px;
+  }
+}
+
+// ----------------------------------------
+// B2C vs B2B SEGMENT SWITCHER
+// ----------------------------------------
+.scope-segment-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+
+  .segment-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem 1.4rem;
+    border-radius: 14px;
+    border: 1.5px solid $color-border-subtle;
+    background: #ffffff;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+
+    &:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    &.active {
+      border-color: $color-signal-orange;
+      background: linear-gradient(135deg, #ffffff 0%, #fff7ed 100%);
+      box-shadow: 0 12px 28px rgba(255, 95, 31, 0.12);
+
+      .segment-icon {
+        background: $color-signal-orange;
+        color: #ffffff;
+      }
+
+      .segment-price-pill {
+        background: rgba(255, 95, 31, 0.12);
+        color: #c2410c;
+        border-color: rgba(255, 95, 31, 0.3);
+      }
+    }
+
+    .segment-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: $color-anthracite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .segment-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .segment-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .segment-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: $color-signal-orange;
+    }
+
+    .segment-price-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+
+    h4 {
+      margin: 0 0 0.25rem;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: $color-anthracite;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #475569;
+    }
+  }
+}
+
+.scope-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+
+  .scope-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid $color-border-subtle;
+    background: #ffffff;
+    color: $color-anthracite;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    .pill-price {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    &:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    &.active {
+      background: $color-anthracite;
+      border-color: $color-anthracite;
+      color: #ffffff;
+
+      .pill-price {
+        color: #fdba74;
+      }
+    }
   }
 }
 

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./home.scss";
 import Main from "../../sections/main/Main";
-import GoldHand from "../../sections/goldHand/GoldHand";
 import Faq from "../../sections/faq/Faq";
 import Footer from "../../sections/footer/Footer";
 import InspectionFormSlide from "../../sections/inspectionsForm/InspectionForm";
@@ -129,8 +128,6 @@ export default function Home({ user }) {
         <InspectionsTimeline />
         <Process />
       </div>
-
-      <GoldHand />
 
       <div ref={faqRef}>
         <Faq />

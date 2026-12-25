@@ -22,7 +22,7 @@ const LocalContext = ({
       icon: iconStarowka,
       title: "Poniemieckie Kamienice",
       description:
-        "Specjalizujemy się w ocenie drewnianych stropów i zawilgoconych piwnic in budynkach z cegły (Zatorze, Centrum).",
+        "Specjalizujemy się w ocenie drewnianych stropów i zawilgoconych piwnic w budynkach z cegły (Zatorze, Centrum).",
     },
     {
       icon: iconMining,

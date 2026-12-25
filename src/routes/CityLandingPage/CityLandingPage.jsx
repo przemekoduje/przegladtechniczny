@@ -15,7 +15,6 @@ import WhyImportant from "../../sections/WhyImportant/WhyImportant";
 import CtaBanner from "../../sections/ctabanner/CtaBanner";
 import Faq from "../../sections/faq/Faq";
 import InspectionsTimeline from "../../components/InspectionsTimeline/InspectionsTimeline";
-import GoldHand from "../../sections/goldHand/GoldHand";
 
 const CityLandingPage = () => {
   const { currentUser: user } = useAuth();
@@ -79,20 +78,18 @@ const CityLandingPage = () => {
 
       <Scope user={user} />
 
-      <InspectionForm />
+      <InspectionForm customCity={cityData.name} />
 
-      <CtaBanner />
+      <CtaBanner customCity={cityData.name} cityLocative={cityData.locative} />
 
-      <WhyImportant />
+      <WhyImportant customCity={cityData.name} cityLocative={cityData.locative} />
 
       <InspectionsTimeline
         user={user}
         onOrderClick={scrollToInspectionForm}
       />
 
-      {(citySlug === "gliwice" || citySlug === "zabrze") && <GoldHand />}
-
-      <Faq />
+      <Faq customCity={cityData.name} />
 
       <Footer />
     </div>

@@ -27,6 +27,7 @@ export const citiesData = [
 
   {
     name: "Katowice",
+    locative: "w Katowicach",
     lat: 50.264,
     lng: 19.023,
     slug: "katowice",
@@ -47,13 +48,14 @@ export const citiesData = [
       {
         icon: iconPłyta,
         title: "Termomodernizacja",
-        description: "Weryfikujemy jakość dociepleń v budynkach z wielkiej płyty (Osiedle Tysiąclecia, Paderewskiego)."
+        description: "Weryfikujemy jakość dociepleń w budynkach z wielkiej płyty (Osiedle Tysiąclecia, Paderewskiego)."
       }
     ]
   },
 
   {
     name: "Gliwice",
+    locative: "w Gliwicach",
     lat: 50.294,
     lng: 18.6657,
     slug: "gliwice",
@@ -81,6 +83,7 @@ export const citiesData = [
 
   {
     name: "Zabrze",
+    locative: "w Zabrzu",
     lat: 50.3086,
     lng: 18.787,
     slug: "zabrze",
@@ -108,6 +111,7 @@ export const citiesData = [
 
   {
     name: "Bytom",
+    locative: "w Bytomiu",
     lat: 50.347,
     lng: 18.9232,
     slug: "bytom",
@@ -118,7 +122,7 @@ export const citiesData = [
       {
         icon: iconStarowka,
         title: "Osiadanie Terenu",
-        description: "Szczegółowa kontrola pionowości ścian i poziomów stropów v dzielnicach takich jak Karb czy Bobrek."
+        description: "Szczegółowa kontrola pionowości ścian i poziomów stropów w dzielnicach takich jak Karb czy Bobrek."
       },
       {
         icon: iconWoda,
@@ -135,6 +139,7 @@ export const citiesData = [
 
   {
     name: "Ruda Śląska",
+    locative: "w Rudzie Śląskiej",
     lat: 50.2858,
     lng: 18.8748,
     slug: "ruda-slaska",
@@ -155,13 +160,14 @@ export const citiesData = [
       {
         icon: iconDewelop,
         title: "Domy Jednorodzinne",
-        description: "Odbiory techniczne nowych domów v dynamicznie rozwijających się częściach miasta."
+        description: "Odbiory techniczne nowych domów w dynamicznie rozwijających się częściach miasta."
       }
     ]
   },
 
   {
     name: "Chorzów",
+    locative: "w Chorzowie",
     lat: 50.297,
     lng: 18.954,
     slug: "chorzow",
@@ -189,6 +195,7 @@ export const citiesData = [
 
   {
     name: "Świętochłowice",
+    locative: "w Świętochłowicach",
     lat: 50.2906,
     lng: 18.9195,
     slug: "swietochlowice",
@@ -216,6 +223,7 @@ export const citiesData = [
 
   {
     name: "Siemianowice Śl.",
+    locative: "w Siemianowicach Śląskich",
     lat: 50.308,
     lng: 19.03,
     slug: "siemianowice-slaskie",
@@ -243,6 +251,7 @@ export const citiesData = [
 
   {
     name: "Piekary Śląskie",
+    locative: "w Piekarach Śląskich",
     lat: 50.384,
     lng: 18.9456,
     slug: "piekary-slaskie",
@@ -270,10 +279,11 @@ export const citiesData = [
 
   {
     name: "Tychy",
+    locative: "w Tychach",
     lat: 50.1144,
     lng: 18.9966,
     slug: "tychy",
-    seoTitle: "Przegląd Budowlany Tychy | Audytora Energetyczny",
+    seoTitle: "Przegląd Budowlany Tychy | Audytor Energetyczny",
     seoDescription: "Tychy: Przeglądy 5-letnie, Świadectwa Energetyczne, Odbiory mieszkań. Sprawdź ofertę inżyniera.",
     localDescription: "Tychy to przykład dobrze zaplanowanego miasta modernistycznego, jednak upływ czasu dotyka tutejsze budynki. Skupiamy się na problemach 'wielkiej płyty' oraz termomodernizacji.",
     risks: [
@@ -297,6 +307,7 @@ export const citiesData = [
 
   {
     name: "Mysłowice",
+    locative: "w Mysłowicach",
     lat: 50.2446,
     lng: 19.1391,
     slug: "myslowice",
@@ -326,6 +337,7 @@ export const citiesData = [
 
   {
     name: "Sosnowiec",
+    locative: "w Sosnowcu",
     lat: 50.2781,
     lng: 19.1343,
     slug: "sosnowiec",
@@ -353,6 +365,7 @@ export const citiesData = [
 
   {
     name: "Dąbrowa Górnicza",
+    locative: "w Dąbrowie Górniczej",
     lat: 50.3309,
     lng: 19.2079,
     slug: "dabrowa-gornicza",
@@ -363,7 +376,7 @@ export const citiesData = [
       {
         icon: iconWoda,
         title: "Poziom Wód",
-        description: "Weryfikacja szczelności piwnic v rejonach blisko zbiorników wodnych."
+        description: "Weryfikacja szczelności piwnic w rejonach blisko zbiorników wodnych."
       },
       {
         icon: iconLogistyka,
@@ -380,6 +393,7 @@ export const citiesData = [
 
   {
     name: "Czeladź",
+    locative: "w Czeladzi",
     lat: 50.3185,
     lng: 19.0737,
     slug: "czeladz",
@@ -407,12 +421,13 @@ export const citiesData = [
 
   {
     name: "Orzesze",
+    locative: "w Orzeszu",
     lat: 50.1439,
     lng: 18.7756,
     slug: "orzesze",
     seoTitle: "Przeglądy Domów Orzesze",
     seoDescription: "Przeglądy budowlane Orzesze i okolice. Sprawdź stan techniczny swojego domu.",
-    localDescription: "Orzesze to dominujaąca zabudowa jednorodzinna. Skupiamy się tu na przeglądach okresowych domów prywatnych oraz audytach Czyste Powietrze.",
+    localDescription: "Orzesze to dominująca zabudowa jednorodzinna. Skupiamy się tu na przeglądach okresowych domów prywatnych oraz audytach Czyste Powietrze.",
     risks: [
       {
         icon: iconAudyt,
@@ -434,6 +449,7 @@ export const citiesData = [
 
   {
     name: "Jaworzno",
+    locative: "w Jaworznie",
     lat: 50.2034,
     lng: 19.2722,
     slug: "jaworzno",
@@ -463,6 +479,7 @@ export const citiesData = [
 
   {
     name: "Mikołów",
+    locative: "w Mikołowie",
     lat: 50.1692,
     lng: 18.9044,
     slug: "mikolow",
@@ -492,6 +509,7 @@ export const citiesData = [
 
   {
     name: "Tarnowskie Góry",
+    locative: "w Tarnowskich Górach",
     lat: 50.4445,
     lng: 18.8555,
     slug: "tarnowskie-gory",
@@ -519,6 +537,7 @@ export const citiesData = [
 
   {
     name: "Pyskowice",
+    locative: "w Pyskowicach",
     lat: 50.3981,
     lng: 18.6277,
     slug: "pyskowice",
@@ -546,6 +565,7 @@ export const citiesData = [
 
   {
     name: "Rybnik",
+    locative: "w Rybniku",
     lat: 50.0956,
     lng: 18.542,
     slug: "rybnik",
