@@ -15,7 +15,7 @@ export const faqs = [
     answer: [
       {
         type: "text",
-        content: "Zgodnie z art. 62 ust. 1i 2 ustawy Prawo budowlane, dla domu jednorodzinnego kluczowe są dwa cykle::",
+        content: "Zgodnie z art. 62 ust. 1 i 2 ustawy Prawo budowlane, dla domu jednorodzinnego kluczowe są dwa cykle:",
       },
       {
         type: "list",
@@ -65,7 +65,7 @@ export const faqs = [
     ],
   },
   {
-    question: "Co otrzymuję po wykonaniu przeglądu??",
+    question: "Co otrzymuję po wykonaniu przeglądu?",
     answer: [
       {
         type: "text",

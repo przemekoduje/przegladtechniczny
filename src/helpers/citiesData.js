@@ -548,7 +548,7 @@ export const citiesData = [
     name: "Rybnik",
     lat: 50.0956,
     lng: 18.542,
-    slug: "Rybnik",
+    slug: "rybnik",
     seoTitle: "Przeglądy Budowlane Rybnik | Inżynier",
     seoDescription: "Usługi inżynierskie w Rybniku. Przeglądy okresowe, opinie techniczne, odbiory domów.",
     localDescription: "Rybnik to miasto, które mocno stawia na walkę ze smogiem. Nasze usługi tutaj często dotyczą termomodernizacji i wymiany źródeł ciepła.",

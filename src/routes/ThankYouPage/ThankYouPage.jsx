@@ -20,7 +20,12 @@ const ThankYouPage = () => {
         <h1>Dziękuję za zapytanie!</h1>
         <p className="highlight-text">Twój numer jest u mnie.</p>
         <p className="details-text">
-          Będę dzwonił w ciągu najbliższych 24 godzin z numeru <strong>500-XXX-XXX</strong>. 
+          Będę dzwonił w ciągu najbliższych 24 godzin z numeru{" "}
+          <strong>
+            <a href="tel:690029414" style={{ color: "inherit", textDecoration: "none" }}>
+              690 029 414
+            </a>
+          </strong>.{" "}
           Przygotuj proszę informację o metrażu domu.
         </p>
         <button onClick={() => navigate("/")} className="back-btn">

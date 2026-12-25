@@ -232,6 +232,10 @@ function AppContent() {
         />
 
         {/* --- NOWOŚĆ: DYNAMICZNE LANDINGI DLA MIAST --- */}
+        <Route
+          path="/przeglad-budowlany-Rybnik"
+          element={<Navigate to="/przeglad-budowlany-rybnik" replace />}
+        />
         {citiesData.map((city) => (
           <Route
             key={city.slug}

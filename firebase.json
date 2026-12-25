@@ -6,6 +6,13 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      {
+        "source": "/przeglad-budowlany-Rybnik",
+        "destination": "/przeglad-budowlany-rybnik",
+        "type": 301
+      }
+    ],
     "rewrites": [
       {
         "source": "/m",
