@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import React, { useEffect, useState, useRef } from "react";
+import { useParams, useSearchParams, Link } from "react-router-dom";
 import { doc, onSnapshot, updateDoc } from "firebase/firestore";
 import {
   Calendar,
@@ -66,6 +66,7 @@ const getInspectionsList = (inspections = {}) =>
 
 export default function OrderStatusPage() {
   const { orderId, token } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -73,6 +74,7 @@ export default function OrderStatusPage() {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
+  const handledActionRef = useRef(false);
 
   useEffect(() => {
     if (!orderId || !token) {
@@ -119,6 +121,50 @@ export default function OrderStatusPage() {
 
     return () => unsubscribe();
   }, [orderId, token]);
+
+  // Obsługa bezpośrednich akcji 1-kliknięciowych z e-maila (?action=accept lub ?action=pick)
+  useEffect(() => {
+    if (!order || handledActionRef.current) return;
+    const action = searchParams.get("action");
+    if (!action) return;
+
+    handledActionRef.current = true;
+
+    if (action === "pick") {
+      setShowDatePicker(true);
+      setSearchParams({}, { replace: true });
+      window.setTimeout(() => {
+        const input = document.getElementById("client-date-input");
+        if (input) {
+          input.scrollIntoView({ behavior: "smooth", block: "center" });
+          input.focus();
+        }
+      }, 200);
+    } else if (action === "accept" && order.status === "OCZEKUJE NA AKCEPTACJĘ" && order.scheduledDate) {
+      setSaving(true);
+      updateDoc(doc(db, "userCarts", order.id), {
+        status: "ZATWIERDZONY",
+        lastUpdatedBy: "client",
+      })
+        .then(() => {
+          markOrderStatusSeen(order.id, "ZATWIERDZONY");
+          trackEvent("appointment_date_accepted", {
+            order_id: order.id,
+            placement: "email_one_click",
+          });
+          setNotice("Termin został potwierdzony jednym kliknięciem z wiadomości e-mail! Do zobaczenia na miejscu.");
+        })
+        .catch((err) => {
+          console.error("Email 1-click accept failed:", err);
+        })
+        .finally(() => {
+          setSaving(false);
+          setSearchParams({}, { replace: true });
+        });
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  }, [order, searchParams, setSearchParams]);
 
   const handleAcceptDate = async () => {
     if (!order || saving) return;

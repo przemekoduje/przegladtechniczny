@@ -334,11 +334,12 @@ const isRealClientEmail = (email) =>
   );
 
 const formatPolishDate = (dateStr) => {
-  if (!dateStr) return "Nie podano";
+  if (!dateStr) return "Do ustalenia";
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) return dateStr;
   return d.toLocaleString("pl-PL", {
     timeZone: "Europe/Warsaw",
+    weekday: "long",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -346,6 +347,108 @@ const formatPolishDate = (dateStr) => {
     minute: "2-digit",
   });
 };
+
+const EMAIL_INSPECTION_LABELS = {
+  specjalista: "Odbiór techniczny nieruchomości (500 zł)",
+  budowlany: "Przegląd budowlany 5-letni (400 zł)",
+  budowlany_5lat: "Przegląd budowlany 5-letni",
+  budowlany_roczny: "Przegląd budowlany roczny",
+  gaz: "Przegląd instalacji gazowej (250 zł)",
+  elektryka: "Przegląd instalacji elektrycznej (400 zł)",
+  wentylacja: "Przegląd wentylacji grawitacyjnej (350 zł)",
+  kompletny: "Kompletny przegląd 5-letni – pakiet (900 zł)",
+  construction: "Przegląd ogólnobudowlany (400 zł)",
+  gas: "Przegląd instalacji gazowej (250 zł)",
+  electrical: "Pomiary elektryczne (400 zł)",
+  chimney: "Przegląd wentylacji grawitacyjnej (350 zł)",
+  energy: "Świadectwo energetyczne (ŚCHE)",
+};
+
+const formatInspectionsForEmail = (inspections) => {
+  if (!inspections || typeof inspections !== "object") return "Według ustaleń";
+  const list = Object.entries(inspections)
+    .filter(([, checked]) => Boolean(checked))
+    .map(([key]) => EMAIL_INSPECTION_LABELS[key] || key);
+  return list.length > 0 ? list.join(", ") : "Według ustaleń";
+};
+
+const renderClientEmailLayout = ({ badge, heading, introHtml, highlightHtml = "", summaryRows = [], ctaHtml = "", footerNote = "" }) => `
+<!DOCTYPE html>
+<html lang="pl">
+<head><meta charset="UTF-8" /></head>
+<body style="margin:0;padding:0;background-color:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f1f5f9;padding:28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;">
+          <!-- HEADER -->
+          <tr>
+            <td style="background-color:#0f172a;padding:24px 28px;">
+              <div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#fb923c;font-weight:bold;margin-bottom:6px;">
+                ${badge}
+              </div>
+              <div style="font-size:21px;font-weight:bold;color:#ffffff;line-height:1.25;">
+                przeglady-domu.com
+              </div>
+              <div style="font-size:12px;color:#94a3b8;margin-top:4px;">
+                Inżynierskie Przeglądy Techniczne • Gliwice, Katowice &amp; Śląsk • PIIB SLK/2122/OWOK/08
+              </div>
+            </td>
+          </tr>
+
+          <!-- BODY -->
+          <tr>
+            <td style="padding:28px 28px 22px;">
+              <h1 style="margin:0 0 12px;font-size:22px;color:#0f172a;line-height:1.3;">
+                ${heading}
+              </h1>
+              <div style="font-size:15px;line-height:1.6;color:#334155;">
+                ${introHtml}
+              </div>
+
+              ${highlightHtml}
+
+              ${summaryRows.length > 0 ? `
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <div style="font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:0.6px;color:#64748b;margin-bottom:10px;">
+                      Podsumowanie Twojego zgłoszenia
+                    </div>
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:14px;color:#1e293b;">
+                      ${summaryRows.map(([label, val]) => `
+                        <tr>
+                          <td style="padding:5px 0;color:#64748b;width:38%;vertical-align:top;">${label}:</td>
+                          <td style="padding:5px 0;font-weight:bold;color:#0f172a;">${val}</td>
+                        </tr>
+                      `).join("")}
+                    </table>
+                  </td>
+                </tr>
+              </table>
+              ` : ""}
+
+              ${ctaHtml}
+
+              ${footerNote ? `<p style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#64748b;">${footerNote}</p>` : ""}
+            </td>
+          </tr>
+
+          <!-- FOOTER -->
+          <tr>
+            <td style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 28px;font-size:13px;color:#475569;line-height:1.6;">
+              <strong>mgr inż. Przemysław Rakotny</strong><br/>
+              Uprawnienia budowlane bez ograniczeń: <strong>SLK/2122/OWOK/08</strong> • Rejestr ŚCHE nr <strong>38909</strong><br/>
+              Bezpośredni telefon do inżyniera: <a href="tel:690029414" style="color:#ea580c;font-weight:bold;text-decoration:none;">690 029 414</a> • <a href="https://przeglady-domu.com" style="color:#0f172a;">przeglady-domu.com</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`;
 
 exports.onUserCartCreated = functionsV1.firestore
   .document("userCarts/{docId}")
@@ -361,59 +464,85 @@ exports.onUserCartCreated = functionsV1.firestore
 
     const clientEmail = (data.contact && data.contact.email) || data.userEmail || "";
     const clientPhone = (data.contact && data.contact.phone && data.contact.phone.trim() !== "") ? data.contact.phone : "Brak telefonu";
-    const clientName = (data.contact && data.contact.name && data.contact.name.trim() !== "") ? data.contact.name : "Klient";
+    const clientName = (data.contact && data.contact.name && data.contact.name.trim() !== "") ? data.contact.name : "Szanowny Kliencie";
 
     const propertyType = data.property.propertyType || "Nieruchomość";
     const propertyAddress = data.property.propertyAddress || "Brak adresu";
     const nearestCity = data.property.nearestCity || "";
+    const fullAddress = nearestCity ? `${propertyAddress}, ${nearestCity}` : propertyAddress;
     const estimatedCost = data.property.estimatedCost || "Wycena indywidualna";
-    const scheduledDateLabel = data.scheduledDate ? formatPolishDate(data.scheduledDate) : (data.property.preferredDate || "Do ustalenia");
+    const inspectionsList = formatInspectionsForEmail(data.property.inspections);
+    const scheduledDateLabel = data.scheduledDate
+      ? formatPolishDate(data.scheduledDate)
+      : (data.property.preferredDate || "Do ustalenia");
     const manageUrl = data.accessToken
       ? `https://przeglady-domu.com/termin/${docId}/${data.accessToken}`
       : null;
+    const pickDateUrl = manageUrl ? `${manageUrl}?action=pick` : null;
 
     try {
+      // 1. Email do Admina
       await transporter.sendMail({
-        from: BOT_EMAIL,
+        from: `"przeglady-domu.com" <${BOT_EMAIL}>`,
         to: ADMIN_EMAIL,
-        subject: `[Nowe Zgłoszenie] ${propertyType} - ${propertyAddress} ${nearestCity}`,
+        subject: `[Nowe Zgłoszenie] ${propertyType} – ${fullAddress}`,
         html: `
           <h3>Otrzymano nowe zgłoszenie z formularza!</h3>
           <p><strong>Imię i nazwisko:</strong> ${clientName}</p>
           <p><strong>Telefon:</strong> <a href="tel:${clientPhone}">${clientPhone}</a></p>
           <p><strong>Email klienta:</strong> ${isRealClientEmail(clientEmail) ? clientEmail : "Brak (tylko telefon)"}</p>
-          <p><strong>Obiekt:</strong> ${propertyType}, ${propertyAddress}${nearestCity ? `, ${nearestCity}` : ""}</p>
+          <p><strong>Obiekt:</strong> ${propertyType} (${fullAddress})</p>
+          <p><strong>Zakres prac:</strong> ${inspectionsList}</p>
           <p><strong>Wycena:</strong> ${estimatedCost}</p>
-          <p><strong>Preferowany / proponowany termin:</strong> ${scheduledDateLabel}</p>
+          <p><strong>Termin / preferencja:</strong> ${scheduledDateLabel}</p>
           ${manageUrl ? `<p><strong>Link do wyboru terminu dla klienta (możesz wysłać SMS-em):</strong><br/><a href="${manageUrl}">${manageUrl}</a></p>` : ""}
-          <br>
-          <p><a href="https://przeglady-domu.com/admin">Otwórz Panel Admina</a>, aby zatwierdzić lub zaproponować termin.</p>
+          <br/>
+          <p><a href="https://przeglady-domu.com/admin" style="display:inline-block;background:#f97316;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold;">Otwórz Panel Admina</a></p>
         `,
       });
 
+      // 2. Elegancki email powitalny do Klienta z wyborem daty z poziomu maila
       if (isRealClientEmail(clientEmail)) {
-        await transporter.sendMail({
-          from: BOT_EMAIL,
-          to: clientEmail,
-          subject: "Zgłoszenie przyjęte – wybierz lub sprawdź termin przeglądu",
-          html: `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; color: #1e293b;">
-                <h2 style="color: #0f172a;">Witaj ${clientName}!</h2>
-                <p>Otrzymaliśmy Twoje zgłoszenie dla obiektu: <strong>${propertyType} (${propertyAddress}${nearestCity ? `, ${nearestCity}` : ""})</strong>.</p>
-                <p><strong>Wycena:</strong> ${estimatedCost}<br/><strong>Wskazany termin:</strong> ${scheduledDateLabel}</p>
-                ${manageUrl ? `
-                <div style="margin: 24px 0;">
-                  <a href="${manageUrl}" style="display: inline-block; background-color: #f97316; color: #ffffff; padding: 13px 22px; border-radius: 10px; text-decoration: none; font-weight: bold;">
-                    Zarządzaj terminem wizyty (bez logowania)
-                  </a>
-                </div>
-                <p style="font-size: 13px; color: #64748b;">Pod tym linkiem możesz w dowolnym momencie zaproponować datę wizyty lub zaakceptować termin zaproponowany przez inżyniera – bez zakładania konta.</p>
-                ` : ""}
-                <p>W razie pilnych pytań zadzwoń bezpośrednio do inżyniera: <strong><a href="tel:690029414">690 029 414</a></strong>.</p>
-                <br/>
-                <p>Pozdrawiamy,<br/><strong>mgr inż. Przemysław Rakotny – przeglady-domu.com</strong></p>
-            </div>
+        const html = renderClientEmailLayout({
+          badge: "Potwierdzenie zgłoszenia",
+          heading: `Dzień dobry, ${clientName}!`,
+          introHtml: `
+            <p style="margin:0 0 10px;">Dziękuję za zaufanie i przesłanie zgłoszenia przeglądu technicznego. Twoje zapytanie trafiło już bezpośrednio do mnie.</p>
+            <p style="margin:0;">Nie musisz zakładać żadnego konta ani się logować — <strong>dogodny termin wizyty możesz wybrać lub zmienić bezpośrednio klikając przycisk poniżej</strong>.</p>
           `,
+          summaryRows: [
+            ["Obiekt", propertyType],
+            ["Adres", fullAddress],
+            ["Zakres kontroli", inspectionsList],
+            ["Koszt (płatność po wizycie)", estimatedCost],
+            ["Wskazany termin", scheduledDateLabel],
+          ],
+          ctaHtml: pickDateUrl ? `
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:22px 0 8px;">
+              <tr>
+                <td align="center" style="padding-bottom:10px;">
+                  <a href="${pickDateUrl}" style="display:inline-block;background-color:#f97316;color:#ffffff;padding:14px 26px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:15px;">
+                    📅 Ustal lub zmień datę i godzinę wizyty
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td align="center">
+                  <a href="${manageUrl}" style="font-size:13px;color:#0f172a;text-decoration:underline;">
+                    Sprawdź aktualny status zgłoszenia (bez logowania)
+                  </a>
+                </td>
+              </tr>
+            </table>
+          ` : "",
+          footerNote: "Zachowaj tę wiadomość — ten sam przycisk posłuży Ci również do potwierdzenia terminu jednym kliknięciem, gdy go zatwierdzę. Płatność następuje dopiero po wykonaniu badania i wystawieniu protokołu z pieczęcią PIIB.",
+        });
+
+        await transporter.sendMail({
+          from: `"Inżynier Przemysław Rakotny – przeglady-domu.com" <${BOT_EMAIL}>`,
+          to: clientEmail,
+          subject: `Dziękujemy za zgłoszenie, ${clientName} – ustal termin przeglądu`,
+          html,
         });
       }
     } catch (error) {
@@ -438,70 +567,121 @@ exports.onUserCartUpdated = functionsV1.firestore
 
     const clientEmail = (after.contact && after.contact.email) || after.userEmail || "";
     const clientPhone = (after.contact && after.contact.phone) || "Brak telefonu";
-    const clientName = (after.contact && after.contact.name) || "Klient";
+    const clientName = (after.contact && after.contact.name) || "Szanowny Kliencie";
     const propertyType = (after.property && after.property.propertyType) || "Nieruchomość";
     const propertyAddress = (after.property && after.property.propertyAddress) || "";
     const nearestCity = (after.property && after.property.nearestCity) || "";
+    const fullAddress = nearestCity ? `${propertyAddress}, ${nearestCity}` : propertyAddress;
+    const estimatedCost = (after.property && after.property.estimatedCost) || "Wycena indywidualna";
     const formattedDate = formatPolishDate(after.scheduledDate);
     const manageUrl = after.accessToken
       ? `https://przeglady-domu.com/termin/${docId}/${after.accessToken}`
       : "https://przeglady-domu.com/dashboard";
+    const acceptUrl = after.accessToken ? `${manageUrl}?action=accept` : manageUrl;
+    const pickUrl = after.accessToken ? `${manageUrl}?action=pick` : manageUrl;
 
     try {
+      // 1. Admin zaproponował termin lub zatwierdził termin -> powiadom klienta
       if (after.lastUpdatedBy === "admin" && isRealClientEmail(clientEmail)) {
         if (after.status === "OCZEKUJE NA AKCEPTACJĘ" && after.scheduledDate) {
+          const html = renderClientEmailLayout({
+            badge: "Propozycja terminu wizyty",
+            heading: `Dzień dobry, ${clientName} – mamy propozycję terminu!`,
+            introHtml: `
+              <p style="margin:0;">Sprawdziłem harmonogram i przygotowałem dla Ciebie termin wizyty inżyniera. Możesz go <strong>zaakceptować jednym kliknięciem</strong> albo wybrać inną pasującą Ci godzinę:</p>
+            `,
+            highlightHtml: `
+              <div style="margin:20px 0;padding:16px 20px;background-color:#fff7ed;border-left:4px solid #f97316;border-radius:10px;">
+                <div style="font-size:12px;color:#9a3412;font-weight:bold;text-transform:uppercase;">Proponowany termin przeglądu</div>
+                <div style="font-size:19px;font-weight:bold;color:#0f172a;margin-top:4px;text-transform:capitalize;">${formattedDate}</div>
+              </div>
+            `,
+            summaryRows: [
+              ["Obiekt", propertyType],
+              ["Adres", fullAddress],
+              ["Koszt (płatność po wizycie)", estimatedCost],
+            ],
+            ctaHtml: `
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:22px 0 8px;">
+                <tr>
+                  <td align="center" style="padding-bottom:10px;">
+                    <a href="${acceptUrl}" style="display:inline-block;background-color:#16a34a;color:#ffffff;padding:14px 26px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:15px;">
+                      ✓ Akceptuję ten termin (1 kliknięcie)
+                    </a>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center">
+                    <a href="${pickUrl}" style="display:inline-block;background-color:#0f172a;color:#ffffff;padding:11px 20px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:13.5px;">
+                      📅 Wybierz inną datę / godzinę
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            `,
+            footerNote: "Nie musisz się logować — kliknięcie zielonego przycisku natychmiast potwierdzi termin w naszym kalendarzu.",
+          });
+
           await transporter.sendMail({
-            from: BOT_EMAIL,
+            from: `"Inżynier Przemysław Rakotny – przeglady-domu.com" <${BOT_EMAIL}>`,
             to: clientEmail,
             subject: `Propozycja terminu przeglądu: ${formattedDate}`,
-            html: `
-              <div style="font-family: Arial, sans-serif; max-width: 600px; color: #1e293b;">
-                <h2>Witaj ${clientName}!</h2>
-                <p>Inżynier zaproponował termin przeglądu dla obiektu <strong>${propertyType} (${propertyAddress}${nearestCity ? `, ${nearestCity}` : ""})</strong>:</p>
-                <div style="background: #fff7ed; border-left: 4px solid #f97316; padding: 14px 18px; margin: 18px 0; font-size: 16px;">
-                  <strong>Proponowany termin: ${formattedDate}</strong>
-                </div>
-                <p>Kliknij poniższy przycisk, aby <strong>zaakceptować ten termin jednym kliknięciem</strong> lub zaproponować inną godzinę (bez logowania):</p>
-                <div style="margin: 22px 0;">
-                  <a href="${manageUrl}" style="display: inline-block; background-color: #16a34a; color: #ffffff; padding: 13px 22px; border-radius: 10px; text-decoration: none; font-weight: bold;">
-                    Akceptuj lub zmień termin
-                  </a>
-                </div>
-                <p>Telefon kontaktowy: <strong>690 029 414</strong></p>
-              </div>
-            `,
+            html,
           });
         } else if (after.status === "ZATWIERDZONY" && after.scheduledDate) {
-          await transporter.sendMail({
-            from: BOT_EMAIL,
-            to: clientEmail,
-            subject: `Termin przeglądu zatwierdzony: ${formattedDate}`,
-            html: `
-              <div style="font-family: Arial, sans-serif; max-width: 600px; color: #1e293b;">
-                <h2>Termin wizyty został potwierdzony!</h2>
-                <p>Cześć ${clientName}, potwierdzamy wizytę inżyniera dla obiektu <strong>${propertyType} (${propertyAddress}${nearestCity ? `, ${nearestCity}` : ""})</strong>.</p>
-                <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 18px; margin: 18px 0; font-size: 16px;">
-                  <strong>Zatwierdzony termin: ${formattedDate}</strong>
-                </div>
-                <p>Płatność następuje dopiero po wykonaniu przeglądu. W razie potrzeby zmiany terminu skorzystaj z linku: <a href="${manageUrl}">${manageUrl}</a> lub zadzwoń pod <strong>690 029 414</strong>.</p>
+          const html = renderClientEmailLayout({
+            badge: "Termin potwierdzony",
+            heading: `Termin Twojego przeglądu został zatwierdzony!`,
+            introHtml: `
+              <p style="margin:0;">Cześć ${clientName}, z przyjemnością potwierdzam nasz termin wizyty. Wszystko jest już wpisane w kalendarz.</p>
+            `,
+            highlightHtml: `
+              <div style="margin:20px 0;padding:16px 20px;background-color:#f0fdf4;border-left:4px solid #16a34a;border-radius:10px;">
+                <div style="font-size:12px;color:#166534;font-weight:bold;text-transform:uppercase;">Zatwierdzony termin wizyty</div>
+                <div style="font-size:19px;font-weight:bold;color:#0f172a;margin-top:4px;text-transform:capitalize;">${formattedDate}</div>
               </div>
             `,
+            summaryRows: [
+              ["Obiekt", propertyType],
+              ["Adres", fullAddress],
+              ["Koszt (płatność po wizycie)", estimatedCost],
+            ],
+            ctaHtml: `
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:20px 0 8px;">
+                <tr>
+                  <td align="center">
+                    <a href="${pickUrl}" style="display:inline-block;background-color:#0f172a;color:#ffffff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:14px;">
+                      📅 Podgląd zgłoszenia / zmiana terminu
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            `,
+            footerNote: "Płatność następuje dopiero po wykonaniu przeglądu i wystawieniu protokołu. Gdyby zmieniły Ci się plany, możesz wybrać inną godzinę przez powyższy przycisk lub zadzwonić pod 690 029 414.",
+          });
+
+          await transporter.sendMail({
+            from: `"Inżynier Przemysław Rakotny – przeglady-domu.com" <${BOT_EMAIL}>`,
+            to: clientEmail,
+            subject: `✓ Termin przeglądu zatwierdzony: ${formattedDate}`,
+            html,
           });
         }
       }
 
+      // 2. Klient zaakceptował lub zaproponował nowy termin -> powiadom Admina
       if (after.lastUpdatedBy === "client") {
         await transporter.sendMail({
-          from: BOT_EMAIL,
+          from: `"przeglady-domu.com" <${BOT_EMAIL}>`,
           to: ADMIN_EMAIL,
-          subject: `[Aktualizacja terminu: ${after.status}] ${clientName} – ${propertyAddress}`,
+          subject: `[Aktualizacja terminu: ${after.status}] ${clientName} – ${fullAddress}`,
           html: `
             <h3>Klient zaktualizował termin zgłoszenia!</h3>
             <p><strong>Nowy status:</strong> ${after.status}</p>
             <p><strong>Termin:</strong> ${formattedDate}</p>
             <p><strong>Klient:</strong> ${clientName} | Tel: <a href="tel:${clientPhone}">${clientPhone}</a></p>
-            <p><strong>Obiekt:</strong> ${propertyType}, ${propertyAddress}${nearestCity ? `, ${nearestCity}` : ""}</p>
-            <p><a href="https://przeglady-domu.com/admin">Otwórz Panel Admina</a></p>
+            <p><strong>Obiekt:</strong> ${propertyType} (${fullAddress})</p>
+            <p><a href="https://przeglady-domu.com/admin" style="display:inline-block;background:#f97316;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold;">Otwórz Panel Admina</a></p>
           `,
         });
       }
