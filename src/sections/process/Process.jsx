@@ -39,7 +39,7 @@ const processSteps = [
         data: [
             { label: "STATUS", value: "ZAKOŃCZONO" },
             { label: "MOC PRAWNA", value: "ART. 62 PB" },
-            { label: "CZAS", value: "NATYCHMIAST" }
+            { label: "CZAS", value: "1H" }
         ]
     }
 ];
