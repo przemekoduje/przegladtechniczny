@@ -314,7 +314,7 @@ const InspectionFormSlide = () => {
 
     const cleanedPhone = (formData.contactPhone || "").replace(/[^0-9]/g, "");
     const trimmedName = (formData.contactName || "").trim();
-    const trimmedEmail = (formData.contactEmail || currentUser?.email || "").trim();
+    const trimmedEmail = (formData.contactEmail || currentUser?.email || "").trim().toLowerCase();
 
     if (trimmedName.length < 2) {
       alert("Podaj proszę swoje imię, abyśmy wiedzieli, jak się do Ciebie zwrócić.");

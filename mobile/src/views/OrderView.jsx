@@ -188,9 +188,10 @@ export default function OrderView() {
       const accessToken = generateAccessToken();
       const hasCustomDate = datePreference === 'custom' && customDate.trim().length > 0;
 
+      const normalizedEmail = (contact.email || '').trim().toLowerCase();
       const newOrderPayload = {
         userId: 'mobile-web-guest-' + Math.random().toString(36).substring(2, 9),
-        userEmail: contact.email || 'klient-mobile@przeglady-domu.com',
+        userEmail: normalizedEmail || 'klient-mobile@przeglady-domu.com',
         isGuest: true,
         accessToken,
         createdAt: Timestamp.now(),
@@ -211,7 +212,7 @@ export default function OrderView() {
         contact: {
           name: contact.name,
           phone: contact.phone,
-          email: contact.email,
+          email: normalizedEmail,
           notes: contact.notes || ''
         },
         zgody: {

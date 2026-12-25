@@ -6,12 +6,13 @@ import {
   collection,
   query,
   where,
-  getDocs,
+  onSnapshot,
   deleteDoc,
   doc,
   updateDoc,
 } from "firebase/firestore";
 import { db } from "../../firebase";
+import { getSavedOrders } from "../../utils/myOrdersStorage";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import CloseIcon from "@mui/icons-material/Close";
 import "./userDashboard.scss";
@@ -29,22 +30,86 @@ export default function UserDashboard({ user }) {
   useEffect(() => {
     if (!user) return;
 
-    const fetchData = async () => {
-      const userCartRef = collection(db, "userCarts");
-      const snapshot = await getDocs(
-        query(userCartRef, where("userId", "==", user.uid))
+    const userCartRef = collection(db, "userCarts");
+    const buckets = new Map();
+
+    const rebuildMergedCart = () => {
+      const merged = new Map();
+      buckets.forEach((docsMap) => {
+        docsMap.forEach((docData, id) => {
+          merged.set(id, docData);
+        });
+      });
+
+      const list = Array.from(merged.values()).sort(
+        (a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)
       );
-
-      const data = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-
-      setCart(data);
+      setCart(list);
     };
 
-    fetchData();
-  }, [user, navigate]);
+    const unsubscribers = [];
+
+    const subscribeQuery = (key, q) => {
+      const unsub = onSnapshot(
+        q,
+        (snapshot) => {
+          const map = new Map();
+          snapshot.docs.forEach((d) => {
+            map.set(d.id, { id: d.id, ...d.data() });
+          });
+          buckets.set(key, map);
+          rebuildMergedCart();
+        },
+        (err) => {
+          console.warn(`UserDashboard query (${key}) error:`, err.message);
+        }
+      );
+      unsubscribers.push(unsub);
+    };
+
+    // 1. Zgłoszenia przypisane bezpośrednio do UID konta
+    subscribeQuery("uid", query(userCartRef, where("userId", "==", user.uid)));
+
+    // 2. Zgłoszenia gościnne (desktop i mobile /m/) złożone na ten sam adres e-mail
+    if (user.email) {
+      const exactEmail = user.email.trim();
+      const lowerEmail = exactEmail.toLowerCase();
+
+      subscribeQuery("userEmail_lower", query(userCartRef, where("userEmail", "==", lowerEmail)));
+      subscribeQuery("contactEmail_lower", query(userCartRef, where("contact.email", "==", lowerEmail)));
+
+      if (exactEmail !== lowerEmail) {
+        subscribeQuery("userEmail_exact", query(userCartRef, where("userEmail", "==", exactEmail)));
+        subscribeQuery("contactEmail_exact", query(userCartRef, where("contact.email", "==", exactEmail)));
+      }
+    }
+
+    // 3. Zgłoszenia zapisane lokalnie na tym urządzeniu (z weryfikacją tokena)
+    const localSaved = getSavedOrders();
+    localSaved.forEach((saved) => {
+      const unsub = onSnapshot(
+        doc(db, "userCarts", saved.orderId),
+        (snap) => {
+          const key = `local_${saved.orderId}`;
+          const map = new Map();
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data.accessToken && data.accessToken === saved.token) {
+              map.set(snap.id, { id: snap.id, ...data });
+            }
+          }
+          buckets.set(key, map);
+          rebuildMergedCart();
+        },
+        () => {}
+      );
+      unsubscribers.push(unsub);
+    });
+
+    return () => {
+      unsubscribers.forEach((u) => u());
+    };
+  }, [user]);
 
   const handleLogout = async () => {
     await signOut(auth);
@@ -93,7 +158,8 @@ export default function UserDashboard({ user }) {
       const itemRef = doc(db, "userCarts", editingItemId);
       await updateDoc(itemRef, {
         scheduledDate: newDate,
-        status: "KLIENT PROPONUJE TERMIN"
+        status: "KLIENT PROPONUJE TERMIN",
+        lastUpdatedBy: "client",
       });
 
       // Aktualizujemy lokalny stan, by UI natychmiast wychwyciło zmianę
@@ -131,7 +197,10 @@ export default function UserDashboard({ user }) {
   const handleAcceptDate = async (id) => {
     try {
       const itemRef = doc(db, "userCarts", id);
-      await updateDoc(itemRef, { status: "ZATWIERDZONY" });
+      await updateDoc(itemRef, {
+        status: "ZATWIERDZONY",
+        lastUpdatedBy: "client",
+      });
       setCart((prev) => prev.map((item) => item.id === id ? { ...item, status: "ZATWIERDZONY" } : item));
     } catch (error) {
       console.error("Error accepting date:", error);
@@ -142,7 +211,10 @@ export default function UserDashboard({ user }) {
   const handleRejectDate = async (id) => {
     try {
       const itemRef = doc(db, "userCarts", id);
-      await updateDoc(itemRef, { status: "DO ZMIANY" });
+      await updateDoc(itemRef, {
+        status: "DO ZMIANY",
+        lastUpdatedBy: "client",
+      });
       setCart((prev) => prev.map((item) => item.id === id ? { ...item, status: "DO ZMIANY" } : item));
     } catch (error) {
       console.error("Error rejecting date:", error);
@@ -163,11 +235,19 @@ export default function UserDashboard({ user }) {
       .filter(([_, checked]) => checked)
       .map(([key]) => {
         switch (key) {
-          case "specjalista": return "odbiór techniczny";
-          case "budowlany": return "przegląd budowlany";
-          case "gaz": return "instalacja gazowa";
-          case "elektryka": return "instalacja elektryczna";
-          case "wentylacja": return "wentylacja";
+          case "specjalista": return "odbiór techniczny (500 zł)";
+          case "budowlany": return "przegląd budowlany 5-letni (400 zł)";
+          case "budowlany_5lat": return "przegląd budowlany 5-letni";
+          case "budowlany_roczny": return "przegląd budowlany roczny";
+          case "gaz": return "instalacja gazowa (250 zł)";
+          case "elektryka": return "instalacja elektryczna (400 zł)";
+          case "wentylacja": return "wentylacja grawitacyjna (350 zł)";
+          case "kompletny": return "kompletny przegląd 5-letni – pakiet (900 zł)";
+          case "construction": return "przegląd ogólnobudowlany (400 zł)";
+          case "gas": return "instalacja gazowa (250 zł)";
+          case "electrical": return "pomiary elektryczne (400 zł)";
+          case "chimney": return "wentylacja grawitacyjna (350 zł)";
+          case "energy": return "świadectwo energetyczne (ŚCHE)";
           default: return key;
         }
       })
@@ -216,6 +296,11 @@ export default function UserDashboard({ user }) {
                       <p>
                         Zakres prac: {getInspectionsList(item.property?.inspections)}
                       </p>
+                      {item.property?.estimatedCost && (
+                        <p>
+                          Koszt przeglądu: <strong>{item.property.estimatedCost}</strong>
+                        </p>
+                      )}
                       <p>
                         Preferowany czas (sugestia): {getPreferredDateLabel(item.property?.preferredDate)}
                       </p>
