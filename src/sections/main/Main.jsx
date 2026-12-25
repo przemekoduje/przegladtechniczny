@@ -71,13 +71,17 @@ export default function Main({ user, customCity }) {
         <div className="hero-header-group">
           <div className="hero-badge">
             <span className="badge-dot"></span>
-            <span className="badge-text-full">Przeglądy Budowlane & Techniczne</span>
-            <span className="badge-text-short">Przeglądy Techniczne</span>
+            <span className="badge-text-full">
+              {customCity ? `${customCity} & Śląsk` : "Gliwice & Śląsk"}
+            </span>
+            <span className="badge-text-short">
+              {customCity ? `${customCity} & Śląsk` : "Gliwice & Śląsk"}
+            </span>
           </div>
 
           <h1 className="hero-title-container">
             <AnimatedText
-              text={customCity ? `${customCity.toUpperCase()} & ŚLĄSK` : "GLIWICE & ŚLĄSK"}
+              text="PRZEGLĄDY BUDOWLANE & TECHNICZNE"
               tag="span"
               className="city-name"
               delay={0.3}

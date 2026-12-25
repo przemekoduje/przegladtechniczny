@@ -97,7 +97,7 @@
       text-align: center;
       gap: 1.25rem;
       pointer-events: auto;
-      max-width: 650px;
+      max-width: 720px;
 
       .hero-badge {
         display: inline-flex;
@@ -137,10 +137,10 @@
 
       .city-name {
         font-family: $font-primary;
-        font-size: clamp(2.8rem, 6vw, 6.2rem);
+        font-size: clamp(2.4rem, 4.4vw, 4.6rem);
         font-weight: 800;
-        letter-spacing: -2px;
-        line-height: 1.05;
+        letter-spacing: -1.5px;
+        line-height: 1.06;
         text-transform: uppercase;
         color: #0f172a;
         display: block;
@@ -207,7 +207,7 @@
 
       .hero-title-container {
         .city-name {
-          font-size: clamp(2.4rem, 5vw, 4rem);
+          font-size: clamp(2rem, 4.2vw, 3.3rem);
         }
       }
     }
@@ -279,7 +279,7 @@
           margin: 0;
 
           .city-name {
-            font-size: clamp(2rem, 7.5vw, 2.5rem);
+            font-size: clamp(1.65rem, 6vw, 2.2rem);
             font-weight: 800;
             line-height: 1.1;
             letter-spacing: -0.5px;
@@ -347,7 +347,7 @@
 
         .hero-title-container {
           .city-name {
-            font-size: 1.8rem;
+            font-size: 1.5rem;
           }
         }
 
