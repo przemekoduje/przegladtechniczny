@@ -266,6 +266,35 @@ export default function AdminPanel() {
     }
   };
 
+  const ensureAccessToken = (existingToken) => {
+    if (existingToken) return existingToken;
+    if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+      const bytes = new Uint8Array(12);
+      window.crypto.getRandomValues(bytes);
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+  };
+
+  const handleCopyClientLink = async (req) => {
+    try {
+      let token = req.accessToken;
+      if (!token) {
+        token = ensureAccessToken(null);
+        await updateDoc(doc(db, "userCarts", req.id), { accessToken: token });
+        setClientRequests((prev) =>
+          prev.map((item) => (item.id === req.id ? { ...item, accessToken: token } : item))
+        );
+      }
+      const link = `${window.location.origin}/termin/${req.id}/${token}`;
+      await navigator.clipboard.writeText(link);
+      showFeedback("success", "Skopiowano link do wyboru terminu (możesz wysłać SMS-em)!");
+    } catch (error) {
+      console.error("Błąd kopiowania linku:", error);
+      showFeedback("error", "Nie udało się skopiować linku.");
+    }
+  };
+
   const handleProposeDate = async (id) => {
     if (!proposedDate) {
       alert("Wybierz datę przed zapisaniem.");
@@ -273,21 +302,27 @@ export default function AdminPanel() {
     }
 
     try {
+      const existingReq = clientRequests.find((r) => r.id === id);
+      const token = ensureAccessToken(existingReq?.accessToken);
       const itemRef = doc(db, "userCarts", id);
       await updateDoc(itemRef, {
         scheduledDate: proposedDate,
-        status: "OCZEKUJE NA AKCEPTACJĘ"
+        status: "OCZEKUJE NA AKCEPTACJĘ",
+        accessToken: token,
+        lastUpdatedBy: "admin",
       });
 
       setClientRequests((prev) =>
         prev.map((req) =>
-          req.id === id ? { ...req, scheduledDate: proposedDate, status: "OCZEKUJE NA AKCEPTACJĘ" } : req
+          req.id === id
+            ? { ...req, scheduledDate: proposedDate, status: "OCZEKUJE NA AKCEPTACJĘ", accessToken: token }
+            : req
         )
       );
 
       setEditRequestId(null);
       setProposedDate("");
-      showFeedback("success", "Zaproponowano termin klientowi.");
+      showFeedback("success", "Zaproponowano termin klientowi (wysłano e-mail z linkiem).");
     } catch (error) {
       showFeedback("error", "Błąd podczas zapisu terminu.");
     }
@@ -295,11 +330,17 @@ export default function AdminPanel() {
 
   const handleAcceptClientDate = async (id) => {
     try {
+      const existingReq = clientRequests.find((r) => r.id === id);
+      const token = ensureAccessToken(existingReq?.accessToken);
       const itemRef = doc(db, "userCarts", id);
-      await updateDoc(itemRef, { status: "ZATWIERDZONY" });
+      await updateDoc(itemRef, {
+        status: "ZATWIERDZONY",
+        accessToken: token,
+        lastUpdatedBy: "admin",
+      });
       setClientRequests((prev) =>
         prev.map((req) =>
-          req.id === id ? { ...req, status: "ZATWIERDZONY" } : req
+          req.id === id ? { ...req, status: "ZATWIERDZONY", accessToken: token } : req
         )
       );
       showFeedback("success", "Termin zaproponowany przez klienta został zatwierdzony.");
@@ -831,6 +872,16 @@ export default function AdminPanel() {
                         )}
                         {req.source && <div className="req-row"><strong><Layers size={16} /> Źródło:</strong> {req.source}</div>}
                         <div className="req-row"><strong><Clock size={16} /> Utworzono:</strong> {req.createdAt ? new Date(req.createdAt.seconds * 1000).toLocaleString() : "Brak danych o czasie"}</div>
+                        <div className="req-row" style={{ marginTop: "8px" }}>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyClientLink(req)}
+                            className="btn-propose"
+                            style={{ fontSize: "12.5px" }}
+                          >
+                            🔗 Kopiuj link do wyboru terminu (bez logowania)
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}

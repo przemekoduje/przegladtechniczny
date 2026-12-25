@@ -29,6 +29,7 @@ import Terms from "./routes/legal/Terms.jsx";
 import PrivacyPolicy from "./routes/legal/PrivacyPolicy.jsx";
 import SingleBlogPost from "./routes/SingleBlogPost/SingleBlogPost";
 import ThankYouPage from "./routes/ThankYouPage/ThankYouPage";
+import OrderStatusPage from "./routes/OrderStatusPage/OrderStatusPage";
 
 // --- NOWE IMPORTY DLA MIAST I LANDINGÓW ---
 import CityLandingPage from "./routes/CityLandingPage/CityLandingPage"; // Twój nowy komponent
@@ -162,6 +163,9 @@ function AppContent() {
             <UserDashboard user={user} />
           }
         />
+
+        {/* --- BEZ LOGOWANIA: ZARZĄDZANIE TERMINEM PRZEZ MAGIC LINK --- */}
+        <Route path="/termin/:orderId/:token" element={<OrderStatusPage />} />
 
 
         {/* --- LANDINGI SPECJALNE --- */}

@@ -29,10 +29,20 @@ const INSPECTION_ITEMS = [
   { id: 'specjalista', label: 'Odbiór Techniczny Nieruchomości', sub: 'Kontrola usterek przed zakupem / od dewelopera', price: 500, icon: FileText }
 ];
 
+const generateAccessToken = () => {
+  if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(12);
+    window.crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+};
+
 export default function OrderView() {
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [createdOrderUrl, setCreatedOrderUrl] = useState(null);
   const [gpsLoading, setGpsLoading] = useState(false);
   const [gpsMsg, setGpsMsg] = useState(null);
 
@@ -159,7 +169,10 @@ export default function OrderView() {
 
   const canGoNext = () => {
     if (step === 1) return Object.values(selectedInspections).some(Boolean);
-    if (step === 2) return location.city.trim().length > 1;
+    if (step === 2) {
+      if (datePreference === 'custom' && !customDate.trim()) return false;
+      return location.city.trim().length > 1;
+    }
     if (step === 3) return contact.name.trim().length >= 2 && contact.phone.trim().length >= 7;
     return true;
   };
@@ -171,23 +184,28 @@ export default function OrderView() {
     try {
       const selectedBuilding = BUILDING_TYPES.find(b => b.id === buildingType);
       const totalEstimated = calculateTotal();
+      const accessToken = generateAccessToken();
+      const hasCustomDate = datePreference === 'custom' && customDate.trim().length > 0;
 
       const newOrderPayload = {
         userId: 'mobile-web-guest-' + Math.random().toString(36).substring(2, 9),
         userEmail: contact.email || 'klient-mobile@przeglady-domu.com',
+        isGuest: true,
+        accessToken,
         createdAt: Timestamp.now(),
         source: 'Mobile Web PWA (www.przeglady-domu.com)',
+        ...(hasCustomDate ? { scheduledDate: customDate } : {}),
         property: {
           propertyType: selectedBuilding ? selectedBuilding.label : buildingType,
           propertyAddress: location.street || 'Nie podano',
           nearestCity: location.city,
           inspections: selectedInspections,
-          preferredDate: datePreference === 'custom' ? customDate : (
+          preferredDate: hasCustomDate ? customDate : (
             datePreference === 'pilne' ? 'Pilne (najbliższe 48h)' : (
               datePreference === 'tydzien' ? 'W ciągu 7 dni' : 'W tym miesiącu'
             )
           ),
-          estimatedCost: `${totalEstimated} zł`
+          estimatedCost: buildingType === 'komercyjny' ? 'Wycena indywidualna' : `${totalEstimated} zł`
         },
         contact: {
           name: contact.name,
@@ -201,10 +219,11 @@ export default function OrderView() {
           remindMe: true
         },
         attribution: getAttribution(),
-        status: "Zgłoszenie przyjęte"
+        status: hasCustomDate ? "KLIENT PROPONUJE TERMIN" : "Zgłoszenie przyjęte"
       };
 
-      await addDoc(collection(db, "userCarts"), newOrderPayload);
+      const docRef = await addDoc(collection(db, "userCarts"), newOrderPayload);
+      setCreatedOrderUrl(`/termin/${docRef.id}/${accessToken}`);
 
       const selectedServiceKeys = Object.entries(selectedInspections)
         .filter(([, checked]) => checked)
@@ -274,15 +293,25 @@ export default function OrderView() {
                 </div>
                 <div className="estimate-row">
                   <span>Termin:</span>
-                  <strong>{datePreference === 'pilne' ? 'Pilne (48h)' : (datePreference === 'tydzien' ? 'W 7 dni' : 'W tym miesiącu')}</strong>
+                  <strong>
+                    {datePreference === 'custom' && customDate
+                      ? new Date(customDate).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
+                      : (datePreference === 'pilne' ? 'Pilne (48h)' : (datePreference === 'tydzien' ? 'W 7 dni' : 'W tym miesiącu'))}
+                  </strong>
                 </div>
                 <div className="estimate-total">
                   <span>Szacowany koszt:</span>
-                  <span>{calculateTotal()} zł brutto</span>
+                  <span>{buildingType === 'komercyjny' ? 'Wycena indywidualna' : `${calculateTotal()} zł brutto`}</span>
                 </div>
               </div>
 
-              <a href="tel:690029414" className="hero-btn-primary" style={{ textDecoration: 'none', marginBottom: '12px' }}>
+              {createdOrderUrl && (
+                <a href={createdOrderUrl} className="hero-btn-primary" style={{ textDecoration: 'none', marginBottom: '10px' }}>
+                  <span>📅 Wybierz / zmień termin wizyty</span>
+                </a>
+              )}
+
+              <a href="tel:690029414" className="hero-btn-phone" style={{ textDecoration: 'none', marginBottom: '12px' }}>
                 <Phone size={17} />
                 <span>Zadzwoń do inżyniera teraz</span>
               </a>
@@ -414,15 +443,27 @@ export default function OrderView() {
                     >
                       W tym m-cu
                     </div>
+                    <div 
+                      className={`date-pill ${datePreference === 'custom' ? 'selected' : ''}`}
+                      onClick={() => setDatePreference('custom')}
+                    >
+                      📅 Wybierz datę
+                    </div>
                   </div>
 
                   {datePreference === 'custom' && (
-                    <input 
-                      type="date" 
-                      className="form-input-field"
-                      value={customDate}
-                      onChange={(e) => setCustomDate(e.target.value)}
-                    />
+                    <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      <label style={{ fontSize: '12px', color: 'var(--color-text-gray)' }}>
+                        Proponowana data i godzina wizyty *:
+                      </label>
+                      <input 
+                        type="datetime-local" 
+                        className="form-input-field"
+                        value={customDate}
+                        min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+                        onChange={(e) => setCustomDate(e.target.value)}
+                      />
+                    </div>
                   )}
                 </div>
               )}

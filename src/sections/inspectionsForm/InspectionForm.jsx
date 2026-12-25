@@ -66,6 +66,15 @@ const formatInspectionsSummary = (inspections = {}) =>
     .map(([key]) => INSPECTION_LABELS[key] || key)
     .join(", ") || "brak";
 
+const generateAccessToken = () => {
+  if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
+    const bytes = new Uint8Array(12);
+    window.crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+};
+
 const InspectionFormSlide = () => {
   const [submittedProperties, setSubmittedProperties] = useState([]);
   const [showSummary, setShowSummary] = useState(false);
@@ -93,6 +102,7 @@ const InspectionFormSlide = () => {
       energy: false,
     },
     preferredDate: "",
+    customDate: "",
     contactName: "",
     contactEmail: "",
     contactPhone: "",
@@ -168,6 +178,7 @@ const InspectionFormSlide = () => {
   const optionsTime = [
     { value: "pilne", label: "jak najszybciej" },
     { value: "miesiac", label: "w przyszłym miesiącu" },
+    { value: "konkretna_data", label: "wybieram konkretną datę i godzinę" },
     { value: "inny", label: "w innym terminie" },
   ];
 
@@ -194,6 +205,9 @@ const InspectionFormSlide = () => {
     }
 
     if (step.title === "Jak pilne jest przeprowadzenie przeglądu?") {
+      if (formData.preferredDate === "konkretna_data") {
+        return formData.customDate.trim() !== "";
+      }
       return formData.preferredDate !== "";
     }
 
@@ -246,7 +260,11 @@ const InspectionFormSlide = () => {
       volume: formData.volume,
       floors: formData.floors,
       inspections: formData.inspections,
-      preferredDate: formData.preferredDate,
+      preferredDate:
+        formData.preferredDate === "konkretna_data"
+          ? formData.customDate
+          : formData.preferredDate,
+      customDate: formData.customDate || "",
       estimatedCost: calculatedCost ? `${calculatedCost} zł` : "Wycena indywidualna",
       estimatedCostValue: calculatedCost,
       contact: {
@@ -271,6 +289,7 @@ const InspectionFormSlide = () => {
       floors: "",
       inspections: {},
       preferredDate: "",
+      customDate: "",
     }));
     setSelectedType(null);
   };
@@ -315,14 +334,20 @@ const InspectionFormSlide = () => {
       const userEmail = trimmedEmail || "klient-web@przeglady-domu.com";
       const attribution = getAttribution();
 
+      const createdLinks = [];
+
       for (const property of submittedProperties) {
-        await addDoc(collection(db, "userCarts"), {
+        const accessToken = generateAccessToken();
+        const hasChosenDate = Boolean(property.customDate && property.customDate.trim());
+        const docRef = await addDoc(collection(db, "userCarts"), {
           userId,
           userEmail,
           isGuest: !currentUser,
+          accessToken,
           source: "Desktop Web (przeglady-domu.com)",
           createdAt: Timestamp.now(),
           property,
+          ...(hasChosenDate ? { scheduledDate: property.customDate } : {}),
           contact: {
             name: trimmedName,
             email: trimmedEmail,
@@ -334,7 +359,13 @@ const InspectionFormSlide = () => {
             acceptTerms: formData.acceptTerms,
           },
           attribution,
-          status: "Zgłoszenie przyjęte",
+          status: hasChosenDate ? "KLIENT PROPONUJE TERMIN" : "Zgłoszenie przyjęte",
+        });
+
+        createdLinks.push({
+          id: docRef.id,
+          url: `/termin/${docRef.id}/${accessToken}`,
+          label: `${property.propertyAddress || property.propertyType} (${property.nearestCity || ""})`,
         });
       }
 
@@ -360,6 +391,8 @@ const InspectionFormSlide = () => {
         },
       });
 
+      const primaryLink = createdLinks[0]?.url;
+
       setPopupMessage(
         <>
           <p>
@@ -367,11 +400,29 @@ const InspectionFormSlide = () => {
           </p>
           <p>
             Oddzwonimy pod numer <strong>{formData.contactPhone.trim()}</strong>
-            {trimmedEmail ? ` oraz wyślemy potwierdzenie na adres ${trimmedEmail}` : ""}, aby ustalić dogodny termin.
+            {trimmedEmail ? ` oraz wyślemy link do zarządzania terminem na adres ${trimmedEmail}` : ""}.
           </p>
+          {primaryLink && (
+            <p style={{ marginTop: "12px" }}>
+              <a
+                href={primaryLink}
+                style={{
+                  display: "inline-block",
+                  background: "#f97316",
+                  color: "#fff",
+                  padding: "10px 16px",
+                  borderRadius: "10px",
+                  textDecoration: "none",
+                  fontWeight: 600,
+                }}
+              >
+                📅 Wybierz lub sprawdź termin wizyty (bez logowania)
+              </a>
+            </p>
+          )}
           {currentUser && (
-            <p>
-              Szczegóły Twojego zgłoszenia znajdziesz również w&nbsp;
+            <p style={{ marginTop: "10px" }}>
+              Wszystkie swoje zgłoszenia znajdziesz również w&nbsp;
               <a
                 href="/dashboard"
                 style={{ color: "#506446", textDecoration: "underline" }}
@@ -610,15 +661,37 @@ const InspectionFormSlide = () => {
       title: "Jak pilne jest przeprowadzenie przeglądu?",
       isFinalStep: true,
       content: (
-        <CustomDropdown
-          className="slide-version"
-          options={optionsTime}
-          placeholder="Wybierz termin"
-          onSelect={(option) => {
-            setFormData((prev) => ({ ...prev, preferredDate: option.value }));
-          }}
-          selectedValue={formData.preferredDate}
-        />
+        <div className="form-steps" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          <CustomDropdown
+            className="slide-version"
+            options={optionsTime}
+            placeholder="Wybierz termin"
+            onSelect={(option) => {
+              setFormData((prev) => ({
+                ...prev,
+                preferredDate: option.value,
+                ...(option.value !== "konkretna_data" && option.value !== "inny"
+                  ? { customDate: "" }
+                  : {}),
+              }));
+            }}
+            selectedValue={formData.preferredDate}
+          />
+          {(formData.preferredDate === "konkretna_data" || formData.preferredDate === "inny") && (
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <label style={{ fontSize: "14px", fontWeight: 500, color: "#475569" }}>
+                Proponowana data i godzina wizyty{formData.preferredDate === "konkretna_data" ? " *" : " (opcjonalnie)"}:
+              </label>
+              <input
+                type="datetime-local"
+                name="customDate"
+                value={formData.customDate}
+                onChange={handleChange}
+                min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+              />
+            </div>
+          )}
+        </div>
       ),
     },
     {

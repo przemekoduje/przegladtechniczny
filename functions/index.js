@@ -324,6 +324,29 @@ exports.speakEleven = functions.https.onRequest((req, res) => {
   res.status(200).send("OK");
 });
 
+const isRealClientEmail = (email) =>
+  Boolean(
+    email &&
+    typeof email === "string" &&
+    email.includes("@") &&
+    !email.startsWith("klient-web@") &&
+    !email.startsWith("klient-mobile@")
+  );
+
+const formatPolishDate = (dateStr) => {
+  if (!dateStr) return "Nie podano";
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return dateStr;
+  return d.toLocaleString("pl-PL", {
+    timeZone: "Europe/Warsaw",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
 exports.onUserCartCreated = functionsV1.firestore
   .document("userCarts/{docId}")
   .onCreate(async (snap, context) => {
@@ -331,68 +354,159 @@ exports.onUserCartCreated = functionsV1.firestore
     const data = snap.data();
     const docId = context.params.docId;
 
-    // Sprawdzamy, czy s\u0105 dane
     if (!data || !data.property) {
-      console.log("Brak wymaganych danych w u\u017cytkowniku koszyku, docId:", docId);
+      console.log("Brak wymaganych danych w userCarts, docId:", docId);
       return null;
     }
 
-    const clientEmail = data.userEmail;
+    const clientEmail = (data.contact && data.contact.email) || data.userEmail || "";
     const clientPhone = (data.contact && data.contact.phone && data.contact.phone.trim() !== "") ? data.contact.phone : "Brak telefonu";
     const clientName = (data.contact && data.contact.name && data.contact.name.trim() !== "") ? data.contact.name : "Klient";
 
-    const propertyType = data.property.propertyType || "Nieruchomo\u015b\u0107";
+    const propertyType = data.property.propertyType || "Nieruchomość";
     const propertyAddress = data.property.propertyAddress || "Brak adresu";
+    const nearestCity = data.property.nearestCity || "";
+    const estimatedCost = data.property.estimatedCost || "Wycena indywidualna";
+    const scheduledDateLabel = data.scheduledDate ? formatPolishDate(data.scheduledDate) : (data.property.preferredDate || "Do ustalenia");
+    const manageUrl = data.accessToken
+      ? `https://przeglady-domu.com/termin/${docId}/${data.accessToken}`
+      : null;
 
     try {
-      // 1. Email do Admina
       await transporter.sendMail({
         from: BOT_EMAIL,
         to: ADMIN_EMAIL,
-        subject: `[Nowe Zg\u0142oszenie] ${propertyType} - ${propertyAddress}`,
+        subject: `[Nowe Zgłoszenie] ${propertyType} - ${propertyAddress} ${nearestCity}`,
         html: `
-          <h3>Otrzymano nowe zg\u0142oszenie z formularza!</h3>
-          <p><strong>Imi\u0119 i nazwisko:</strong> ${clientName}</p>
-          <p><strong>Email klienta:</strong> ${clientEmail}</p>
-          <p><strong>Telefon:</strong> ${clientPhone}</p>
-          <p><strong>Obiekt:</strong> ${propertyType}, ${propertyAddress}</p>
+          <h3>Otrzymano nowe zgłoszenie z formularza!</h3>
+          <p><strong>Imię i nazwisko:</strong> ${clientName}</p>
+          <p><strong>Telefon:</strong> <a href="tel:${clientPhone}">${clientPhone}</a></p>
+          <p><strong>Email klienta:</strong> ${isRealClientEmail(clientEmail) ? clientEmail : "Brak (tylko telefon)"}</p>
+          <p><strong>Obiekt:</strong> ${propertyType}, ${propertyAddress}${nearestCity ? `, ${nearestCity}` : ""}</p>
+          <p><strong>Wycena:</strong> ${estimatedCost}</p>
+          <p><strong>Preferowany / proponowany termin:</strong> ${scheduledDateLabel}</p>
+          ${manageUrl ? `<p><strong>Link do wyboru terminu dla klienta (możesz wysłać SMS-em):</strong><br/><a href="${manageUrl}">${manageUrl}</a></p>` : ""}
           <br>
-          <p>Zaloguj si\u0119 do panelu admina, aby zobaczy\u0107 szczeg\u0142\u00f3\u0142y i zareagowa\u0107.</p>
+          <p><a href="https://przeglady-domu.com/admin">Otwórz Panel Admina</a>, aby zatwierdzić lub zaproponować termin.</p>
         `,
       });
 
-      // 2. Email do Klienta (Powitanie i informacja)
-      if (clientEmail && clientEmail.includes("@")) {
+      if (isRealClientEmail(clientEmail)) {
         await transporter.sendMail({
           from: BOT_EMAIL,
           to: clientEmail,
-          subject: "Zg\u0142oszenie przyj\u0119te - Przegl\u0105d Techniczny",
+          subject: "Zgłoszenie przyjęte – wybierz lub sprawdź termin przeglądu",
           html: `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; color: #333;">
-                <h2 style="color: #2c3e50;">Witaj ${clientName}!</h2>
-                <p>Otrzymali\u015bmy Twoje zapytanie dotycz\u0105ce obiektu: <strong>${propertyType} (${propertyAddress})</strong>.</p>
-                <div style="background-color: #f8f9fa; padding: 15px; border-left: 4px solid #007bff; margin: 20px 0;">
-                    <p style="margin: 0;">Nasz specjalista analizuje aktualnie zg\u0142oszenie. W nied\u0142ugim czasie prze\u015blemy dedykowan\u0105 ofert\u0119 drog\u0105 elektroniczn\u0105.</p>
+            <div style="font-family: Arial, sans-serif; max-width: 600px; color: #1e293b;">
+                <h2 style="color: #0f172a;">Witaj ${clientName}!</h2>
+                <p>Otrzymaliśmy Twoje zgłoszenie dla obiektu: <strong>${propertyType} (${propertyAddress}${nearestCity ? `, ${nearestCity}` : ""})</strong>.</p>
+                <p><strong>Wycena:</strong> ${estimatedCost}<br/><strong>Wskazany termin:</strong> ${scheduledDateLabel}</p>
+                ${manageUrl ? `
+                <div style="margin: 24px 0;">
+                  <a href="${manageUrl}" style="display: inline-block; background-color: #f97316; color: #ffffff; padding: 13px 22px; border-radius: 10px; text-decoration: none; font-weight: bold;">
+                    Zarządzaj terminem wizyty (bez logowania)
+                  </a>
                 </div>
-                <p>Oczekuj na wiadomo\u015b\u0107 e-mail z ofert\u0105 oraz przypomnienie poprzez SMS na numer: ${clientPhone}.</p>
+                <p style="font-size: 13px; color: #64748b;">Pod tym linkiem możesz w dowolnym momencie zaproponować datę wizyty lub zaakceptować termin zaproponowany przez inżyniera – bez zakładania konta.</p>
+                ` : ""}
+                <p>W razie pilnych pytań zadzwoń bezpośrednio do inżyniera: <strong><a href="tel:690029414">690 029 414</a></strong>.</p>
                 <br/>
-                <p>Pozdrawiamy,</p>
-                <p><strong>Zesp\u00f3\u0142 Przegl\u0105d Techniczny</strong></p>
+                <p>Pozdrawiamy,<br/><strong>mgr inż. Przemysław Rakotny – przeglady-domu.com</strong></p>
             </div>
           `,
         });
       }
-
-      // 3. MOCK: Wywo\u0142anie zewn\u0119trznego SMS API
-      console.log("==== START API SMS MOCK ====");
-      console.log(`[SMS do Admina] Na numer: Admin -> "Nowe zg\u0142oszenie: ${propertyType}, ${propertyAddress}. Sprawd\u017a Firebase."`);
-
-      if (clientPhone !== "Brak telefonu") {
-        console.log(`[SMS do Klienta] Na numer: ${clientPhone} -> "Czesc ${clientName}! Otrzymalismy zgloszenie dot. ${propertyType}. WKrotce wyslemy Ci oferte na maila. Zespol Przeglad Techniczny"`);
-      }
-      console.log("==== END API SMS MOCK ====");
     } catch (error) {
-      console.error("B\u0142\u0105d podczas wysy\u0142ania powiadomie\u0144 Email/SMS:", error);
+      console.error("Błąd podczas wysyłania powiadomień Email:", error);
+    }
+
+    return null;
+  });
+
+exports.onUserCartUpdated = functionsV1.firestore
+  .document("userCarts/{docId}")
+  .onUpdate(async (change, context) => {
+    const before = change.before.data();
+    const after = change.after.data();
+    const docId = context.params.docId;
+
+    if (!before || !after) return null;
+
+    const statusChanged = before.status !== after.status;
+    const dateChanged = before.scheduledDate !== after.scheduledDate;
+    if (!statusChanged && !dateChanged) return null;
+
+    const clientEmail = (after.contact && after.contact.email) || after.userEmail || "";
+    const clientPhone = (after.contact && after.contact.phone) || "Brak telefonu";
+    const clientName = (after.contact && after.contact.name) || "Klient";
+    const propertyType = (after.property && after.property.propertyType) || "Nieruchomość";
+    const propertyAddress = (after.property && after.property.propertyAddress) || "";
+    const nearestCity = (after.property && after.property.nearestCity) || "";
+    const formattedDate = formatPolishDate(after.scheduledDate);
+    const manageUrl = after.accessToken
+      ? `https://przeglady-domu.com/termin/${docId}/${after.accessToken}`
+      : "https://przeglady-domu.com/dashboard";
+
+    try {
+      if (after.lastUpdatedBy === "admin" && isRealClientEmail(clientEmail)) {
+        if (after.status === "OCZEKUJE NA AKCEPTACJĘ" && after.scheduledDate) {
+          await transporter.sendMail({
+            from: BOT_EMAIL,
+            to: clientEmail,
+            subject: `Propozycja terminu przeglądu: ${formattedDate}`,
+            html: `
+              <div style="font-family: Arial, sans-serif; max-width: 600px; color: #1e293b;">
+                <h2>Witaj ${clientName}!</h2>
+                <p>Inżynier zaproponował termin przeglądu dla obiektu <strong>${propertyType} (${propertyAddress}${nearestCity ? `, ${nearestCity}` : ""})</strong>:</p>
+                <div style="background: #fff7ed; border-left: 4px solid #f97316; padding: 14px 18px; margin: 18px 0; font-size: 16px;">
+                  <strong>Proponowany termin: ${formattedDate}</strong>
+                </div>
+                <p>Kliknij poniższy przycisk, aby <strong>zaakceptować ten termin jednym kliknięciem</strong> lub zaproponować inną godzinę (bez logowania):</p>
+                <div style="margin: 22px 0;">
+                  <a href="${manageUrl}" style="display: inline-block; background-color: #16a34a; color: #ffffff; padding: 13px 22px; border-radius: 10px; text-decoration: none; font-weight: bold;">
+                    Akceptuj lub zmień termin
+                  </a>
+                </div>
+                <p>Telefon kontaktowy: <strong>690 029 414</strong></p>
+              </div>
+            `,
+          });
+        } else if (after.status === "ZATWIERDZONY" && after.scheduledDate) {
+          await transporter.sendMail({
+            from: BOT_EMAIL,
+            to: clientEmail,
+            subject: `Termin przeglądu zatwierdzony: ${formattedDate}`,
+            html: `
+              <div style="font-family: Arial, sans-serif; max-width: 600px; color: #1e293b;">
+                <h2>Termin wizyty został potwierdzony!</h2>
+                <p>Cześć ${clientName}, potwierdzamy wizytę inżyniera dla obiektu <strong>${propertyType} (${propertyAddress}${nearestCity ? `, ${nearestCity}` : ""})</strong>.</p>
+                <div style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 18px; margin: 18px 0; font-size: 16px;">
+                  <strong>Zatwierdzony termin: ${formattedDate}</strong>
+                </div>
+                <p>Płatność następuje dopiero po wykonaniu przeglądu. W razie potrzeby zmiany terminu skorzystaj z linku: <a href="${manageUrl}">${manageUrl}</a> lub zadzwoń pod <strong>690 029 414</strong>.</p>
+              </div>
+            `,
+          });
+        }
+      }
+
+      if (after.lastUpdatedBy === "client") {
+        await transporter.sendMail({
+          from: BOT_EMAIL,
+          to: ADMIN_EMAIL,
+          subject: `[Aktualizacja terminu: ${after.status}] ${clientName} – ${propertyAddress}`,
+          html: `
+            <h3>Klient zaktualizował termin zgłoszenia!</h3>
+            <p><strong>Nowy status:</strong> ${after.status}</p>
+            <p><strong>Termin:</strong> ${formattedDate}</p>
+            <p><strong>Klient:</strong> ${clientName} | Tel: <a href="tel:${clientPhone}">${clientPhone}</a></p>
+            <p><strong>Obiekt:</strong> ${propertyType}, ${propertyAddress}${nearestCity ? `, ${nearestCity}` : ""}</p>
+            <p><a href="https://przeglady-domu.com/admin">Otwórz Panel Admina</a></p>
+          `,
+        });
+      }
+    } catch (error) {
+      console.error("Błąd powiadomienia onUserCartUpdated:", error);
     }
 
     return null;
