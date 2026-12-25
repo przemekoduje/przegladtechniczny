@@ -29,9 +29,9 @@ export default function HomeView() {
           <Link
             to="/zamow"
             className="hero-btn-primary"
-            onClick={() => trackCtaClick('ZAMÓW PRZEGLĄD (od 299 zł)', 'mobile_hero', '/zamow')}
+            onClick={() => trackCtaClick('ZAMÓW PRZEGLĄD (od 250 zł)', 'mobile_hero', '/zamow')}
           >
-            <span>ZAMÓW PRZEGLĄD (od 299 zł)</span>
+            <span>ZAMÓW PRZEGLĄD (od 250 zł)</span>
             <ArrowRight size={17} />
           </Link>
 

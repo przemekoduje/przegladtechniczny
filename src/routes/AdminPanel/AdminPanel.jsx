@@ -184,10 +184,12 @@ export default function AdminPanel() {
     const fetchRequests = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "userCarts"));
-        const reqArray = querySnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
+        const reqArray = querySnapshot.docs
+          .map((doc) => ({
+            id: doc.id,
+            ...doc.data(),
+          }))
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
         setClientRequests(reqArray);
       } catch (error) {
         console.error("Błąd podczas pobierania zgłoszeń:", error);
@@ -378,10 +380,18 @@ export default function AdminPanel() {
       .map(([key]) => {
         switch (key) {
           case "specjalista": return "odbiór techniczny";
-          case "budowlany": return "przegląd budowlany";
+          case "budowlany": return "przegląd budowlany (5-letni)";
+          case "budowlany_5lat": return "przegląd budowlany (5-letni)";
+          case "budowlany_roczny": return "przegląd budowlany (roczny)";
           case "gaz": return "instalacja gazowa";
           case "elektryka": return "instalacja elektryczna";
-          case "wentylacja": return "wentylacja";
+          case "wentylacja": return "wentylacja (350 zł)";
+          case "kompletny": return "kompletny przegląd 5-letni (900 zł)";
+          case "construction": return "przegląd ogólnobudowlany";
+          case "gas": return "instalacja gazowa";
+          case "electrical": return "pomiary elektryczne";
+          case "chimney": return "wentylacja";
+          case "energy": return "świadectwo energetyczne";
           default: return key;
         }
       })
@@ -805,10 +815,21 @@ export default function AdminPanel() {
                         <div className="req-row"><strong><MapPin size={16} /> Adres:</strong> {req.property?.propertyAddress || "Brak"}, {req.property?.nearestCity}</div>
                         <div className="req-row"><strong><Layout size={16} /> Typ budynku:</strong> {req.property?.propertyType}</div>
                         <div className="req-row"><strong><FileText size={16} /> Zakres prac:</strong> {getInspectionsList(req.property?.inspections)}</div>
+                        {req.property?.estimatedCost && (
+                          <div className="req-row"><strong><Tag size={16} /> Wycena:</strong> {req.property.estimatedCost}</div>
+                        )}
                         <div className="req-row"><strong><Clock size={16} /> Preferowany czas:</strong> {getPreferredDateLabel(req.property?.preferredDate)}</div>
-                        <div className="req-row"><strong><Mail size={16} /> Email klienta:</strong> {req.userEmail || req.contact?.email || "Brak"}</div>
+                        <div className="req-row"><strong><Mail size={16} /> Email klienta:</strong> {req.contact?.email || req.userEmail || "Brak"}</div>
                         {req.contact?.name && <div className="req-row"><strong><User size={16} /> Imię:</strong> {req.contact.name}</div>}
-                        {req.contact?.phone && <div className="req-row"><strong><Phone size={16} /> Telefon:</strong> {req.contact.phone}</div>}
+                        {req.contact?.phone && (
+                          <div className="req-row">
+                            <strong><Phone size={16} /> Telefon:</strong>{" "}
+                            <a href={`tel:${req.contact.phone}`} style={{ color: "#ea580c", fontWeight: 600 }}>
+                              {req.contact.phone}
+                            </a>
+                          </div>
+                        )}
+                        {req.source && <div className="req-row"><strong><Layers size={16} /> Źródło:</strong> {req.source}</div>}
                         <div className="req-row"><strong><Clock size={16} /> Utworzono:</strong> {req.createdAt ? new Date(req.createdAt.seconds * 1000).toLocaleString() : "Brak danych o czasie"}</div>
                       </div>
                     </div>

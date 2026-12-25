@@ -14,9 +14,57 @@ import HouseIcon from "@mui/icons-material/House";
 import {
   trackFormStep,
   trackGenerateLead,
-  trackEvent,
   getAttribution,
 } from "../../utils/analytics";
+
+const HOUSE_INSPECTION_PRICES = {
+  specjalista: 500,
+  budowlany: 400,
+  gaz: 250,
+  elektryka: 400,
+  wentylacja: 350,
+  kompletny: 900,
+};
+
+const INSPECTION_LABELS = {
+  specjalista: "odbiór techniczny nieruchomości",
+  budowlany: "przegląd budowlany (5-letni)",
+  budowlany_5lat: "przegląd budowlany (5-letni)",
+  budowlany_roczny: "przegląd budowlany (roczny)",
+  gaz: "przegląd instalacji gazowej",
+  elektryka: "przegląd instalacji elektrycznej",
+  wentylacja: "przegląd wentylacji grawitacyjnej",
+  kompletny: "kompletny przegląd 5-letni",
+  gas: "instalacja gazowa",
+  construction: "przegląd budowlany",
+  electrical: "instalacja elektryczna",
+  chimney: "wentylacja",
+  energy: "świadectwo energetyczne",
+};
+
+const calculatePropertyCost = (propertyType, inspections = {}) => {
+  if (propertyType !== "dom jednorodzinny") {
+    return inspections.specjalista ? 500 : null;
+  }
+
+  if (inspections.kompletny) {
+    return 900 + (inspections.specjalista ? 500 : 0);
+  }
+
+  let total = 0;
+  Object.entries(inspections).forEach(([key, checked]) => {
+    if (checked && HOUSE_INSPECTION_PRICES[key]) {
+      total += HOUSE_INSPECTION_PRICES[key];
+    }
+  });
+  return total > 0 ? total : null;
+};
+
+const formatInspectionsSummary = (inspections = {}) =>
+  Object.entries(inspections)
+    .filter(([_, checked]) => checked)
+    .map(([key]) => INSPECTION_LABELS[key] || key)
+    .join(", ") || "brak";
 
 const InspectionFormSlide = () => {
   const [submittedProperties, setSubmittedProperties] = useState([]);
@@ -24,6 +72,7 @@ const InspectionFormSlide = () => {
   const [showList, setShowList] = useState(false);
   const [selectedType, setSelectedType] = useState(null);
   const [currentStep, setCurrentStep] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { currentUser } = useAuth();
   // const [currentUser, setCurrentUser] = useState(null);
   const [popupMessage, setPopupMessage] = useState(null);
@@ -183,6 +232,11 @@ const InspectionFormSlide = () => {
   };
 
   const handleSubmitProperty = () => {
+    const calculatedCost = calculatePropertyCost(
+      formData.propertyType,
+      formData.inspections
+    );
+
     const newEntry = {
       propertyType: formData.propertyType,
       numberOfBlocks: formData.numberOfBlocks,
@@ -193,6 +247,8 @@ const InspectionFormSlide = () => {
       floors: formData.floors,
       inspections: formData.inspections,
       preferredDate: formData.preferredDate,
+      estimatedCost: calculatedCost ? `${calculatedCost} zł` : "Wycena indywidualna",
+      estimatedCostValue: calculatedCost,
       contact: {
         name: formData.contactName,
         email: formData.contactEmail,
@@ -213,13 +269,7 @@ const InspectionFormSlide = () => {
       area: "",
       volume: "",
       floors: "",
-      inspections: {
-        gas: false,
-        construction: false,
-        electrical: false,
-        chimney: false,
-        energy: false,
-      },
+      inspections: {},
       preferredDate: "",
     }));
     setSelectedType(null);
@@ -235,62 +285,48 @@ const InspectionFormSlide = () => {
   };
 
   const handleFinalSubmit = async () => {
+    if (isSubmitting) return;
+
     if (!formData.acceptPrivacy || !formData.acceptTerms) {
       alert("Musisz zaakceptować wymagane zgody.");
       return;
     }
 
-    const isLoggedIn = !!currentUser;
+    const cleanedPhone = (formData.contactPhone || "").replace(/[^0-9]/g, "");
+    const trimmedName = (formData.contactName || "").trim();
+    const trimmedEmail = (formData.contactEmail || currentUser?.email || "").trim();
 
-    if (!isLoggedIn) {
-      trackEvent("form_login_redirect", {
-        form_name: "desktop_inspection_form",
-        properties_count: submittedProperties.length,
-      });
-      setPopupMessage(
-        "Aby wysłać zapytanie, musisz być zalogowany. Zostaniesz teraz przekierowany."
-      );
-
-      localStorage.setItem(
-        "pendingProperties",
-        JSON.stringify(submittedProperties)
-      );
-      localStorage.setItem(
-        "pendingContact",
-        JSON.stringify({
-          name: formData.contactName,
-          email: formData.contactEmail,
-          phone: formData.contactPhone,
-          remindMe: formData.remindMe,
-          acceptPrivacy: formData.acceptPrivacy,
-          acceptTerms: formData.acceptTerms,
-        })
-      );
-      localStorage.setItem("redirectAfterLogin", "/#inspection-form");
-
+    if (trimmedName.length < 2) {
+      alert("Podaj proszę swoje imię, abyśmy wiedzieli, jak się do Ciebie zwrócić.");
       return;
     }
 
-    try {
-      if (!currentUser) {
-        alert("Nie rozpoznano zalogowanego użytkownika.");
-        return;
-      }
+    if (cleanedPhone.length < 7) {
+      alert("Podaj poprawny numer telefonu, aby inżynier mógł oddzwonić i potwierdzić termin.");
+      return;
+    }
 
-      const userId = currentUser.uid;
-      const userEmail = currentUser.email;
+    setIsSubmitting(true);
+
+    try {
+      const userId = currentUser
+        ? currentUser.uid
+        : "web-guest-" + Math.random().toString(36).substring(2, 9);
+      const userEmail = trimmedEmail || "klient-web@przeglady-domu.com";
       const attribution = getAttribution();
 
       for (const property of submittedProperties) {
         await addDoc(collection(db, "userCarts"), {
           userId,
           userEmail,
+          isGuest: !currentUser,
+          source: "Desktop Web (przeglady-domu.com)",
           createdAt: Timestamp.now(),
-          property, // jedna nieruchomość na wpis
+          property,
           contact: {
-            name: formData.contactName,
-            email: formData.contactEmail,
-            phone: formData.contactPhone,
+            name: trimmedName,
+            email: trimmedEmail,
+            phone: formData.contactPhone.trim(),
           },
           zgody: {
             remindMe: formData.remindMe,
@@ -307,36 +343,64 @@ const InspectionFormSlide = () => {
         .filter(([, checked]) => checked)
         .map(([key]) => key);
 
+      const totalLeadValue = submittedProperties.reduce(
+        (sum, prop) => sum + (prop.estimatedCostValue || 400),
+        0
+      );
+
       trackGenerateLead({
         formName: "desktop_inspection_form",
-        value: Math.max(300, submittedProperties.length * 400),
+        value: Math.max(250, totalLeadValue),
         city: firstProp.nearestCity || "",
         propertyType: firstProp.propertyType || "",
         services: selectedServices,
-        extra: { properties_count: submittedProperties.length },
+        extra: {
+          properties_count: submittedProperties.length,
+          is_guest: !currentUser,
+        },
       });
+
       setPopupMessage(
         <>
-          <p>Zgłoszenie zostało zapisane i wysłane do wykonawcy.</p>
           <p>
-            Szczegóły Twojego zgłoszenia znajdziesz w&nbsp;
-            <a
-              href="/dashboard"
-              style={{ color: "#506446", textDecoration: "underline" }}
-            >
-              panelu klienta
-            </a>
-            .
+            <strong>Dziękujemy, {trimmedName}!</strong> Zgłoszenie zostało przyjęte i wysłane do inżyniera.
           </p>
+          <p>
+            Oddzwonimy pod numer <strong>{formData.contactPhone.trim()}</strong>
+            {trimmedEmail ? ` oraz wyślemy potwierdzenie na adres ${trimmedEmail}` : ""}, aby ustalić dogodny termin.
+          </p>
+          {currentUser && (
+            <p>
+              Szczegóły Twojego zgłoszenia znajdziesz również w&nbsp;
+              <a
+                href="/dashboard"
+                style={{ color: "#506446", textDecoration: "underline" }}
+              >
+                panelu klienta
+              </a>
+              .
+            </p>
+          )}
         </>
       );
 
-      // alert("Wszystkie zgłoszenia zostały zapisane i wysłane do wykonawcy!");
       setSubmittedProperties([]);
       setShowSummary(false);
+      setFormData((prev) => ({
+        ...prev,
+        contactName: "",
+        contactPhone: "",
+        contactEmail: currentUser?.email || "",
+        selectAll: false,
+        remindMe: false,
+        acceptPrivacy: false,
+        acceptTerms: false,
+      }));
     } catch (error) {
       console.error("Błąd zapisu do bazy:", error);
-      alert("Wystąpił błąd podczas zapisu. Spróbuj ponownie później.");
+      alert("Wystąpił błąd podczas zapisu. Zadzwoń bezpośrednio pod 690 029 414 lub spróbuj ponownie.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -422,36 +486,36 @@ const InspectionFormSlide = () => {
               key: "specjalista",
               title: "Odbiór techniczny nieruchomości",
               desc: " ",
-              newPrice: "od 500 zł",
+              newPrice: "500 zł",
             },
             {
               key: "budowlany",
               title: "Przegląd budowlany",
               desc: " (raz na 5 lat)",
-              newPrice: "od 400 zł",
+              newPrice: "400 zł",
             },
             {
               key: "gaz",
               title: "Przegląd instalacji gazowej",
               desc: " (co 1 rok)",
-              newPrice: "od 250 zł",
+              newPrice: "250 zł",
             },
             {
               key: "elektryka",
               title: "Przegląd instalacji elektrycznej",
-              desc: " ",
-              newPrice: "od 400 zł",
+              desc: " (raz na 5 lat)",
+              newPrice: "400 zł",
             },
             {
               key: "wentylacja",
               title: "Przegląd wentylacji grawitacyjnej",
               desc: " (co 1 rok)",
-              newPrice: "od 200 zł",
+              newPrice: "350 zł",
             },
             {
               key: "kompletny",
               title: "Kompletny przegląd 5-cio letni",
-              desc: " ",
+              desc: " (pakiet: budowlany + elektryczny + gaz + wentylacja)",
               newPrice: "900 zł",
             },
           ] : [
@@ -649,26 +713,8 @@ const InspectionFormSlide = () => {
                 {property.propertyAddress}, {property.nearestCity}
                 <br />
                 <small>
-                  Zakres:{" "}
-                  {Object.entries(property.inspections)
-                    .filter(([_, checked]) => checked)
-                    .map(([key]) => {
-                      switch (key) {
-                        case "gas":
-                          return "gaz";
-                        case "construction":
-                          return "budowlany";
-                        case "electrical":
-                          return "elektryczny";
-                        case "chimney":
-                          return "wentylacja";
-                        case "energy":
-                          return "energetyczny";
-                        default:
-                          return key;
-                      }
-                    })
-                    .join(", ") || "brak"}
+                  Zakres: {formatInspectionsSummary(property.inspections)}
+                  {property.estimatedCost ? ` • Koszt: ${property.estimatedCost}` : ""}
                 </small>
               </li>
             ))}
@@ -687,26 +733,8 @@ const InspectionFormSlide = () => {
                   {property.propertyAddress}, {property.nearestCity}
                   <br />
                   <small>
-                    Zakres:{" "}
-                    {Object.entries(property.inspections)
-                      .filter(([_, checked]) => checked)
-                      .map(([key]) => {
-                        switch (key) {
-                          case "gas":
-                            return "gaz";
-                          case "construction":
-                            return "budowlany";
-                          case "electrical":
-                            return "elektryczny";
-                          case "chimney":
-                            return "wentylacja";
-                          case "energy":
-                            return "energetyczny";
-                          default:
-                            return key;
-                        }
-                      })
-                      .join(", ") || "brak"}
+                    Zakres: {formatInspectionsSummary(property.inspections)}
+                    {property.estimatedCost ? ` • Koszt: ${property.estimatedCost}` : ""}
                   </small>
                 </li>
               ))}
@@ -787,15 +815,16 @@ const InspectionFormSlide = () => {
             </label>
 
             <div className="contactData">
-              <h4>Pozostaw swoje dane do dalszego kontaktu</h4>
+              <h4>Dane do kontaktu (bez zakładania konta)</h4>
               <div className="contactData-name">
                 <label>
                   <input
-                    type="name"
+                    type="text"
                     name="contactName"
                     value={formData.contactName}
                     onChange={handleChange}
-                    placeholder="Twoje imię(opcjonalnie)"
+                    placeholder="Imię i nazwisko *"
+                    required
                   />
                 </label>
               </div>
@@ -806,7 +835,19 @@ const InspectionFormSlide = () => {
                     name="contactPhone"
                     value={formData.contactPhone}
                     onChange={handleChange}
-                    placeholder="Numer telefonu (opcjonalnie)"
+                    placeholder="Numer telefonu (do potwierdzenia terminu) *"
+                    required
+                  />
+                </label>
+              </div>
+              <div className="contactData-email">
+                <label>
+                  <input
+                    type="email"
+                    name="contactEmail"
+                    value={formData.contactEmail}
+                    onChange={handleChange}
+                    placeholder="Adres e-mail (opcjonalnie – na potwierdzenie i protokół PDF)"
                   />
                 </label>
               </div>
@@ -814,8 +855,12 @@ const InspectionFormSlide = () => {
           </div>
 
           <div className="form-navigation">
-            <button className="next" onClick={handleFinalSubmit}>
-              Wyślij zapytanie do Wykonawcy
+            <button
+              className="next"
+              onClick={handleFinalSubmit}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Wysyłanie..." : "Wyślij zapytanie do Wykonawcy"}
             </button>
           </div>
         </>
@@ -825,11 +870,7 @@ const InspectionFormSlide = () => {
           message={popupMessage}
           onClose={() => {
             setPopupMessage(null);
-            if (currentUser) {
-              window.location.href = "/";
-            } else {
-              window.location.href = "/login";
-            }
+            setCurrentStep(0);
           }}
         />
       )}

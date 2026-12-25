@@ -45,9 +45,9 @@ const Scope = ({ user }) => {
     {
       id: 'walls',
       title: "Przeglądy 5-letnie domu",
-      description: "Kompleksowy przegląd konstrukcyjno-elektryczny wymagany przez ubezpieczycieli",
-      features: ["Wymagany do wypłaty odszkodowania", "Pomiary elektryczne w cenie", "Sprawdzenie stanu technicznego domu"],
-      price: "od 300 zł",
+      description: "Kompleksowy przegląd konstrukcyjno-elektryczny wymagany przez ubezpieczycieli (pakiet kompletny z gazem i wentylacją: 900 zł)",
+      features: ["Wymagany do wypłaty odszkodowania", "Przegląd budowlany (400 zł) + elektryczny (400 zł)", "Sprawdzenie stanu technicznego domu"],
+      price: "800 zł",
       backContent: "Przegląd 5-letni domu to nie tylko formalność dla ubezpieczyciela, ale przede wszystkim spokój o bezpieczeństwo twoich bliskich.",
       link: "/przeglad-budowlany",
       linkText: "Szczegóły przeglądu 5-letniego i rocznego"
@@ -56,8 +56,8 @@ const Scope = ({ user }) => {
       id: 'pipes',
       title: "Instalacje: Gaz i Prąd",
       description: "Okresowa kontrola bezpieczeństwa instalacji w Twoim budynku",
-      features: ["Kontrola szczelności instalacji gazowej", "Pomiary elektryczne", "Protokoły dla gazowni/elektrowni"],
-      price: "od 300 zł",
+      features: ["Kontrola szczelności instalacji gazowej (250 zł)", "Pomiary elektryczne (400 zł)", "Przegląd wentylacji grawitacyjnej (350 zł)"],
+      price: "od 250 zł",
       backContent: "Nieszczelna instalacja gazowa lub przestarzała elektryka mogą stanowić bezpośrednie zagrożenie.",
       link: "/przeglad-gazowy",
       linkText: "Szczegóły przeglądu gazowego i elektrycznego"

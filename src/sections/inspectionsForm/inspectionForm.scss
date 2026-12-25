@@ -519,7 +519,8 @@
         font-family: $font-primary;
 
         .contactData-name,
-        .contactData-phone {
+        .contactData-phone,
+        .contactData-email {
           label {
             input {
               border: 1px solid #cbd5e1;

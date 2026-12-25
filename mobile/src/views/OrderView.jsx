@@ -14,18 +14,19 @@ import {
 } from '../utils/analytics';
 
 const BUILDING_TYPES = [
-  { id: 'dom', label: 'Dom jednorodzinny', icon: Home, basePrice: 299 },
-  { id: 'blizniak', label: 'Bliźniak / Szeregowiec', icon: Home, basePrice: 279 },
-  { id: 'mieszkanie', label: 'Mieszkanie', icon: Building, basePrice: 199 },
-  { id: 'komercyjny', label: 'Lokal komercyjny', icon: Building, basePrice: 399 }
+  { id: 'dom', label: 'Dom jednorodzinny', icon: Home, basePrice: 400 },
+  { id: 'blizniak', label: 'Bliźniak / Szeregowiec', icon: Home, basePrice: 400 },
+  { id: 'mieszkanie', label: 'Mieszkanie', icon: Building, basePrice: 250 },
+  { id: 'komercyjny', label: 'Lokal komercyjny / B2B', icon: Building, basePrice: 500 }
 ];
 
 const INSPECTION_ITEMS = [
-  { id: 'construction', label: 'Przegląd Ogólnobudowlany', sub: 'Konstrukcja, dach, elewacja (Art. 62)', price: 299, icon: Home },
-  { id: 'gas', label: 'Przegląd Instalacji Gazowej', sub: 'Próba szczelności, detektor, piec', price: 180, icon: Flame },
-  { id: 'chimney', label: 'Wentylacja i Kominiarz', sub: 'Pomiary ciągu anemometrem, kratki', price: 150, icon: Wind },
-  { id: 'electrical', label: 'Pomiary Elektryczne', sub: 'Pętla zwarcia, wyłączniki RCD, gniazda', price: 250, icon: Zap },
-  { id: 'energy', label: 'Świadectwo Energetyczne (ŚCHE)', sub: 'Certyfikat do sprzedaży lub wynajmu', price: 299, icon: FileText }
+  { id: 'kompletny', label: 'Kompletny Przegląd 5-letni (Pakiet)', sub: 'Budowlany + elektryczny + gaz + wentylacja', price: 900, icon: Sparkles },
+  { id: 'construction', label: 'Przegląd Budowlany (5-letni)', sub: 'Konstrukcja, dach, elewacja (Art. 62)', price: 400, icon: Home },
+  { id: 'electrical', label: 'Przegląd Instalacji Elektrycznej', sub: 'Pętla zwarcia, wyłączniki RCD, gniazda', price: 400, icon: Zap },
+  { id: 'chimney', label: 'Przegląd Wentylacji Grawitacyjnej', sub: 'Pomiary ciągu anemometrem, kratki (co 1 rok)', price: 350, icon: Wind },
+  { id: 'gas', label: 'Przegląd Instalacji Gazowej', sub: 'Próba szczelności, detektor, piec (co 1 rok)', price: 250, icon: Flame },
+  { id: 'specjalista', label: 'Odbiór Techniczny Nieruchomości', sub: 'Kontrola usterek przed zakupem / od dewelopera', price: 500, icon: FileText }
 ];
 
 export default function OrderView() {
@@ -38,11 +39,12 @@ export default function OrderView() {
   // Form State
   const [buildingType, setBuildingType] = useState('dom');
   const [selectedInspections, setSelectedInspections] = useState({
+    kompletny: false,
     construction: true,
-    gas: true,
-    chimney: true,
-    electrical: false,
-    energy: false
+    electrical: true,
+    chimney: false,
+    gas: false,
+    specjalista: false
   });
 
   const [location, setLocation] = useState({
@@ -61,15 +63,48 @@ export default function OrderView() {
   });
 
   const toggleInspection = (id) => {
-    setSelectedInspections(prev => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
+    setSelectedInspections(prev => {
+      const nextVal = !prev[id];
+      if (id === 'kompletny' && nextVal) {
+        return {
+          ...prev,
+          kompletny: true,
+          construction: false,
+          electrical: false,
+          chimney: false,
+          gas: false
+        };
+      }
+      if (id !== 'kompletny' && id !== 'specjalista' && nextVal && prev.kompletny) {
+        return {
+          ...prev,
+          kompletny: false,
+          [id]: true
+        };
+      }
+      return {
+        ...prev,
+        [id]: nextVal
+      };
+    });
   };
+
+  const isFullPackageApplied = () =>
+    Boolean(
+      selectedInspections.kompletny ||
+      (selectedInspections.construction &&
+        selectedInspections.electrical &&
+        selectedInspections.gas &&
+        selectedInspections.chimney)
+    );
 
   const calculateTotal = () => {
     const activeCount = Object.values(selectedInspections).filter(Boolean).length;
     if (activeCount === 0) return 0;
+
+    if (isFullPackageApplied()) {
+      return 900 + (selectedInspections.specjalista ? 500 : 0);
+    }
 
     let sum = 0;
     INSPECTION_ITEMS.forEach(item => {
@@ -78,10 +113,7 @@ export default function OrderView() {
       }
     });
 
-    if (activeCount >= 3) {
-      sum = Math.round(sum * 0.80);
-    }
-    return Math.max(sum, 249);
+    return sum;
   };
 
   const handleGetGps = () => {
@@ -298,7 +330,9 @@ export default function OrderView() {
                               <Icon size={18} />
                             </div>
                             <div>
-                              <div className="toggle-labels-title">{item.label}</div>
+                              <div className="toggle-labels-title">
+                                {item.label} <strong style={{ color: '#ff5f1f', marginLeft: '4px' }}>{buildingType === 'komercyjny' && item.id !== 'specjalista' ? 'wyc. ind.' : `${item.price} zł`}</strong>
+                              </div>
                               <div className="toggle-labels-sub">{item.sub}</div>
                             </div>
                           </div>
@@ -312,12 +346,12 @@ export default function OrderView() {
 
                   <div className="summary-estimate-card">
                     <div className="estimate-total">
-                      <span>Szacowany koszt:</span>
-                      <span>{calculateTotal()} zł brutto</span>
+                      <span>{buildingType === 'komercyjny' ? 'Koszt:' : 'Dokładna cena:'}</span>
+                      <span>{buildingType === 'komercyjny' ? 'Wycena indywidualna' : `${calculateTotal()} zł brutto`}</span>
                     </div>
-                    {Object.values(selectedInspections).filter(Boolean).length >= 3 && (
+                    {isFullPackageApplied() && buildingType !== 'komercyjny' && (
                       <span style={{ fontSize: '11px', color: '#ff5f1f', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px', fontFamily: 'var(--font-secondary)' }}>
-                        <Sparkles size={13} /> Naliczono rabat pakietowy -20%!
+                        <Sparkles size={13} /> Zastosowano cenę pakietową kompletnego przeglądu 5-letniego (900 zł)!
                       </span>
                     )}
                   </div>
