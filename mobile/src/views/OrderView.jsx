@@ -27,7 +27,7 @@ const INSPECTION_ITEMS = [
   { id: 'electrical', label: 'Przegląd Instalacji Elektrycznej', sub: 'Pętla zwarcia, wyłączniki RCD, gniazda', price: 400, icon: Zap },
   { id: 'chimney', label: 'Przegląd Wentylacji Grawitacyjnej', sub: 'Pomiary ciągu anemometrem, kratki (co 1 rok)', price: 350, icon: Wind },
   { id: 'gas', label: 'Przegląd Instalacji Gazowej', sub: 'Próba szczelności, detektor, piec (co 1 rok)', price: 250, icon: Flame },
-  { id: 'specjalista', label: 'Odbiór Techniczny Nieruchomości', sub: 'Kontrola usterek przed zakupem / od dewelopera', price: 500, icon: FileText }
+  { id: 'specjalista', label: 'Odbiór Techniczny Mieszkania lub Domu', sub: 'Odbiór mieszkania od dewelopera lub kontrola przed zakupem', price: 600, icon: FileText }
 ];
 
 const generateAccessToken = () => {
@@ -114,7 +114,7 @@ export default function OrderView() {
     if (activeCount === 0) return 0;
 
     if (isFullPackageApplied()) {
-      return 900 + (selectedInspections.specjalista ? 500 : 0);
+      return 900 + (selectedInspections.specjalista ? 600 : 0);
     }
 
     let sum = 0;

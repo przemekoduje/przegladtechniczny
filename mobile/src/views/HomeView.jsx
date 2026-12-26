@@ -20,7 +20,8 @@ export default function HomeView() {
         </h1>
 
         <p className="home-hero-subtitle">
-          Wymóg <strong>Art. 62 Prawa Budowlanego</strong> oraz Towarzystw Ubezpieczeń. 
+          Wymóg <strong>Art. 62 Prawa Budowlanego</strong>, Towarzystw Ubezpieczeń oraz{' '}
+          <strong>odbiory techniczne mieszkań od dewelopera</strong> (600 zł).
           Wystawiamy oficjalne protokoły z pieczęcią państwowych uprawnień budowlanych.
         </p>
 

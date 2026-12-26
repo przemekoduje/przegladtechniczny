@@ -65,10 +65,10 @@ const HOUSE_ITEMS = [
   },
   {
     key: "specjalista",
-    title: "Odbiór techniczny nieruchomości",
-    desc: "Kontrola usterek przed zakupem lub od dewelopera",
-    price: 500,
-    priceLabel: "500 zł",
+    title: "Odbiór techniczny mieszkania lub domu",
+    desc: "Odbiór mieszkania od dewelopera lub kontrola domu/lokalu przed zakupem",
+    price: 600,
+    priceLabel: "600 zł",
   },
 ];
 
@@ -111,14 +111,14 @@ const B2B_ITEMS = [
   {
     key: "specjalista",
     title: "Odbiór techniczny / ekspertyza",
-    desc: "Nadzór inwestorski, opinia techniczna",
-    price: 500,
-    priceLabel: "od 500 zł",
+    desc: "Odbiór lokalu od dewelopera, nadzór inwestorski, opinia techniczna",
+    price: 600,
+    priceLabel: "od 600 zł",
   },
 ];
 
 const INSPECTION_LABELS = {
-  specjalista: "odbiór techniczny nieruchomości",
+  specjalista: "odbiór techniczny mieszkania lub domu",
   budowlany: "przegląd budowlany (5-letni)",
   budowlany_5lat: "przegląd budowlany (5-letni)",
   budowlany_roczny: "przegląd budowlany (roczny)",
@@ -131,8 +131,8 @@ const INSPECTION_LABELS = {
 const PROPERTY_TYPES = [
   {
     value: "dom jednorodzinny",
-    label: "Dom jednorodzinny",
-    sub: "Dokładne ceny z góry",
+    label: "Dom / Mieszkanie",
+    sub: "Dokładne ceny • przeglądy i odbiory",
     icon: Home,
   },
   {
@@ -182,7 +182,7 @@ const calculatePropertyCost = (propertyType, inspections = {}) => {
   }
 
   if (isFullHousePackage(propertyType, inspections)) {
-    return 900 + (inspections.specjalista ? 500 : 0);
+    return 900 + (inspections.specjalista ? 600 : 0);
   }
 
   let total = 0;
@@ -1024,7 +1024,7 @@ const InspectionFormSlide = ({ customCity = "" }) => {
             <ShieldCheck size={15} /> Uprawnieni inżynierowie • Śląsk
           </div>
 
-          <h3>Twoją nieruchomość zbada licencjonowany inżynier</h3>
+          <h3>Twoją nieruchomość zbada uprawniony inżynier</h3>
 
           <div className="engineer-profile">
             <img

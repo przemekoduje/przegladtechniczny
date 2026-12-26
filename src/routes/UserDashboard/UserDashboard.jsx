@@ -235,7 +235,7 @@ export default function UserDashboard({ user }) {
       .filter(([_, checked]) => checked)
       .map(([key]) => {
         switch (key) {
-          case "specjalista": return "odbiór techniczny (500 zł)";
+          case "specjalista": return "odbiór techniczny mieszkania lub domu (600 zł)";
           case "budowlany": return "przegląd budowlany 5-letni (400 zł)";
           case "budowlany_5lat": return "przegląd budowlany 5-letni";
           case "budowlany_roczny": return "przegląd budowlany roczny";

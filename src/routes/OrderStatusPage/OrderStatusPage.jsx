@@ -20,7 +20,7 @@ import { saveOrderLocally, markOrderStatusSeen } from "../../utils/myOrdersStora
 import "./OrderStatusPage.scss";
 
 const INSPECTION_LABELS = {
-  specjalista: "Odbiór techniczny nieruchomości",
+  specjalista: "Odbiór techniczny mieszkania lub domu",
   budowlany: "Przegląd budowlany (5-letni)",
   budowlany_5lat: "Przegląd budowlany (5-letni)",
   budowlany_roczny: "Przegląd budowlany (roczny)",

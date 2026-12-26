@@ -65,10 +65,10 @@ const Scope = ({ user }) => {
     },
     {
       id: 'foundation',
-      title: "Doradztwo i Nadzory",
-      description: "Wsparcie inżyniera przy zakupie, budowie lub problemach technicznych",
-      features: ["Przegląd przed zakupem", "Opinie techniczne i ekspertyzy", "Kierownik budowy / Inspektor nadzoru"],
-      price: "Wycena indywidualna",
+      title: "Odbiór mieszkania i Doradztwo",
+      description: "Odbiór techniczny mieszkania od dewelopera oraz wsparcie inżyniera przy zakupie domu lub na budowie",
+      features: ["Odbiór mieszkania od dewelopera i domu przed zakupem (600 zł)", "Opinie techniczne i ekspertyzy", "Kierownik budowy / Inspektor nadzoru"],
+      price: "Odbiór: 600 zł / Nadzory: wyc. ind.",
       backContent: "Jako niezależni Inżynierowie stajemy po stronie Inwestora. Sprawdzimy usterki deweloperskie, poprowadzimy nadzór."
     },
     {
@@ -129,7 +129,7 @@ const Scope = ({ user }) => {
                 <span className="segment-price-pill">Ceny od 250 zł · Pakiet 5-letni 800 zł</span>
               </div>
               <h4>Dom jednorodzinny i mieszkanie</h4>
-              <p>Przegląd 5-letni do polisy (800 zł), kompletny pakiet (900 zł), gaz (250 zł), wentylacja (350 zł), odbiory (500 zł).</p>
+              <p>Przegląd 5-letni do polisy (800 zł), kompletny pakiet (900 zł), odbiór mieszkania od dewelopera lub domu (600 zł), gaz (250 zł), wentylacja (350 zł).</p>
             </div>
           </button>
 
@@ -286,9 +286,9 @@ const Scope = ({ user }) => {
                   <div className="price-tag-tech">ESTYMACJA KOSZTÓW:<br /><span>{activeService.price}</span></div>
 
                   <div className="action-buttons">
-                    {['b2b', 'walls', 'pipes'].includes(activeService.id) ? (
+                    {['b2b', 'walls', 'pipes', 'foundation'].includes(activeService.id) ? (
                       <OrderButton
-                        text="Umów przegląd"
+                        text={activeService.id === 'foundation' ? "Umów odbiór / konsultację" : "Umów przegląd"}
                         onClick={scrollToInspectionForm}
                         showIcon={false}
                       />
