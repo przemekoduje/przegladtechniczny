@@ -39,7 +39,8 @@ import {
   Grid,
   Save,
   Tag,
-  Check
+  Check,
+  Menu
 } from "lucide-react";
 import {
   collection,
@@ -76,6 +77,7 @@ export default function AdminPanel() {
   const [pendingPosts, setPendingPosts] = useState([]);
   const [keywords, setKeywords] = useState([]);
   const [activeTab, setActiveTab] = useState("requests"); // "list" | "form" | "analytics" | "requests" | "ai-drafts" | "keywords"
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingDraft, setEditingDraft] = useState(null); // For AI Draft Editor
   const [feedback, setFeedback] = useState(null);
@@ -620,64 +622,111 @@ export default function AdminPanel() {
     }
   }, [activeTab]);
 
+  const handleSelectTab = (tab) => {
+    setActiveTab(tab);
+    setIsMobileMenuOpen(false);
+  };
+
   return (
     <div className="admin-dashboard">
-      <aside className="admin-sidebar">
+      {/* MOBILE TOPBAR (widoczny poniżej 992px) */}
+      <div className="admin-mobile-topbar">
+        <button
+          type="button"
+          className="mobile-menu-toggle"
+          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+          aria-label="Otwórz menu panelu admina"
+        >
+          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+        <div className="mobile-topbar-brand">
+          <Layout size={18} />
+          <span>Panel Admina</span>
+        </div>
+        <button
+          type="button"
+          className="mobile-logout-btn"
+          onClick={handleLogout}
+          aria-label="Wyloguj się"
+          title="Wyloguj się"
+        >
+          <LogOut size={18} />
+        </button>
+      </div>
+
+      {/* BACKDROP NA MOBILE */}
+      {isMobileMenuOpen && (
+        <div
+          className="admin-sidebar-backdrop"
+          onClick={() => setIsMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside className={`admin-sidebar ${isMobileMenuOpen ? "mobile-open" : ""}`}>
         <div className="sidebar-header">
           <Layout size={24} />
           <span>Panel Admina</span>
+          <button
+            type="button"
+            className="sidebar-mobile-close"
+            onClick={() => setIsMobileMenuOpen(false)}
+            aria-label="Zamknij menu"
+          >
+            <X size={20} />
+          </button>
         </div>
         <nav className="sidebar-nav">
           <button
             className={activeTab === "requests" ? "active" : ""}
-            onClick={() => setActiveTab("requests")}
+            onClick={() => handleSelectTab("requests")}
           >
-            <Inbox size={18} /> Zgłoszenia użytkowników
+            <Inbox size={18} /> <span className="nav-label">Zgłoszenia użytkowników</span>
           </button>
           <button
             className={activeTab === "list" ? "active" : ""}
-            onClick={() => setActiveTab("list")}
+            onClick={() => handleSelectTab("list")}
           >
-            <FileText size={18} /> Wszystkie wpisy
+            <FileText size={18} /> <span className="nav-label">Wszystkie wpisy</span>
           </button>
           <button
             className={activeTab === "form" ? "active" : ""}
-            onClick={() => { resetForm(); setActiveTab("form"); }}
+            onClick={() => { resetForm(); handleSelectTab("form"); }}
           >
-            <Plus size={18} /> Nowy wpis
+            <Plus size={18} /> <span className="nav-label">Nowy wpis</span>
           </button>
           <button
             className={activeTab === "analytics" ? "active" : ""}
-            onClick={() => setActiveTab("analytics")}
+            onClick={() => handleSelectTab("analytics")}
           >
-            <BarChart size={18} /> Analityka
+            <BarChart size={18} /> <span className="nav-label">Analityka</span>
           </button>
 
           <button
             className={activeTab === "ai-drafts" ? "active" : ""}
-            onClick={() => setActiveTab("ai-drafts")}
+            onClick={() => handleSelectTab("ai-drafts")}
           >
-            <Sparkles size={18} /> Szkice AI
+            <Sparkles size={18} /> <span className="nav-label">Szkice AI</span>
             {pendingPosts.length > 0 && <span className="nav-badge">{pendingPosts.length}</span>}
           </button>
 
           <button
             className={activeTab === "keywords" ? "active" : ""}
-            onClick={() => setActiveTab("keywords")}
+            onClick={() => handleSelectTab("keywords")}
           >
-            <Tag size={18} /> Słowa kluczowe
+            <Tag size={18} /> <span className="nav-label">Słowa kluczowe</span>
           </button>
 
           <button
             className={activeTab === "ai-co-pilot" ? "active" : ""}
-            onClick={() => setActiveTab("ai-co-pilot")}
+            onClick={() => handleSelectTab("ai-co-pilot")}
           >
-            <Zap size={18} color="#f97316" /> AI Co-Pilot
+            <Zap size={18} color="#f97316" /> <span className="nav-label">AI Co-Pilot</span>
           </button>
 
           <div style={{ marginTop: "auto", paddingTop: "2rem" }}>
             <button onClick={handleLogout} style={{ color: "#f56565", width: "100%" }}>
-              <LogOut size={18} /> Wyloguj się
+              <LogOut size={18} /> <span className="nav-label">Wyloguj się</span>
             </button>
           </div>
         </nav>
