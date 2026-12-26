@@ -636,6 +636,18 @@ export default function AdminPanel() {
     setIsMobileMenuOpen(false);
   };
 
+  const handleGoHome = () => {
+    setIsMobileMenuOpen(false);
+    const isStandaloneOrMobile =
+      window.innerWidth <= 992 ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    if (isStandaloneOrMobile && sessionStorage.getItem("forceDesktop") !== "true") {
+      window.location.href = "/m/";
+    } else {
+      navigate("/");
+    }
+  };
+
   return (
     <div className="admin-dashboard">
       {/* MOBILE TOPBAR (widoczny poniżej 992px) */}
@@ -656,7 +668,7 @@ export default function AdminPanel() {
           <button
             type="button"
             className="mobile-home-btn"
-            onClick={() => navigate("/")}
+            onClick={handleGoHome}
             aria-label="Przejdź na stronę główną"
             title="Strona główna"
           >
@@ -748,10 +760,7 @@ export default function AdminPanel() {
             <button
               type="button"
               className="btn-home-nav"
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                navigate("/");
-              }}
+              onClick={handleGoHome}
             >
               <Home size={18} /> <span className="nav-label">Strona główna</span>
             </button>
@@ -785,7 +794,7 @@ export default function AdminPanel() {
             </p>
           </div>
           <div className="admin-header-actions">
-            <button type="button" className="btn-back" onClick={() => navigate("/")}>
+            <button type="button" className="btn-back" onClick={handleGoHome}>
               <Home size={17} /> Strona główna
             </button>
             {activeTab === "form" && (

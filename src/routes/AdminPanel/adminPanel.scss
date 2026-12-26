@@ -1231,12 +1231,14 @@ $text-sub: #718096;
       top: 0;
       left: 0;
       right: 0;
-      height: 56px;
-      padding: 0 14px;
-      background-color: $sidebar-bg;
-      color: #ffffff;
+      min-height: calc(env(safe-area-inset-top, 0px) + 66px);
+      padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px 10px;
+      box-sizing: border-box;
+      background-color: #f9f9f9;
+      color: #1a1c1e;
+      border-bottom: 1px solid #e5e7eb;
       z-index: 180;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 
       .mobile-topbar-actions {
         display: flex;
@@ -1252,19 +1254,24 @@ $text-sub: #718096;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border: none;
+        border: 1px solid #e5e7eb;
         border-radius: 10px;
-        background: rgba(255, 255, 255, 0.08);
-        color: #ffffff;
+        background: #ffffff;
+        color: #1a1c1e;
         cursor: pointer;
+        flex-shrink: 0;
       }
 
       .mobile-home-btn {
-        color: #fdba74;
+        color: #ea580c;
+        border-color: rgba(234, 88, 12, 0.25);
+        background: rgba(255, 95, 31, 0.08);
       }
 
       .mobile-logout-btn {
-        color: #fc8181;
+        color: #dc2626;
+        border-color: rgba(220, 38, 38, 0.2);
+        background: #fef2f2;
       }
 
       .mobile-topbar-brand {
@@ -1272,8 +1279,12 @@ $text-sub: #718096;
         align-items: center;
         gap: 8px;
         font-size: 16px;
-        font-weight: 700;
-        color: $accent-green;
+        font-weight: 800;
+        color: #1a1c1e;
+
+        svg {
+          color: $accent-green;
+        }
       }
     }
 
@@ -1289,6 +1300,10 @@ $text-sub: #718096;
     .admin-sidebar {
       width: 270px;
       max-width: 84vw;
+      height: 100dvh;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+      padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+      box-sizing: border-box;
       transform: translateX(-105%);
       transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       box-shadow: 8px 0 30px rgba(0, 0, 0, 0.35);
@@ -1298,7 +1313,7 @@ $text-sub: #718096;
       }
 
       .sidebar-header {
-        padding: 1.15rem 1.25rem;
+        padding: 1rem 1.25rem;
 
         .sidebar-mobile-close {
           display: inline-flex;
@@ -1314,7 +1329,7 @@ $text-sub: #718096;
       margin-left: 0;
       width: 100%;
       max-width: 100%;
-      padding: 72px 14px 32px;
+      padding: calc(env(safe-area-inset-top, 0px) + 84px) 14px calc(env(safe-area-inset-bottom, 0px) + 32px);
       box-sizing: border-box;
 
       .admin-header {
