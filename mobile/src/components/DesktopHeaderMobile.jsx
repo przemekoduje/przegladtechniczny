@@ -1,12 +1,46 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Phone, User } from 'lucide-react';
+import { Menu, X, Phone, User, ShieldCheck } from 'lucide-react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { auth, db } from '../services/firebase';
 import logoUmbrella from '../assets/logo_check.png';
 import { trackEvent } from '../utils/analytics';
 
 export default function DesktopHeaderMobile() {
   const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      setCurrentUser(u);
+      if (u && u.email) {
+        try {
+          const q = query(
+            collection(db, 'admins'),
+            where('email', '==', u.email),
+            where('isActive', '==', true)
+          );
+          const snap = await getDocs(q);
+          setIsAdmin(!snap.empty);
+        } catch {
+          setIsAdmin(false);
+        }
+      } else {
+        setIsAdmin(false);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  const panelHref = !currentUser ? '/login' : isAdmin ? '/admin' : '/dashboard';
+  const panelLabel = !currentUser
+    ? 'Panel Klienta / Zaloguj'
+    : isAdmin
+    ? 'Panel Admina'
+    : 'Panel Klienta';
 
   const closePanel = () => setIsPanelOpen(false);
 
@@ -32,8 +66,23 @@ export default function DesktopHeaderMobile() {
               <span className="phone-number">690 029 414</span>
             </a>
 
-            <a href="/login" className="header-login-btn" title="Panel Klienta / Zaloguj">
-              <User size={18} />
+            <a
+              href={panelHref}
+              className={`header-login-btn ${currentUser ? (isAdmin ? 'is-admin' : 'is-logged-in') : ''}`}
+              title={panelLabel}
+              aria-label={panelLabel}
+            >
+              {currentUser?.photoURL ? (
+                <img
+                  src={currentUser.photoURL}
+                  alt={panelLabel}
+                  className="header-user-avatar"
+                />
+              ) : isAdmin ? (
+                <ShieldCheck size={18} />
+              ) : (
+                <User size={18} />
+              )}
             </a>
 
             <button 
@@ -114,12 +163,16 @@ export default function DesktopHeaderMobile() {
           </Link>
 
           <a 
-            href="/login" 
+            href={panelHref}
             className="drawer-link drawer-link-login"
             onClick={closePanel}
           >
-            <User size={18} style={{ marginRight: '8px', verticalAlign: 'middle' }} />
-            Panel Klienta / Zaloguj
+            {isAdmin ? (
+              <ShieldCheck size={18} style={{ marginRight: '8px', verticalAlign: 'middle', color: '#ff5f1f' }} />
+            ) : (
+              <User size={18} style={{ marginRight: '8px', verticalAlign: 'middle' }} />
+            )}
+            {panelLabel}
           </a>
         </nav>
 

@@ -64,7 +64,7 @@ export default function Menu({ isPanelOpen, setIsPanelOpen, isTransparent }) {
             ) : (
               <AccountCircleIcon className="panel-icon-img" />
             )}
-            {user ? "panel klienta" : "zaloguj"}
+            {isAdmin ? "panel admina" : user ? "panel klienta" : "zaloguj"}
           </span>
 
           <div className="mobile-btn-wrapper">

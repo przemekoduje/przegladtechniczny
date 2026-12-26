@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { auth, db } from "../../firebase";
+import { useAuth } from "../../contexts/AuthContext";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import {
   GoogleAuthProvider,
@@ -16,6 +17,14 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { currentUser, isAdmin, adminLoading } = useAuth();
+
+  // Jeśli użytkownik/admin jest już zalogowany, nie pokazuj ponownie ekranu logowania
+  useEffect(() => {
+    if (currentUser && !adminLoading) {
+      navigate(isAdmin ? "/admin" : "/dashboard", { replace: true });
+    }
+  }, [currentUser, isAdmin, adminLoading, navigate]);
 
   const checkAdminAndRedirect = async (user, redirect, postId, afterLogin, defaultRoute) => {
     let userIsAdmin = false;
