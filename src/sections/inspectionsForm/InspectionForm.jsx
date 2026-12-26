@@ -30,9 +30,9 @@ const HOUSE_ITEMS = [
   {
     key: "kompletny",
     title: "Kompletny przegląd 5-letni (pakiet)",
-    desc: "Budowlany + elektryczny + gaz + wentylacja",
-    price: 1200,
-    priceLabel: "1200 zł",
+    desc: "Budowlany + elektryczny + gaz",
+    price: 900,
+    priceLabel: "900 zł",
     badge: "Najkorzystniej",
   },
   {
@@ -50,18 +50,18 @@ const HOUSE_ITEMS = [
     priceLabel: "400 zł",
   },
   {
-    key: "wentylacja",
-    title: "Przegląd wentylacji grawitacyjnej",
-    desc: "Pomiary ciągu anemometrem (co 1 rok)",
-    price: 350,
-    priceLabel: "350 zł",
-  },
-  {
     key: "gaz",
     title: "Przegląd instalacji gazowej",
     desc: "Próba szczelności, detektor gazu (co 1 rok)",
     price: 250,
     priceLabel: "250 zł",
+  },
+  {
+    key: "wentylacja",
+    title: "Przegląd wentylacji grawitacyjnej",
+    desc: "Pomiary ciągu anemometrem (co 1 rok)",
+    price: 350,
+    priceLabel: "350 zł",
   },
   {
     key: "specjalista",
@@ -171,8 +171,7 @@ const isFullHousePackage = (propertyType, inspections = {}) => {
     inspections.kompletny ||
       (inspections.budowlany &&
         inspections.elektryka &&
-        inspections.gaz &&
-        inspections.wentylacja)
+        inspections.gaz)
   );
 };
 
@@ -182,7 +181,11 @@ const calculatePropertyCost = (propertyType, inspections = {}) => {
   }
 
   if (isFullHousePackage(propertyType, inspections)) {
-    return 1200 + (inspections.specjalista ? 600 : 0);
+    return (
+      900 +
+      (inspections.wentylacja ? 350 : 0) +
+      (inspections.specjalista ? 600 : 0)
+    );
   }
 
   let total = 0;
@@ -283,13 +286,11 @@ const InspectionFormSlide = ({ customCity = "" }) => {
               budowlany: false,
               elektryka: false,
               gaz: false,
-              wentylacja: false,
             },
           };
         }
         if (
-          key !== "kompletny" &&
-          key !== "specjalista" &&
+          ["budowlany", "elektryka", "gaz"].includes(key) &&
           nextChecked &&
           prev.inspections.kompletny
         ) {
@@ -731,7 +732,7 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                   </span>
                   {fullPackageActive && (
                     <span className="package-note">
-                      Naliczono cenę pakietową kompletnego przeglądu 5-letniego (1200 zł zamiast 1400 zł)!
+                      Naliczono cenę pakietową (budowlany + elektryczny + gaz: 900 zł zamiast 1050 zł)!
                     </span>
                   )}
                 </div>

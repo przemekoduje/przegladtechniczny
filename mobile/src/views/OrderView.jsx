@@ -21,11 +21,11 @@ const BUILDING_TYPES = [
 ];
 
 const INSPECTION_ITEMS = [
-  { id: 'kompletny', label: 'Kompletny Przegląd 5-letni (Pakiet)', sub: 'Budowlany + elektryczny + gaz + wentylacja', price: 1200, icon: Sparkles },
+  { id: 'kompletny', label: 'Kompletny Przegląd 5-letni (Pakiet)', sub: 'Budowlany + elektryczny + gaz', price: 900, icon: Sparkles },
   { id: 'construction', label: 'Przegląd Budowlany (5-letni)', sub: 'Konstrukcja, dach, elewacja (Art. 62)', price: 400, icon: Home },
   { id: 'electrical', label: 'Przegląd Instalacji Elektrycznej', sub: 'Pętla zwarcia, wyłączniki RCD, gniazda', price: 400, icon: Zap },
-  { id: 'chimney', label: 'Przegląd Wentylacji Grawitacyjnej', sub: 'Pomiary ciągu anemometrem, kratki (co 1 rok)', price: 350, icon: Wind },
   { id: 'gas', label: 'Przegląd Instalacji Gazowej', sub: 'Próba szczelności, detektor, piec (co 1 rok)', price: 250, icon: Flame },
+  { id: 'chimney', label: 'Przegląd Wentylacji Grawitacyjnej', sub: 'Pomiary ciągu anemometrem, kratki (co 1 rok)', price: 350, icon: Wind },
   { id: 'specjalista', label: 'Odbiór Techniczny Mieszkania lub Domu', sub: 'Odbiór mieszkania od dewelopera lub kontrola przed zakupem', price: 600, icon: FileText }
 ];
 
@@ -82,11 +82,10 @@ export default function OrderView() {
           kompletny: true,
           construction: false,
           electrical: false,
-          chimney: false,
           gas: false
         };
       }
-      if (id !== 'kompletny' && id !== 'specjalista' && nextVal && prev.kompletny) {
+      if (['construction', 'electrical', 'gas'].includes(id) && nextVal && prev.kompletny) {
         return {
           ...prev,
           kompletny: false,
@@ -105,8 +104,7 @@ export default function OrderView() {
       selectedInspections.kompletny ||
       (selectedInspections.construction &&
         selectedInspections.electrical &&
-        selectedInspections.gas &&
-        selectedInspections.chimney)
+        selectedInspections.gas)
     );
 
   const calculateTotal = () => {
@@ -114,7 +112,11 @@ export default function OrderView() {
     if (activeCount === 0) return 0;
 
     if (isFullPackageApplied()) {
-      return 1200 + (selectedInspections.specjalista ? 600 : 0);
+      return (
+        900 +
+        (selectedInspections.chimney ? 350 : 0) +
+        (selectedInspections.specjalista ? 600 : 0)
+      );
     }
 
     let sum = 0;
@@ -406,7 +408,7 @@ export default function OrderView() {
                     </div>
                     {isFullPackageApplied() && !isB2B && (
                       <span style={{ fontSize: '11px', color: '#ff5f1f', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px', fontFamily: 'var(--font-secondary)' }}>
-                        <Sparkles size={13} /> Zastosowano cenę pakietową kompletnego przeglądu 5-letniego (1200 zł zamiast 1400 zł)!
+                        <Sparkles size={13} /> Zastosowano cenę pakietową (budowlany + elektryczny + gaz: 900 zł zamiast 1050 zł)!
                       </span>
                     )}
                   </div>
