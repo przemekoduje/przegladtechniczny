@@ -101,45 +101,35 @@ img {
 .header-logo {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   text-decoration: none;
   color: inherit;
+  min-width: 0;
 }
 
-.logo-check-badge {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-sm);
-  background: var(--color-signal-orange);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  box-shadow: 0 3px 10px var(--color-signal-orange-glow);
+.header-logo-img {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+  display: block;
   flex-shrink: 0;
 }
 
-.logo-text-group {
-  display: flex;
-  flex-direction: column;
+.drawer-logo-img {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
 }
 
 .logo-main-title {
   font-family: var(--font-primary);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.3px;
   color: var(--color-anthracite);
-  line-height: 1.1;
-}
-
-.logo-sub-title {
-  font-family: var(--font-secondary);
-  font-size: 9.5px;
-  color: var(--color-signal-orange);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
+  line-height: 1.15;
 }
 
 .header-right-actions {

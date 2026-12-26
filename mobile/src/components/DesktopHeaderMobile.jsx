@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Phone, ShieldCheck, User } from 'lucide-react';
+import { Menu, X, Phone, User } from 'lucide-react';
+import logoUmbrella from '../assets/logo_check.png';
 import { trackEvent } from '../utils/analytics';
 
 export default function DesktopHeaderMobile() {
@@ -16,13 +17,12 @@ export default function DesktopHeaderMobile() {
         <div className="header-inner">
           {/* Logo w stylu desktop */}
           <Link to="/" className="header-logo" onClick={closePanel}>
-            <div className="logo-check-badge">
-              <ShieldCheck size={20} />
-            </div>
-            <div className="logo-text-group">
-              <span className="logo-main-title">Przeglądy Domu</span>
-              <span className="logo-sub-title">Śląsk • Inżynier PIIB</span>
-            </div>
+            <img
+              src={logoUmbrella}
+              alt="Przeglądy Domu"
+              className="header-logo-img"
+            />
+            <span className="logo-main-title">Przeglądy Domu</span>
           </Link>
 
           {/* Akcje prawe: Telefon + Logowanie + Hamburger */}
@@ -52,7 +52,11 @@ export default function DesktopHeaderMobile() {
       <div className={`desktop-panel-drawer ${isPanelOpen ? 'open' : ''}`}>
         <div className="panel-drawer-header">
           <div className="drawer-logo">
-            <ShieldCheck size={22} color="#ff5f1f" />
+            <img
+              src={logoUmbrella}
+              alt="Przeglądy Domu"
+              className="drawer-logo-img"
+            />
             <span>Nawigacja</span>
           </div>
           <button type="button" className="drawer-close-btn" onClick={closePanel}>
