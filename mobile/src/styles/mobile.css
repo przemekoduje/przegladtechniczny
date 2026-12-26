@@ -2074,3 +2074,79 @@ img {
   font-weight: 700;
   text-decoration: none;
 }
+
+/* KOMUNIKAT ADMINA NA MOBILE (zamiast bocznego panelu klienta) */
+.mobile-admin-alert-toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 76px;
+  z-index: 9995;
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 95, 31, 0.6);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.45);
+  padding: 12px 14px;
+}
+
+.mobile-admin-alert-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.mobile-admin-alert-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fdba74;
+}
+
+.mobile-admin-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff5f1f;
+  flex-shrink: 0;
+}
+
+.mobile-admin-close {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #cbd5e1;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.mobile-admin-alert-body {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #e2e8f0;
+}
+
+.mobile-admin-alert-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #ff5f1f;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}

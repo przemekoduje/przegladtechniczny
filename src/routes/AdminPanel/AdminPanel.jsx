@@ -64,6 +64,7 @@ import AIDraftEditor from "./AIDraftEditor";
 import AICoPilot from "./AICoPilot";
 import "./aiCoPilot.scss";
 import { useNavigate } from "react-router-dom";
+import { markOrdersSeenByAdmin } from "../../utils/myOrdersStorage";
 
 Quill.register("modules/imageResize", ImageResize);
 Quill.register("formats/button", ButtonBlot);
@@ -236,6 +237,12 @@ export default function AdminPanel() {
       unsubKeywords();
     };
   }, []);
+
+  useEffect(() => {
+    if (activeTab === "requests" && clientRequests.length > 0) {
+      markOrdersSeenByAdmin(clientRequests);
+    }
+  }, [activeTab, clientRequests]);
 
   const handleLogout = async () => {
     try {

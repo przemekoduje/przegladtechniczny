@@ -21,6 +21,7 @@ import {
   RefreshCw,
   Mail,
   ShieldCheck,
+  ArrowRight,
 } from "lucide-react";
 import { db, functions } from "../../firebase";
 import { useAuth } from "../../contexts/AuthContext";
@@ -29,6 +30,9 @@ import {
   markOrderStatusSeen,
   removeSavedOrder,
   onSavedOrdersChange,
+  getOrderAlertSignature,
+  getAdminSeenSnapshot,
+  markOrdersSeenByAdmin,
 } from "../../utils/myOrdersStorage";
 import { trackEvent } from "../../utils/analytics";
 import "./MyOrderSideBanner.scss";
@@ -54,12 +58,22 @@ const getSortMs = (order) => {
   return 0;
 };
 
+const ADMIN_ACTION_STATUSES = [
+  "Zgłoszenie przyjęte",
+  "NOWE ZGŁOSZENIE",
+  "KLIENT PROPONUJE TERMIN",
+  "DO ZMIANY",
+  "",
+];
+
 export default function MyOrderSideBanner() {
   const location = useLocation();
-  const { currentUser } = useAuth();
+  const { currentUser, isAdmin, adminLoading } = useAuth();
   const [savedOrders, setSavedOrders] = useState(() => getSavedOrders());
   const [localLiveMap, setLocalLiveMap] = useState({});
   const [authLiveMap, setAuthLiveMap] = useState({});
+  const [adminAllOrders, setAdminAllOrders] = useState([]);
+  const [adminAlerts, setAdminAlerts] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const [savingId, setSavingId] = useState(null);
   const [showSyncForm, setShowSyncForm] = useState(false);
@@ -80,9 +94,55 @@ export default function MyOrderSideBanner() {
     return unsubStorage;
   }, []);
 
-  // 1. Live Firestore listener dla zgłoszeń z localStorage (bez logowania)
+  // =========================================================================
+  // TRYB ADMINA: Brak panelu klienta! Tylko czysty komunikat o nowym zgłoszeniu
+  // lub aktualizacji od klienta z przyciskiem przejścia do /admin.
+  // =========================================================================
   useEffect(() => {
-    if (savedOrders.length === 0) {
+    if (!isAdmin || isHiddenRoute) {
+      setAdminAlerts([]);
+      setAdminAllOrders([]);
+      return;
+    }
+
+    const unsub = onSnapshot(
+      collection(db, "userCarts"),
+      (snap) => {
+        const all = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => getSortMs(b) - getSortMs(a));
+
+        setAdminAllOrders(all);
+
+        const seenSnapshot = getAdminSeenSnapshot();
+        const unseen = all.filter((order) => {
+          const status = order.status || "Zgłoszenie przyjęte";
+          const sig = getOrderAlertSignature(order);
+
+          if (!seenSnapshot) {
+            // Pierwsza wizyta na urządzeniu: pokaż tylko zgłoszenia wymagające reakcji admina
+            return ADMIN_ACTION_STATUSES.includes(status);
+          }
+
+          const seenSig = seenSnapshot[order.id];
+          if (seenSig === sig) return false;
+          // Ignoruj zmiany wykonane przez samego admina
+          if (order.lastUpdatedBy === "admin") return false;
+          // Nowe zgłoszenie lub zmiana po stronie klienta
+          return true;
+        });
+
+        setAdminAlerts(unseen);
+      },
+      (err) => console.warn("Admin live alert listener error:", err.message)
+    );
+
+    return () => unsub();
+  }, [isAdmin, isHiddenRoute]);
+
+  // 1. Live Firestore listener dla zgłoszeń z localStorage (tylko dla NIE-adminów)
+  useEffect(() => {
+    if (isAdmin || adminLoading || savedOrders.length === 0) {
       setLocalLiveMap({});
       return;
     }
@@ -133,23 +193,22 @@ export default function MyOrderSideBanner() {
     return () => {
       unsubscribers.forEach((u) => u());
     };
-  }, [savedOrders]);
+  }, [savedOrders, isAdmin, adminLoading]);
 
-  // 2. Live Firestore sync dla zalogowanego konta Google (spójna lista na każdym urządzeniu)
+  // 2. Live Firestore sync dla zalogowanego konta Google (tylko dla NIE-adminów)
   useEffect(() => {
-    if (!currentUser) {
+    if (!currentUser || isAdmin || adminLoading) {
       setAuthLiveMap({});
       return;
     }
 
     const buckets = { uid: {}, userEmail: {}, contactEmail: {} };
     const publishMerged = () => {
-      const merged = {
+      setAuthLiveMap({
         ...buckets.uid,
         ...buckets.userEmail,
         ...buckets.contactEmail,
-      };
-      setAuthLiveMap(merged);
+      });
     };
 
     const unsubs = [];
@@ -195,11 +254,71 @@ export default function MyOrderSideBanner() {
     return () => {
       unsubs.forEach((u) => u());
     };
-  }, [currentUser]);
+  }, [currentUser, isAdmin, adminLoading]);
 
-  if (isHiddenRoute) return null;
+  if (isHiddenRoute || adminLoading) return null;
 
-  // Połączenie zgłoszeń z localStorage + konta Google (deduplikacja po ID)
+  // =========================================================================
+  // WIDOK ADMINA: brak bocznego panelu klienta, tylko alert przy nowym zgłoszeniu/zmianie
+  // =========================================================================
+  if (isAdmin) {
+    if (adminAlerts.length === 0) return null;
+
+    const latest = adminAlerts[0];
+    const isClientUpdate = latest.lastUpdatedBy === "client";
+    const headline =
+      adminAlerts.length > 1
+        ? `Nowe zgłoszenia / aktualizacje (${adminAlerts.length})`
+        : isClientUpdate
+        ? "Aktualizacja terminu od klienta"
+        : "Nowe zgłoszenie przeglądu!";
+
+    const handleDismissAdminAlerts = () => {
+      markOrdersSeenByAdmin(adminAllOrders);
+      setAdminAlerts([]);
+    };
+
+    return (
+      <aside className="pd-admin-alert-toast" aria-label="Powiadomienie administratora">
+        <div className="pd-admin-alert-head">
+          <div className="pd-admin-alert-title">
+            <span className="pd-admin-alert-dot" />
+            <Bell size={15} />
+            <span>{headline}</span>
+          </div>
+          <button
+            type="button"
+            className="pd-admin-alert-close"
+            onClick={handleDismissAdminAlerts}
+            aria-label="Oznacz jako przeczytane"
+            title="Oznacz jako przeczytane"
+          >
+            <X size={15} />
+          </button>
+        </div>
+
+        <p className="pd-admin-alert-body">
+          <strong>{latest.contact?.name || "Klient"}</strong>
+          {latest.property?.nearestCity ? ` • ${latest.property.nearestCity}` : ""}
+          {" — "}
+          <span>{latest.status || "Zgłoszenie przyjęte"}</span>
+        </p>
+
+        <Link
+          to="/admin"
+          className="pd-admin-alert-cta"
+          onClick={() => markOrdersSeenByAdmin(adminAllOrders)}
+        >
+          <span>Przejdź do panelu admina</span>
+          <ArrowRight size={15} />
+        </Link>
+      </aside>
+    );
+  }
+
+  // =========================================================================
+  // WIDOK KLIENTA (localStorage + opcjonalnie Google)
+  // =========================================================================
   const savedById = new Map(savedOrders.map((s) => [s.orderId, s]));
   const combinedMap = new Map();
 
@@ -223,7 +342,6 @@ export default function MyOrderSideBanner() {
 
   if (activeOrders.length === 0) return null;
 
-  // Pick highest-priority order for the collapsed tab badge
   const priorityOrder =
     activeOrders.find((e) => e.live.status === "OCZEKUJE NA AKCEPTACJĘ") ||
     activeOrders.find((e) => e.live.status === "ZATWIERDZONY") ||

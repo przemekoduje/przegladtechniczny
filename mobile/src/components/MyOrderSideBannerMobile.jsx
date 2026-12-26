@@ -4,6 +4,7 @@ import {
   collection,
   query,
   where,
+  getDocs,
   onSnapshot,
   updateDoc,
 } from 'firebase/firestore';
@@ -21,6 +22,7 @@ import {
   RefreshCw,
   Mail,
   ShieldCheck,
+  ArrowRight,
 } from 'lucide-react';
 import { db, auth, functions } from '../services/firebase';
 import {
@@ -28,6 +30,9 @@ import {
   markOrderStatusSeen,
   removeSavedOrder,
   onSavedOrdersChange,
+  getOrderAlertSignature,
+  getAdminSeenSnapshot,
+  markOrdersSeenByAdmin,
 } from '../utils/myOrdersStorage';
 import { trackEvent } from '../utils/analytics';
 
@@ -52,11 +57,23 @@ const getSortMs = (order) => {
   return 0;
 };
 
+const ADMIN_ACTION_STATUSES = [
+  'Zgłoszenie przyjęte',
+  'NOWE ZGŁOSZENIE',
+  'KLIENT PROPONUJE TERMIN',
+  'DO ZMIANY',
+  '',
+];
+
 export default function MyOrderSideBannerMobile() {
   const [savedOrders, setSavedOrders] = useState(() => getSavedOrders());
   const [currentUser, setCurrentUser] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminChecking, setAdminChecking] = useState(true);
   const [localLiveMap, setLocalLiveMap] = useState({});
   const [authLiveMap, setAuthLiveMap] = useState({});
+  const [adminAllOrders, setAdminAllOrders] = useState([]);
+  const [adminAlerts, setAdminAlerts] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const [savingId, setSavingId] = useState(null);
   const [showSyncForm, setShowSyncForm] = useState(false);
@@ -67,16 +84,74 @@ export default function MyOrderSideBannerMobile() {
 
   useEffect(() => {
     const unsubStorage = onSavedOrdersChange((orders) => setSavedOrders(orders));
-    const unsubAuth = onAuthStateChanged(auth, (u) => setCurrentUser(u));
+    const unsubAuth = onAuthStateChanged(auth, async (u) => {
+      setCurrentUser(u);
+      if (u && u.email) {
+        setAdminChecking(true);
+        try {
+          const q = query(
+            collection(db, 'admins'),
+            where('email', '==', u.email),
+            where('isActive', '==', true)
+          );
+          const snap = await getDocs(q);
+          setIsAdmin(!snap.empty);
+        } catch {
+          setIsAdmin(false);
+        } finally {
+          setAdminChecking(false);
+        }
+      } else {
+        setIsAdmin(false);
+        setAdminChecking(false);
+      }
+    });
     return () => {
       unsubStorage();
       unsubAuth();
     };
   }, []);
 
-  // 1. Live listener dla localStorage
+  // TRYB ADMINA: tylko alert przy nowym zgłoszeniu lub zmianie od klienta
   useEffect(() => {
-    if (savedOrders.length === 0) {
+    if (!isAdmin) {
+      setAdminAlerts([]);
+      setAdminAllOrders([]);
+      return;
+    }
+
+    const unsub = onSnapshot(
+      collection(db, 'userCarts'),
+      (snap) => {
+        const all = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => getSortMs(b) - getSortMs(a));
+
+        setAdminAllOrders(all);
+
+        const seenSnapshot = getAdminSeenSnapshot();
+        const unseen = all.filter((order) => {
+          const status = order.status || 'Zgłoszenie przyjęte';
+          const sig = getOrderAlertSignature(order);
+          if (!seenSnapshot) {
+            return ADMIN_ACTION_STATUSES.includes(status);
+          }
+          if (seenSnapshot[order.id] === sig) return false;
+          if (order.lastUpdatedBy === 'admin') return false;
+          return true;
+        });
+
+        setAdminAlerts(unseen);
+      },
+      () => {}
+    );
+
+    return () => unsub();
+  }, [isAdmin]);
+
+  // 1. Live listener dla localStorage (wyłączony dla admina)
+  useEffect(() => {
+    if (isAdmin || adminChecking || savedOrders.length === 0) {
       setLocalLiveMap({});
       return;
     }
@@ -116,11 +191,11 @@ export default function MyOrderSideBannerMobile() {
     );
 
     return () => unsubs.forEach((u) => u());
-  }, [savedOrders]);
+  }, [savedOrders, isAdmin, adminChecking]);
 
-  // 2. Live sync dla zalogowanego konta Google
+  // 2. Live sync dla zalogowanego konta Google (wyłączony dla admina)
   useEffect(() => {
-    if (!currentUser) {
+    if (!currentUser || isAdmin || adminChecking) {
       setAuthLiveMap({});
       return;
     }
@@ -157,8 +232,64 @@ export default function MyOrderSideBannerMobile() {
     }
 
     return () => unsubs.forEach((u) => u());
-  }, [currentUser]);
+  }, [currentUser, isAdmin, adminChecking]);
 
+  if (adminChecking) return null;
+
+  // WIDOK ADMINA NA MOBILE: nigdy boczny panel klienta — tylko komunikat przy nowym zgłoszeniu/zmianie
+  if (isAdmin) {
+    if (adminAlerts.length === 0) return null;
+
+    const latest = adminAlerts[0];
+    const isClientUpdate = latest.lastUpdatedBy === 'client';
+    const headline =
+      adminAlerts.length > 1
+        ? `Nowe zgłoszenia / zmiany (${adminAlerts.length})`
+        : isClientUpdate
+        ? 'Aktualizacja od klienta'
+        : 'Nowe zgłoszenie!';
+
+    return (
+      <aside className="mobile-admin-alert-toast" aria-label="Powiadomienie administratora">
+        <div className="mobile-admin-alert-head">
+          <div className="mobile-admin-alert-title">
+            <span className="mobile-admin-dot" />
+            <Bell size={14} />
+            <span>{headline}</span>
+          </div>
+          <button
+            type="button"
+            className="mobile-admin-close"
+            onClick={() => {
+              markOrdersSeenByAdmin(adminAllOrders);
+              setAdminAlerts([]);
+            }}
+            aria-label="Zamknij powiadomienie"
+          >
+            <X size={15} />
+          </button>
+        </div>
+
+        <p className="mobile-admin-alert-body">
+          <strong>{latest.contact?.name || 'Klient'}</strong>
+          {latest.property?.nearestCity ? ` • ${latest.property.nearestCity}` : ''}
+          {' — '}
+          {latest.status || 'Zgłoszenie przyjęte'}
+        </p>
+
+        <a
+          href="/admin"
+          className="mobile-admin-alert-cta"
+          onClick={() => markOrdersSeenByAdmin(adminAllOrders)}
+        >
+          <span>Przejdź do panelu admina</span>
+          <ArrowRight size={14} />
+        </a>
+      </aside>
+    );
+  }
+
+  // WIDOK KLIENTA
   const savedById = new Map(savedOrders.map((s) => [s.orderId, s]));
   const combinedMap = new Map();
 

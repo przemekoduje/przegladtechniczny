@@ -115,3 +115,37 @@ export const onSavedOrdersChange = (callback) => {
     window.removeEventListener("storage", handler);
   };
 };
+
+// Shared admin seen-orders snapshot across desktop (/) and mobile (/m/)
+export const ADMIN_SEEN_STORAGE_KEY = "pd_admin_seen_snapshot_v1";
+
+export const getOrderAlertSignature = (order) =>
+  `${order?.status || "Zgłoszenie przyjęte"}|${order?.scheduledDate || ""}|${order?.lastUpdatedBy || ""}`;
+
+export const getAdminSeenSnapshot = () => {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(ADMIN_SEEN_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+export const markOrdersSeenByAdmin = (orders = []) => {
+  if (typeof window === "undefined" || !Array.isArray(orders)) return;
+  try {
+    const prev = getAdminSeenSnapshot() || {};
+    const next = { ...prev };
+    orders.forEach((order) => {
+      if (order && order.id) {
+        next[order.id] = getOrderAlertSignature(order);
+      }
+    });
+    localStorage.setItem(ADMIN_SEEN_STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+};
