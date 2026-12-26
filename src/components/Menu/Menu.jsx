@@ -59,8 +59,13 @@ export default function Menu({ isPanelOpen, setIsPanelOpen, isTransparent }) {
           <Link to="/#h5-QA" onClick={(e) => scrollToSection(e, "h5-QA")}>warto wiedzieć</Link>
           <Link to="/blog" onClick={() => setIsPanelOpen(false)}>poradniki</Link>
           <span className="client-panel-link" onClick={handleDashboardClick}>
-            {user && user.photoURL ? (
-              <img src={user.photoURL} alt="User" className="panel-icon-img avatar" />
+            {user && (user.photoURL || user.providerData?.[0]?.photoURL) ? (
+              <img
+                src={user.photoURL || user.providerData?.[0]?.photoURL}
+                alt="User"
+                className="panel-icon-img avatar"
+                referrerPolicy="no-referrer"
+              />
             ) : (
               <AccountCircleIcon className="panel-icon-img" />
             )}
@@ -97,8 +102,13 @@ export default function Menu({ isPanelOpen, setIsPanelOpen, isTransparent }) {
         </div>
 
         <span className="client-panel-link" onClick={handleDashboardClick}>
-          {user && user.photoURL ? (
-            <img src={user.photoURL} alt="User" className="panel-icon-img avatar" />
+          {user && (user.photoURL || user.providerData?.[0]?.photoURL) ? (
+            <img
+              src={user.photoURL || user.providerData?.[0]?.photoURL}
+              alt="User"
+              className="panel-icon-img avatar"
+              referrerPolicy="no-referrer"
+            />
           ) : (
             <AccountCircleIcon className="panel-icon-img" />
           )}

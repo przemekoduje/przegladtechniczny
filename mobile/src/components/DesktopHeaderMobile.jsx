@@ -11,11 +11,13 @@ export default function DesktopHeaderMobile() {
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
       setCurrentUser(u);
+      setAvatarError(false);
       if (u && u.email) {
         try {
           const q = query(
@@ -34,6 +36,18 @@ export default function DesktopHeaderMobile() {
     });
     return () => unsub();
   }, []);
+
+  const avatarUrl =
+    currentUser?.photoURL ||
+    currentUser?.providerData?.find((p) => p?.photoURL)?.photoURL ||
+    '';
+
+  const getUserInitials = () => {
+    const source = currentUser?.displayName || currentUser?.email || '';
+    const parts = source.trim().split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return source.slice(0, 2).toUpperCase() || 'U';
+  };
 
   const panelHref = !currentUser ? '/login' : isAdmin ? '/admin' : '/dashboard';
   const panelLabel = !currentUser
@@ -72,14 +86,16 @@ export default function DesktopHeaderMobile() {
               title={panelLabel}
               aria-label={panelLabel}
             >
-              {currentUser?.photoURL ? (
+              {currentUser && avatarUrl && !avatarError ? (
                 <img
-                  src={currentUser.photoURL}
-                  alt={panelLabel}
+                  src={avatarUrl}
+                  alt={currentUser.displayName || panelLabel}
                   className="header-user-avatar"
+                  referrerPolicy="no-referrer"
+                  onError={() => setAvatarError(true)}
                 />
-              ) : isAdmin ? (
-                <ShieldCheck size={18} />
+              ) : currentUser ? (
+                <span className="header-user-initials">{getUserInitials()}</span>
               ) : (
                 <User size={18} />
               )}
@@ -167,12 +183,25 @@ export default function DesktopHeaderMobile() {
             className="drawer-link drawer-link-login"
             onClick={closePanel}
           >
-            {isAdmin ? (
+            {currentUser && avatarUrl && !avatarError ? (
+              <img
+                src={avatarUrl}
+                alt={currentUser.displayName || panelLabel}
+                className="drawer-user-avatar"
+                referrerPolicy="no-referrer"
+                onError={() => setAvatarError(true)}
+              />
+            ) : isAdmin ? (
               <ShieldCheck size={18} style={{ marginRight: '8px', verticalAlign: 'middle', color: '#ff5f1f' }} />
             ) : (
               <User size={18} style={{ marginRight: '8px', verticalAlign: 'middle' }} />
             )}
-            {panelLabel}
+            <span>
+              {panelLabel}
+              {currentUser?.displayName && (
+                <small className="drawer-user-sub">{currentUser.displayName}</small>
+              )}
+            </span>
           </a>
         </nav>
 

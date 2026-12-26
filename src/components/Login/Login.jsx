@@ -68,6 +68,10 @@ const Login = () => {
           JSON.stringify({
             email: user.email,
             name: user.displayName || "",
+            photoURL:
+              user.photoURL ||
+              user.providerData?.find((p) => p?.photoURL)?.photoURL ||
+              "",
           })
         );
       }

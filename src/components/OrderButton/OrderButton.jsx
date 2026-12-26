@@ -24,6 +24,7 @@ const OrderButton = ({
               src={userAvatar}
               alt="Profil użytkownika"
               className="user-avatar"
+              referrerPolicy="no-referrer"
             />
           ) : (
             /* Wariant 2: Domyślna ikona (Ludzika) */

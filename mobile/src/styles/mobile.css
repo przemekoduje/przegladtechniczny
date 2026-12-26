@@ -194,6 +194,31 @@ img {
   border-radius: 50%;
 }
 
+.header-user-initials {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  line-height: 1;
+}
+
+.drawer-user-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 10px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--color-signal-orange);
+}
+
+.drawer-user-sub {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #64748b;
+  margin-top: 1px;
+}
+
 .header-login-btn:hover,
 .header-login-btn:active {
   background: rgba(255, 95, 31, 0.08);
@@ -202,6 +227,8 @@ img {
 }
 
 .drawer-link.drawer-link-login {
+  display: flex;
+  align-items: center;
   color: var(--color-signal-orange);
   font-weight: 700;
   margin-top: 8px;
