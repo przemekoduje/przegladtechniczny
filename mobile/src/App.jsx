@@ -32,6 +32,9 @@ function RouteTracker() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (document.body) {
+      document.body.scrollTop = 0;
+    }
     trackMobilePageView(pathname);
   }, [pathname]);
 
