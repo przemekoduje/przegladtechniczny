@@ -59,6 +59,7 @@ img {
   position: relative;
   width: 100%;
   min-height: 100vh;
+  padding-top: calc(var(--safe-top) + 70px);
   padding-bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 20px);
   background-color: var(--color-paper-white);
   background-image: 
@@ -78,48 +79,23 @@ img {
 }
 
 /* --- HEADER WZOROWANY NA DESKTOP --- */
+/* Solidny fixed header z buforem pod strefą paska statusu iOS (omija systemowe rozjaśnienie/progressive blur) */
 .desktop-mobile-header {
-  position: sticky;
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 40;
-  padding-top: var(--safe-top);
-  background: var(--color-paper-white);
+  z-index: 50;
+  padding-top: calc(var(--safe-top) + 18px);
+  background-color: #f9f9f9;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-bottom: 1px solid var(--color-border-subtle);
   width: 100%;
 }
 
-/* Blokada systemowego rozjaśnienia / progressive blur na górnej krawędzi w iOS PWA (standalone) */
-@media all and (display-mode: standalone) {
-  html {
-    overflow: hidden;
-    height: 100%;
-    background-color: var(--color-paper-white);
-  }
-
-  body {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: clip;
-    -webkit-overflow-scrolling: touch;
-    background-color: var(--color-paper-white);
-  }
-
-  .desktop-mobile-header {
-    background: #f9f9f9;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
 .header-inner {
-  height: 60px;
+  height: 52px;
   padding: 0 16px;
   display: flex;
   align-items: center;
