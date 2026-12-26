@@ -689,6 +689,15 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                 <div className="inspection-checklist">
                   {currentItems.map((item) => {
                     const checked = Boolean(formData.inspections[item.key]);
+                    const isCommercialHandover =
+                      item.key === "specjalista" &&
+                      formData.propertyType === "nieruchomość komercyjna";
+                    const displayTitle = isCommercialHandover
+                      ? "Odbiór techniczny lokalu komercyjnego"
+                      : item.title;
+                    const displayDesc = isCommercialHandover
+                      ? "Odbiór lokalu użytkowego, biura lub hali, nadzór inwestorski, opinia techniczna"
+                      : item.desc;
                     return (
                       <label
                         key={item.key}
@@ -701,12 +710,12 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                         />
                         <div className="label-texts">
                           <span className="title">
-                            {item.title}
+                            {displayTitle}
                             {item.badge && (
                               <span className="option-badge">{item.badge}</span>
                             )}
                           </span>
-                          <span className="desc">{item.desc}</span>
+                          <span className="desc">{displayDesc}</span>
                         </div>
                         <div className="price">{item.priceLabel}</div>
                       </label>

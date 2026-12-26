@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Check, ChevronRight, ChevronLeft, MapPin, 
-  Flame, Zap, Wind, Home, Building, 
+  Flame, Zap, Wind, Home, Building, Briefcase,
   FileText, CheckCircle2, Loader2, Sparkles, Phone, ArrowLeft
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -15,10 +15,9 @@ import {
 import { saveOrderLocally } from '../utils/myOrdersStorage';
 
 const BUILDING_TYPES = [
-  { id: 'dom', label: 'Dom jednorodzinny', icon: Home, basePrice: 400 },
-  { id: 'blizniak', label: 'Bliźniak / Szeregowiec', icon: Home, basePrice: 400 },
-  { id: 'mieszkanie', label: 'Mieszkanie', icon: Building, basePrice: 250 },
-  { id: 'komercyjny', label: 'Lokal komercyjny / B2B', icon: Building, basePrice: 500 }
+  { id: 'dom', label: 'Dom / Mieszkanie', sub: 'Dokładne ceny', icon: Home },
+  { id: 'wspolnota', label: 'Wspólnota / Blok', sub: 'Obsługa B2B / KOB', icon: Building },
+  { id: 'komercyjny', label: 'Obiekt komercyjny', sub: 'Biura, hale, lokale', icon: Briefcase }
 ];
 
 const INSPECTION_ITEMS = [
@@ -49,6 +48,7 @@ export default function OrderView() {
 
   // Form State
   const [buildingType, setBuildingType] = useState('dom');
+  const isB2B = buildingType === 'wspolnota' || buildingType === 'komercyjny';
   const [selectedInspections, setSelectedInspections] = useState({
     kompletny: false,
     construction: true,
@@ -207,7 +207,7 @@ export default function OrderView() {
               datePreference === 'tydzien' ? 'W ciągu 7 dni' : 'W tym miesiącu'
             )
           ),
-          estimatedCost: buildingType === 'komercyjny' ? 'Wycena indywidualna' : `${totalEstimated} zł`
+          estimatedCost: isB2B ? 'Wycena indywidualna' : `${totalEstimated} zł`
         },
         contact: {
           name: contact.name,
@@ -308,8 +308,8 @@ export default function OrderView() {
                   </strong>
                 </div>
                 <div className="estimate-total">
-                  <span>{buildingType === 'komercyjny' ? 'Koszt:' : 'Dokładna cena:'}</span>
-                  <span>{buildingType === 'komercyjny' ? 'Wycena indywidualna' : `${calculateTotal()} zł`}</span>
+                  <span>{isB2B ? 'Koszt:' : 'Dokładna cena:'}</span>
+                  <span>{isB2B ? 'Wycena indywidualna' : `${calculateTotal()} zł`}</span>
                 </div>
               </div>
 
@@ -346,6 +346,7 @@ export default function OrderView() {
                         >
                           <Icon size={20} color={isSel ? '#ff5f1f' : '#6b7280'} />
                           <span>{type.label}</span>
+                          {type.sub && <small className="building-type-sub">{type.sub}</small>}
                         </div>
                       );
                     })}
@@ -356,6 +357,23 @@ export default function OrderView() {
                     {INSPECTION_ITEMS.map(item => {
                       const isChecked = !!selectedInspections[item.id];
                       const Icon = item.icon;
+                      const itemLabel =
+                        item.id === 'specjalista' && buildingType === 'komercyjny'
+                          ? 'Odbiór techniczny lokalu komercyjnego'
+                          : item.id === 'specjalista' && buildingType === 'wspolnota'
+                          ? 'Odbiór techniczny / ekspertyza'
+                          : item.label;
+                      const itemSub =
+                        item.id === 'specjalista' && buildingType === 'komercyjny'
+                          ? 'Odbiór lokalu użytkowego, biura lub hali / ekspertyza'
+                          : item.id === 'specjalista' && buildingType === 'wspolnota'
+                          ? 'Odbiór części wspólnych lub lokalu, opinia techniczna'
+                          : item.sub;
+                      const priceText = isB2B
+                        ? item.id === 'specjalista'
+                          ? `od ${item.price} zł`
+                          : 'wyc. ind.'
+                        : `${item.price} zł`;
                       return (
                         <div 
                           key={item.id}
@@ -368,9 +386,9 @@ export default function OrderView() {
                             </div>
                             <div>
                               <div className="toggle-labels-title">
-                                {item.label} <strong style={{ color: '#ff5f1f', marginLeft: '4px' }}>{buildingType === 'komercyjny' && item.id !== 'specjalista' ? 'wyc. ind.' : `${item.price} zł`}</strong>
+                                {itemLabel} <strong style={{ color: '#ff5f1f', marginLeft: '4px' }}>{priceText}</strong>
                               </div>
-                              <div className="toggle-labels-sub">{item.sub}</div>
+                              <div className="toggle-labels-sub">{itemSub}</div>
                             </div>
                           </div>
                           <div className="custom-checkbox">
@@ -383,10 +401,10 @@ export default function OrderView() {
 
                   <div className="summary-estimate-card">
                     <div className="estimate-total">
-                      <span>{buildingType === 'komercyjny' ? 'Koszt:' : 'Dokładna cena:'}</span>
-                      <span>{buildingType === 'komercyjny' ? 'Wycena indywidualna' : `${calculateTotal()} zł`}</span>
+                      <span>{isB2B ? 'Koszt:' : 'Dokładna cena:'}</span>
+                      <span>{isB2B ? 'Wycena indywidualna' : `${calculateTotal()} zł`}</span>
                     </div>
-                    {isFullPackageApplied() && buildingType !== 'komercyjny' && (
+                    {isFullPackageApplied() && !isB2B && (
                       <span style={{ fontSize: '11px', color: '#ff5f1f', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px', fontFamily: 'var(--font-secondary)' }}>
                         <Sparkles size={13} /> Zastosowano cenę pakietową kompletnego przeglądu 5-letniego (1200 zł zamiast 1400 zł)!
                       </span>
