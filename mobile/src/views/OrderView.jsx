@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { 
-  Check, ChevronRight, ChevronLeft, MapPin, 
+import {
+  Check, ChevronRight, ChevronLeft, MapPin,
   Flame, Zap, Wind, Home, Building, Briefcase,
-  FileText, CheckCircle2, Loader2, Sparkles, Phone, ArrowLeft
+  FileText, CheckCircle2, Loader2, Sparkles, Phone, AlertCircle, Calendar
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { db, collection, addDoc, Timestamp } from '../services/firebase';
@@ -13,6 +13,15 @@ import {
   getAttribution,
 } from '../utils/analytics';
 import { saveOrderLocally } from '../utils/myOrdersStorage';
+import {
+  validateAppointmentDateTime,
+  validatePolishPhone,
+  validateEmail,
+  formatAppointmentDateTime,
+  formatAddressDisplay,
+  formatOrderNumber,
+  getMinDateTimeLocal,
+} from '../utils/bookingValidation';
 
 const BUILDING_TYPES = [
   { id: 'dom', label: 'Dom / Mieszkanie', sub: 'Dokładne ceny', icon: Home },
@@ -43,8 +52,11 @@ export default function OrderView() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [createdOrderUrl, setCreatedOrderUrl] = useState(null);
+  const [createdOrderNumber, setCreatedOrderNumber] = useState('');
   const [gpsLoading, setGpsLoading] = useState(false);
   const [gpsMsg, setGpsMsg] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
 
   // Form State
   const [buildingType, setBuildingType] = useState('dom');
@@ -73,7 +85,22 @@ export default function OrderView() {
     notes: ''
   });
 
+  const [consents, setConsents] = useState({
+    acceptPrivacy: false,
+    remindMe: true,
+  });
+
+  const clearFieldError = (field) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const toggleInspection = (id) => {
+    clearFieldError('inspections');
     setSelectedInspections(prev => {
       const nextVal = !prev[id];
       if (id === 'kompletny' && nextVal) {
@@ -129,6 +156,15 @@ export default function OrderView() {
     return sum;
   };
 
+  const getSelectedTermLabel = () => {
+    if (datePreference === 'custom' && customDate) {
+      return formatAppointmentDateTime(customDate);
+    }
+    if (datePreference === 'pilne') return 'Pilne (najbliższe 48h)';
+    if (datePreference === 'tydzien') return 'W ciągu 7 dni';
+    return 'W tym miesiącu';
+  };
+
   const handleGetGps = () => {
     trackEvent('gps_location_used', { form_name: 'mobile_order_wizard' });
     if (!navigator.geolocation) {
@@ -154,9 +190,11 @@ export default function OrderView() {
             city: city,
             street: road ? (houseNo ? `${road} ${houseNo}` : road) : ''
           });
+          clearFieldError('city');
           setGpsMsg(`Zlokalizowano: ${city}`);
         } catch (err) {
           setLocation(prev => ({ ...prev, city: 'Katowice / Śląsk' }));
+          clearFieldError('city');
           setGpsMsg('Wykryto lokalizację (woj. śląskie).');
         } finally {
           setGpsLoading(false);
@@ -170,18 +208,79 @@ export default function OrderView() {
     );
   };
 
-  const canGoNext = () => {
-    if (step === 1) return Object.values(selectedInspections).some(Boolean);
-    if (step === 2) {
-      if (datePreference === 'custom' && !customDate.trim()) return false;
-      return location.city.trim().length > 1;
+  const validateStep = (targetStep) => {
+    const errors = {};
+
+    if (targetStep === 1) {
+      if (!Object.values(selectedInspections).some(Boolean)) {
+        errors.inspections = 'Zaznacz co najmniej jeden rodzaj przeglądu lub odbiór techniczny.';
+      }
     }
-    if (step === 3) return contact.name.trim().length >= 2 && contact.phone.trim().length >= 7;
-    return true;
+
+    if (targetStep === 2) {
+      if (location.city.trim().length < 2) {
+        errors.city = 'Podaj miejscowość (np. Gliwice, Katowice, Zabrze).';
+      }
+      if (datePreference === 'custom') {
+        const dateRes = validateAppointmentDateTime(customDate, { required: true });
+        if (!dateRes.valid) {
+          errors.customDate = dateRes.error;
+        }
+      }
+    }
+
+    if (targetStep === 3) {
+      if (contact.name.trim().length < 2) {
+        errors.name = 'Podaj imię i nazwisko (min. 2 znaki).';
+      }
+      const phoneRes = validatePolishPhone(contact.phone);
+      if (!phoneRes.valid) {
+        errors.phone = phoneRes.error;
+      }
+      const emailRes = validateEmail(contact.email, { required: true });
+      if (!emailRes.valid) {
+        errors.email = emailRes.error;
+      }
+      if (!consents.acceptPrivacy) {
+        errors.acceptPrivacy = 'Zaznacz wymaganą zgodę RODO oraz akceptację regulaminu.';
+      }
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleCustomDateChange = (val) => {
+    setCustomDate(val);
+    if (!val) {
+      setFieldErrors((prev) => ({ ...prev, customDate: 'Wybierz proponowaną datę i godzinę wizyty.' }));
+      return;
+    }
+    const res = validateAppointmentDateTime(val, { required: true });
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      if (!res.valid) next.customDate = res.error;
+      else delete next.customDate;
+      return next;
+    });
+  };
+
+  const handleNextStep = () => {
+    setSubmitError('');
+    if (!validateStep(step)) return;
+
+    const nextStep = step + 1;
+    const stepNames = { 2: 'lokalizacja_i_termin', 3: 'dane_kontaktowe' };
+    trackFormStep(step, stepNames[nextStep] || `step_${nextStep}`, {
+      building_type: buildingType,
+      estimated_value: calculateTotal(),
+    });
+    setStep(nextStep);
   };
 
   const handleSubmit = async () => {
-    if (!canGoNext()) return;
+    setSubmitError('');
+    if (!validateStep(3)) return;
     setIsSubmitting(true);
 
     try {
@@ -189,11 +288,11 @@ export default function OrderView() {
       const totalEstimated = calculateTotal();
       const accessToken = generateAccessToken();
       const hasCustomDate = datePreference === 'custom' && customDate.trim().length > 0;
-
       const normalizedEmail = (contact.email || '').trim().toLowerCase();
+
       const newOrderPayload = {
         userId: 'mobile-web-guest-' + Math.random().toString(36).substring(2, 9),
-        userEmail: normalizedEmail || 'klient-mobile@przeglady-domu.com',
+        userEmail: normalizedEmail,
         isGuest: true,
         accessToken,
         createdAt: Timestamp.now(),
@@ -201,8 +300,8 @@ export default function OrderView() {
         ...(hasCustomDate ? { scheduledDate: customDate } : {}),
         property: {
           propertyType: selectedBuilding ? selectedBuilding.label : buildingType,
-          propertyAddress: location.street || 'Nie podano',
-          nearestCity: location.city,
+          propertyAddress: location.street.trim() || 'Nie podano',
+          nearestCity: location.city.trim(),
           inspections: selectedInspections,
           preferredDate: hasCustomDate ? customDate : (
             datePreference === 'pilne' ? 'Pilne (najbliższe 48h)' : (
@@ -212,25 +311,29 @@ export default function OrderView() {
           estimatedCost: isB2B ? 'Wycena indywidualna' : `${totalEstimated} zł`
         },
         contact: {
-          name: contact.name,
-          phone: contact.phone,
+          name: contact.name.trim(),
+          phone: contact.phone.trim(),
           email: normalizedEmail,
-          notes: contact.notes || ''
+          notes: (contact.notes || '').trim()
         },
         zgody: {
-          acceptPrivacy: true,
-          acceptTerms: true,
-          remindMe: true
+          acceptPrivacy: consents.acceptPrivacy,
+          acceptTerms: consents.acceptPrivacy,
+          remindMe: consents.remindMe
         },
         attribution: getAttribution(),
-        status: hasCustomDate ? "KLIENT PROPONUJE TERMIN" : "Zgłoszenie przyjęte"
+        status: hasCustomDate ? 'KLIENT PROPONUJE TERMIN' : 'Zgłoszenie przyjęte'
       };
 
-      const docRef = await addDoc(collection(db, "userCarts"), newOrderPayload);
+      const docRef = await addDoc(collection(db, 'userCarts'), newOrderPayload);
+      const refNo = formatOrderNumber(docRef.id);
+      setCreatedOrderNumber(refNo);
+
       saveOrderLocally({
         orderId: docRef.id,
+        orderNumber: refNo,
         token: accessToken,
-        propertyLabel: `${selectedBuilding ? selectedBuilding.label : buildingType} – ${location.city}`,
+        propertyLabel: `${selectedBuilding ? selectedBuilding.label : buildingType} – ${location.city.trim()}`,
         status: newOrderPayload.status,
       });
       setCreatedOrderUrl(`/termin/${docRef.id}/${accessToken}`);
@@ -241,7 +344,7 @@ export default function OrderView() {
 
       trackGenerateLead({
         value: totalEstimated,
-        city: location.city,
+        city: location.city.trim(),
         buildingType: selectedBuilding ? selectedBuilding.label : buildingType,
         services: selectedServiceKeys,
         datePreference,
@@ -249,12 +352,16 @@ export default function OrderView() {
 
       setIsSuccess(true);
     } catch (err) {
-      console.error("Błąd zapisu:", err);
-      setIsSuccess(true);
+      console.error('Błąd zapisu zgłoszenia:', err);
+      setSubmitError(
+        'Nie udało się wysłać zgłoszenia przez chwilowy problem z połączeniem. Spróbuj ponownie lub zadzwoń bezpośrednio pod 690 029 414.'
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
+
+  const formattedAddress = formatAddressDisplay(location.city, location.street);
 
   return (
     <div className="view-container">
@@ -277,8 +384,8 @@ export default function OrderView() {
         {/* Pasek postępu */}
         {!isSuccess && (
           <div className="order-progress-track">
-            <div 
-              className="order-progress-fill" 
+            <div
+              className="order-progress-fill"
               style={{ width: `${(step / 3) * 100}%` }}
             ></div>
           </div>
@@ -291,23 +398,27 @@ export default function OrderView() {
               <div className="success-check-bubble">
                 <CheckCircle2 size={38} color="#ff5f1f" />
               </div>
-              <h3>Dziękujemy, {contact.name}!</h3>
+              <h3>Dziękujemy, {contact.name.trim()}!</h3>
+
+              {createdOrderNumber && (
+                <div className="order-ref-badge">
+                  <span>Numer zgłoszenia:</span>
+                  <strong>{createdOrderNumber}</strong>
+                </div>
+              )}
+
               <p>
-                Twoje zgłoszenie zostało zarejestrowane. Nasz inżynier z uprawnieniami PIIB oddzwoni pod numer <strong>{contact.phone}</strong> w celu ostatecznego potwierdzenia terminu.
+                Twoje zgłoszenie zostało zapisane w systemie. Potwierdzenie z linkiem do terminu wysłaliśmy na adres <strong>{contact.email.trim()}</strong>, a inżynier PIIB oddzwoni pod numer <strong>{contact.phone.trim()}</strong>.
               </p>
 
               <div className="summary-estimate-card" style={{ width: '100%', textAlign: 'left', marginBottom: '20px' }}>
                 <div className="estimate-row">
-                  <span>Miejscowość:</span>
-                  <strong>{location.city} {location.street}</strong>
+                  <span>Lokalizacja:</span>
+                  <strong>{formattedAddress}</strong>
                 </div>
                 <div className="estimate-row">
                   <span>Termin:</span>
-                  <strong>
-                    {datePreference === 'custom' && customDate
-                      ? new Date(customDate).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
-                      : (datePreference === 'pilne' ? 'Pilne (48h)' : (datePreference === 'tydzien' ? 'W 7 dni' : 'W tym miesiącu'))}
-                  </strong>
+                  <strong>{getSelectedTermLabel()}</strong>
                 </div>
                 <div className="estimate-total">
                   <span>{isB2B ? 'Koszt:' : 'Dokładna cena:'}</span>
@@ -341,8 +452,8 @@ export default function OrderView() {
                       const Icon = type.icon;
                       const isSel = buildingType === type.id;
                       return (
-                        <div 
-                          key={type.id} 
+                        <div
+                          key={type.id}
                           className={`building-type-btn ${isSel ? 'selected' : ''}`}
                           onClick={() => setBuildingType(type.id)}
                         >
@@ -355,6 +466,12 @@ export default function OrderView() {
                   </div>
 
                   <h4 className="wizard-group-title">2. Zakres kontroli (zaznacz potrzebne):</h4>
+                  {!isB2B && (
+                    <p className="form-hint-note">
+                      Najtańszy pojedynczy przegląd to gazowy (<strong>250 zł</strong>). Domyślnie zaznaczyliśmy najczęstszy zestaw 5-letni (800 zł) — kliknij kafelki, aby dowolnie zmienić wybór.
+                    </p>
+                  )}
+
                   <div className="inspections-toggle-list">
                     {INSPECTION_ITEMS.map(item => {
                       const isChecked = !!selectedInspections[item.id];
@@ -377,7 +494,7 @@ export default function OrderView() {
                           : 'wyc. ind.'
                         : `${item.price} zł`;
                       return (
-                        <div 
+                        <div
                           key={item.id}
                           className={`inspection-toggle-item ${isChecked ? 'checked' : ''}`}
                           onClick={() => toggleInspection(item.id)}
@@ -401,6 +518,13 @@ export default function OrderView() {
                     })}
                   </div>
 
+                  {fieldErrors.inspections && (
+                    <div className="field-error-msg" role="alert">
+                      <AlertCircle size={14} />
+                      <span>{fieldErrors.inspections}</span>
+                    </div>
+                  )}
+
                   <div className="summary-estimate-card">
                     <div className="estimate-total">
                       <span>{isB2B ? 'Koszt:' : 'Dokładna cena:'}</span>
@@ -420,8 +544,8 @@ export default function OrderView() {
                 <div>
                   <h4 className="wizard-group-title">Gdzie znajduje się budynek?</h4>
                   <div className="location-input-box">
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       className="gps-autofill-btn"
                       onClick={handleGetGps}
                       disabled={gpsLoading}
@@ -435,16 +559,29 @@ export default function OrderView() {
                       </span>
                     )}
 
-                    <input 
-                      type="text" 
-                      className="form-input-field" 
-                      placeholder="Miejscowość (np. Katowice, Gliwice, Zabrze...)"
-                      value={location.city}
-                      onChange={(e) => setLocation(prev => ({ ...prev, city: e.target.value }))}
-                    />
-                    <input 
-                      type="text" 
-                      className="form-input-field" 
+                    <div className="field-wrap">
+                      <input
+                        type="text"
+                        className={`form-input-field ${fieldErrors.city ? 'input-error' : ''}`}
+                        placeholder="Miejscowość * (np. Katowice, Gliwice, Zabrze...)"
+                        value={location.city}
+                        aria-invalid={Boolean(fieldErrors.city)}
+                        onChange={(e) => {
+                          setLocation(prev => ({ ...prev, city: e.target.value }));
+                          clearFieldError('city');
+                        }}
+                      />
+                      {fieldErrors.city && (
+                        <div className="field-error-msg" role="alert">
+                          <AlertCircle size={13} />
+                          <span>{fieldErrors.city}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <input
+                      type="text"
+                      className="form-input-field"
                       placeholder="Ulica i numer (opcjonalnie)"
                       value={location.street}
                       onChange={(e) => setLocation(prev => ({ ...prev, street: e.target.value }))}
@@ -453,25 +590,25 @@ export default function OrderView() {
 
                   <h4 className="wizard-group-title">Kiedy inżynier ma przyjechać?</h4>
                   <div className="date-pill-grid">
-                    <div 
+                    <div
                       className={`date-pill ${datePreference === 'pilne' ? 'selected' : ''}`}
-                      onClick={() => setDatePreference('pilne')}
+                      onClick={() => { setDatePreference('pilne'); clearFieldError('customDate'); }}
                     >
                       🔥 Pilne (48h)
                     </div>
-                    <div 
+                    <div
                       className={`date-pill ${datePreference === 'tydzien' ? 'selected' : ''}`}
-                      onClick={() => setDatePreference('tydzien')}
+                      onClick={() => { setDatePreference('tydzien'); clearFieldError('customDate'); }}
                     >
                       W 7 dni
                     </div>
-                    <div 
+                    <div
                       className={`date-pill ${datePreference === 'miesiac' ? 'selected' : ''}`}
-                      onClick={() => setDatePreference('miesiac')}
+                      onClick={() => { setDatePreference('miesiac'); clearFieldError('customDate'); }}
                     >
                       W tym m-cu
                     </div>
-                    <div 
+                    <div
                       className={`date-pill ${datePreference === 'custom' ? 'selected' : ''}`}
                       onClick={() => setDatePreference('custom')}
                     >
@@ -480,50 +617,100 @@ export default function OrderView() {
                   </div>
 
                   {datePreference === 'custom' && (
-                    <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      <label style={{ fontSize: '12px', color: 'var(--color-text-gray)' }}>
-                        Proponowana data i godzina wizyty *:
+                    <div className="custom-date-wrap">
+                      <label htmlFor="mobile-custom-date" className="custom-date-label">
+                        <Calendar size={14} /> Proponowana data i godzina wizyty *:
                       </label>
-                      <input 
-                        type="datetime-local" 
-                        className="form-input-field"
+                      <input
+                        id="mobile-custom-date"
+                        type="datetime-local"
+                        className={`form-input-field datetime-input-safe ${fieldErrors.customDate ? 'input-error' : ''}`}
                         value={customDate}
-                        min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
-                        onChange={(e) => setCustomDate(e.target.value)}
+                        min={getMinDateTimeLocal()}
+                        aria-invalid={Boolean(fieldErrors.customDate)}
+                        onChange={(e) => handleCustomDateChange(e.target.value)}
                       />
+                      <span className="form-hint-note" style={{ marginBottom: 0 }}>
+                        Godziny wizyt: Pon–Pt 07:00–20:00, Sobota 08:00–15:00 (bez niedziel i świąt).
+                      </span>
+                      {fieldErrors.customDate && (
+                        <div className="field-error-msg" role="alert">
+                          <AlertCircle size={13} />
+                          <span>{fieldErrors.customDate}</span>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
               )}
 
-              {/* KROK 3: KONTAKT */}
+              {/* KROK 3: KONTAKT I ZGODA RODO */}
               {step === 3 && (
                 <div>
                   <h4 className="wizard-group-title">Dane kontaktowe do protokołu:</h4>
                   <div className="contact-inputs-group">
-                    <input 
-                      type="text" 
-                      className="form-input-field" 
-                      placeholder="Imię i Nazwisko *"
-                      value={contact.name}
-                      onChange={(e) => setContact(prev => ({ ...prev, name: e.target.value }))}
-                    />
-                    <input 
-                      type="tel" 
-                      className="form-input-field" 
-                      placeholder="Numer telefonu (do potwierdzenia) *"
-                      value={contact.phone}
-                      onChange={(e) => setContact(prev => ({ ...prev, phone: e.target.value }))}
-                    />
-                    <input 
-                      type="email" 
-                      className="form-input-field" 
-                      placeholder="Adres e-mail (na protokół PDF)"
-                      value={contact.email}
-                      onChange={(e) => setContact(prev => ({ ...prev, email: e.target.value }))}
-                    />
-                    <textarea 
-                      className="form-input-field" 
+                    <div className="field-wrap">
+                      <input
+                        type="text"
+                        className={`form-input-field ${fieldErrors.name ? 'input-error' : ''}`}
+                        placeholder="Imię i Nazwisko *"
+                        value={contact.name}
+                        aria-invalid={Boolean(fieldErrors.name)}
+                        onChange={(e) => {
+                          setContact(prev => ({ ...prev, name: e.target.value }));
+                          clearFieldError('name');
+                        }}
+                      />
+                      {fieldErrors.name && (
+                        <div className="field-error-msg" role="alert">
+                          <AlertCircle size={13} />
+                          <span>{fieldErrors.name}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="field-wrap">
+                      <input
+                        type="tel"
+                        className={`form-input-field ${fieldErrors.phone ? 'input-error' : ''}`}
+                        placeholder="Numer telefonu (9 cyfr, do potwierdzenia) *"
+                        value={contact.phone}
+                        aria-invalid={Boolean(fieldErrors.phone)}
+                        onChange={(e) => {
+                          setContact(prev => ({ ...prev, phone: e.target.value }));
+                          clearFieldError('phone');
+                        }}
+                      />
+                      {fieldErrors.phone && (
+                        <div className="field-error-msg" role="alert">
+                          <AlertCircle size={13} />
+                          <span>{fieldErrors.phone}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="field-wrap">
+                      <input
+                        type="email"
+                        className={`form-input-field ${fieldErrors.email ? 'input-error' : ''}`}
+                        placeholder="Adres e-mail (potwierdzenie i protokół PDF) *"
+                        value={contact.email}
+                        aria-invalid={Boolean(fieldErrors.email)}
+                        onChange={(e) => {
+                          setContact(prev => ({ ...prev, email: e.target.value }));
+                          clearFieldError('email');
+                        }}
+                      />
+                      {fieldErrors.email && (
+                        <div className="field-error-msg" role="alert">
+                          <AlertCircle size={13} />
+                          <span>{fieldErrors.email}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <textarea
+                      className="form-input-field"
                       rows={2}
                       placeholder="Uwagi (np. kod do domofonu, piętro)..."
                       value={contact.notes}
@@ -531,22 +718,77 @@ export default function OrderView() {
                     ></textarea>
                   </div>
 
+                  {/* Podsumowanie przed wysłaniem */}
                   <div className="summary-estimate-card">
                     <div className="estimate-row">
                       <span>Obiekt:</span>
-                      <strong>{BUILDING_TYPES.find(b => b.id === buildingType)?.label}, {location.city}</strong>
+                      <strong>
+                        {BUILDING_TYPES.find(b => b.id === buildingType)?.label}
+                      </strong>
+                    </div>
+                    <div className="estimate-row">
+                      <span>Adres:</span>
+                      <strong>{formattedAddress}</strong>
                     </div>
                     <div className="estimate-row">
                       <span>Termin:</span>
-                      <strong>{datePreference === 'pilne' ? 'Pilne (w 48h)' : (datePreference === 'tydzien' ? 'W 7 dni' : 'W tym miesiącu')}</strong>
+                      <strong>{getSelectedTermLabel()}</strong>
                     </div>
                     <div className="estimate-total">
-                      <span>Do zapłaty po wizycie:</span>
-                      <span>{calculateTotal()} zł</span>
+                      <span>{isB2B ? 'Koszt:' : 'Do zapłaty po wizycie:'}</span>
+                      <span>{isB2B ? 'Wycena indywidualna' : `${calculateTotal()} zł`}</span>
                     </div>
                   </div>
 
-                  <p style={{ fontSize: '11.5px', color: 'var(--color-text-gray)', textAlign: 'center', lineHeight: '1.4' }}>
+                  {/* Zgody RODO i Regulamin */}
+                  <div className={`order-rodo-box ${fieldErrors.acceptPrivacy ? 'has-error' : ''}`}>
+                    <label className="order-rodo-label">
+                      <input
+                        type="checkbox"
+                        checked={consents.acceptPrivacy}
+                        onChange={(e) => {
+                          setConsents((prev) => ({ ...prev, acceptPrivacy: e.target.checked }));
+                          clearFieldError('acceptPrivacy');
+                        }}
+                      />
+                      <span>
+                        Wyrażam zgodę na przetwarzanie danych osobowych w celu realizacji przeglądu zgodnie z{' '}
+                        <a href="/polityka-prywatnosci" target="_blank" rel="noopener noreferrer">
+                          Polityką Prywatności
+                        </a>{' '}
+                        oraz akceptuję{' '}
+                        <a href="/regulamin" target="_blank" rel="noopener noreferrer">
+                          Regulamin
+                        </a>{' '}
+                        <strong>*</strong>
+                      </span>
+                    </label>
+                    <label className="order-rodo-label secondary">
+                      <input
+                        type="checkbox"
+                        checked={consents.remindMe}
+                        onChange={(e) =>
+                          setConsents((prev) => ({ ...prev, remindMe: e.target.checked }))
+                        }
+                      />
+                      <span>Przypomnij mi o dacie kolejnego obowiązkowego przeglądu</span>
+                    </label>
+                    {fieldErrors.acceptPrivacy && (
+                      <div className="field-error-msg" role="alert">
+                        <AlertCircle size={13} />
+                        <span>{fieldErrors.acceptPrivacy}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {submitError && (
+                    <div className="form-error-banner" role="alert">
+                      <AlertCircle size={16} />
+                      <span>{submitError}</span>
+                    </div>
+                  )}
+
+                  <p style={{ fontSize: '11.5px', color: 'var(--color-text-gray)', textAlign: 'center', lineHeight: '1.4', marginTop: '10px' }}>
                     🔒 Płatność dopiero po wykonaniu badania i wystawieniu protokołu z pieczęcią inżyniera PIIB.
                   </p>
                 </div>
@@ -555,10 +797,14 @@ export default function OrderView() {
               {/* Dolne przyciski nawigacji kroków */}
               <div className="order-actions-footer">
                 {step > 1 && (
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     className="sheet-back-btn"
-                    onClick={() => setStep(prev => prev - 1)}
+                    onClick={() => {
+                      setFieldErrors({});
+                      setSubmitError('');
+                      setStep(prev => prev - 1);
+                    }}
                   >
                     <ChevronLeft size={18} />
                     <span>Wstecz</span>
@@ -566,29 +812,17 @@ export default function OrderView() {
                 )}
 
                 {step < 3 ? (
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     className="sheet-next-btn"
-                    onClick={() => {
-                      if (canGoNext()) {
-                        const nextStep = step + 1;
-                        const stepNames = { 2: 'lokalizacja_i_termin', 3: 'dane_kontaktowe' };
-                        trackFormStep(step, stepNames[nextStep] || `step_${nextStep}`, {
-                          building_type: buildingType,
-                          estimated_value: calculateTotal(),
-                        });
-                        setStep(nextStep);
-                      } else {
-                        alert('Uzupełnij wymagane pola przed przejściem dalej.');
-                      }
-                    }}
+                    onClick={handleNextStep}
                   >
                     <span>Dalej</span>
                     <ChevronRight size={18} />
                   </button>
                 ) : (
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     className="sheet-submit-btn"
                     disabled={isSubmitting}
                     onClick={handleSubmit}

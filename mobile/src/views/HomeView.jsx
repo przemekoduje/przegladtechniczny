@@ -35,6 +35,9 @@ export default function HomeView() {
             <span>ZAMÓW PRZEGLĄD (od 250 zł)</span>
             <ArrowRight size={17} />
           </Link>
+          <span className="hero-price-clarity">
+            od 250 zł (pojedynczy przegląd gazowy) • budowlany 400 zł • pakiet 5-letni 900 zł
+          </span>
 
           <a href="tel:690029414" className="hero-btn-phone">
             <Phone size={16} />

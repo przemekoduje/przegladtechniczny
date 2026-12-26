@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   doc,
   collection,
@@ -66,6 +67,8 @@ const ADMIN_ACTION_STATUSES = [
 ];
 
 export default function MyOrderSideBannerMobile() {
+  const location = useLocation();
+  const isOrderFormRoute = location.pathname === '/zamow';
   const [savedOrders, setSavedOrders] = useState(() => getSavedOrders());
   const [currentUser, setCurrentUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -262,6 +265,9 @@ export default function MyOrderSideBannerMobile() {
   }, [currentUser, isAdmin, adminChecking]);
 
   if (adminChecking) return null;
+
+  // Podczas wypełniania formularza zamówienia ukryj pływający przycisk, aby nie zasłaniał pól
+  if (!isAdmin && isOrderFormRoute) return null;
 
   // WIDOK ADMINA NA MOBILE: nigdy boczny panel klienta — tylko komunikat przy nowym zgłoszeniu/zmianie
   if (isAdmin) {

@@ -18,6 +18,7 @@ import {
   Sparkles,
   Plus,
   Trash2,
+  AlertCircle,
 } from "lucide-react";
 import {
   trackFormStep,
@@ -25,6 +26,15 @@ import {
   getAttribution,
 } from "../../utils/analytics";
 import { saveOrderLocally } from "../../utils/myOrdersStorage";
+import {
+  validateAppointmentDateTime,
+  validatePolishPhone,
+  validateEmail,
+  formatAppointmentDateTime,
+  formatAddressDisplay,
+  formatOrderNumber,
+  getMinDateTimeLocal,
+} from "../../utils/bookingValidation";
 
 const HOUSE_ITEMS = [
   {
@@ -209,6 +219,8 @@ const InspectionFormSlide = ({ customCity = "" }) => {
   const [extraProperties, setExtraProperties] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [popupMessage, setPopupMessage] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
 
   const [formData, setFormData] = useState({
     propertyType: "dom jednorodzinny",
@@ -315,31 +327,86 @@ const InspectionFormSlide = ({ customCity = "" }) => {
     });
   };
 
+  const clearFieldError = (field) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    clearFieldError(name);
+    if (name === "customDate") {
+      if (!value) {
+        if (formData.preferredDate === "konkretna_data") {
+          setFieldErrors((prev) => ({
+            ...prev,
+            customDate: "Wybierz proponowaną datę i godzinę wizyty.",
+          }));
+        }
+      } else {
+        const res = validateAppointmentDateTime(value, { required: false });
+        setFieldErrors((prev) => {
+          const next = { ...prev };
+          if (!res.valid) next.customDate = res.error;
+          else delete next.customDate;
+          return next;
+        });
+      }
+    }
   };
 
-  const isStep1Valid = () => {
+  const validateStep1 = () => {
+    const errors = {};
     const hasService = Object.values(formData.inspections).some(Boolean);
-    if (!hasService) return false;
+    if (!hasService) {
+      errors.inspections = "Wybierz co najmniej jeden rodzaj przeglądu.";
+    }
     if (
       formData.propertyType === "budynek wielorodzinny" &&
       !String(formData.numberOfBlocks || "").trim()
     ) {
-      return false;
+      errors.numberOfBlocks = "Podaj liczbę klatek dla budynku wielorodzinnego.";
     }
-    return true;
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
-  const isStep2Valid = () => {
-    if (!formData.propertyAddress.trim() || !formData.nearestCity.trim()) {
-      return false;
+  const validateStep2 = () => {
+    const errors = {};
+    if (!formData.propertyAddress.trim()) {
+      errors.propertyAddress = "Podaj ulicę i numer budynku.";
     }
-    if (formData.preferredDate === "konkretna_data" && !formData.customDate.trim()) {
-      return false;
+    if (formData.nearestCity.trim().length < 2) {
+      errors.nearestCity = "Podaj miasto (np. Gliwice, Katowice).";
     }
-    return true;
+    if (
+      formData.preferredDate === "konkretna_data" ||
+      (formData.preferredDate === "inny" && formData.customDate.trim())
+    ) {
+      const dateRes = validateAppointmentDateTime(formData.customDate, {
+        required: formData.preferredDate === "konkretna_data",
+      });
+      if (!dateRes.valid) {
+        errors.customDate = dateRes.error;
+      }
+    }
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const getPropertyTermLabel = (prop) => {
+    if (prop.customDate) {
+      return formatAppointmentDateTime(prop.customDate);
+    }
+    if (prop.preferredDate === "pilne") return "Jak najszybciej (48h)";
+    if (prop.preferredDate === "miesiac") return "W przyszłym miesiącu";
+    if (prop.preferredDate === "inny") return "Inny termin";
+    return prop.preferredDate || "Do ustalenia";
   };
 
   const buildCurrentPropertyEntry = () => {
@@ -364,8 +431,7 @@ const InspectionFormSlide = ({ customCity = "" }) => {
   };
 
   const handleAddAnotherProperty = () => {
-    if (!isStep1Valid() || !isStep2Valid()) {
-      alert("Uzupełnij zakres i adres bieżącej nieruchomości przed dodaniem kolejnej.");
+    if (!validateStep1() || !validateStep2()) {
       return;
     }
     setExtraProperties((prev) => [...prev, buildCurrentPropertyEntry()]);
@@ -378,20 +444,14 @@ const InspectionFormSlide = ({ customCity = "" }) => {
           ? { budowlany: true, elektryka: true }
           : { budowlany_roczny: true },
     }));
+    setFieldErrors({});
     setStep(1);
   };
 
   const handleNextStep = () => {
+    setSubmitError("");
     if (step === 1) {
-      if (!isStep1Valid()) {
-        alert(
-          formData.propertyType === "budynek wielorodzinny" &&
-            !String(formData.numberOfBlocks || "").trim()
-            ? "Podaj liczbę klatek dla budynku wielorodzinnego."
-            : "Wybierz co najmniej jeden rodzaj przeglądu."
-        );
-        return;
-      }
+      if (!validateStep1()) return;
       trackFormStep("desktop_inspection_form", 1, "adres_i_termin", {
         property_type: formData.propertyType,
         estimated_value: liveCost || undefined,
@@ -401,14 +461,7 @@ const InspectionFormSlide = ({ customCity = "" }) => {
     }
 
     if (step === 2) {
-      if (!isStep2Valid()) {
-        alert(
-          formData.preferredDate === "konkretna_data" && !formData.customDate.trim()
-            ? "Wybierz proponowaną datę i godzinę wizyty."
-            : "Podaj adres budynku oraz miasto."
-        );
-        return;
-      }
+      if (!validateStep2()) return;
       trackFormStep("desktop_inspection_form", 2, "dane_kontaktowe", {
         property_type: formData.propertyType,
         city: formData.nearestCity.trim(),
@@ -427,41 +480,51 @@ const InspectionFormSlide = ({ customCity = "" }) => {
   const handleFinalSubmit = async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
+    setSubmitError("");
 
-    if (!formData.acceptPrivacy || !formData.acceptTerms) {
-      alert("Zaakceptuj politykę prywatności i regulamin serwisu.");
-      return;
-    }
-
-    const cleanedPhone = (formData.contactPhone || "").replace(/[^0-9]/g, "");
+    const errors = {};
     const trimmedName = (formData.contactName || "").trim();
     const trimmedEmail = (formData.contactEmail || currentUser?.email || "")
       .trim()
       .toLowerCase();
 
     if (trimmedName.length < 2) {
-      alert("Podaj proszę swoje imię i nazwisko.");
-      return;
+      errors.contactName = "Podaj imię i nazwisko (min. 2 znaki).";
     }
 
-    if (cleanedPhone.length < 7) {
-      alert("Podaj poprawny numer telefonu, aby inżynier mógł potwierdzić termin.");
+    const phoneRes = validatePolishPhone(formData.contactPhone);
+    if (!phoneRes.valid) {
+      errors.contactPhone = phoneRes.error;
+    }
+
+    const emailRes = validateEmail(trimmedEmail, { required: true });
+    if (!emailRes.valid) {
+      errors.contactEmail = emailRes.error;
+    }
+
+    if (!formData.acceptPrivacy || !formData.acceptTerms) {
+      errors.consents = "Zaakceptuj wymaganą politykę prywatności (RODO) i regulamin serwisu.";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
       return;
     }
 
     const propertiesToSave = allPropertiesForSummary;
     if (propertiesToSave.length === 0) {
-      alert("Uzupełnij dane nieruchomości przed wysłaniem.");
+      setSubmitError("Uzupełnij dane nieruchomości przed wysłaniem.");
       return;
     }
 
+    setFieldErrors({});
     setIsSubmitting(true);
 
     try {
       const userId = currentUser
         ? currentUser.uid
         : "web-guest-" + Math.random().toString(36).substring(2, 9);
-      const userEmail = trimmedEmail || "klient-web@przeglady-domu.com";
+      const userEmail = trimmedEmail;
       const attribution = getAttribution();
       const createdLinks = [];
 
@@ -495,8 +558,11 @@ const InspectionFormSlide = ({ customCity = "" }) => {
           status: initialStatus,
         });
 
+        const orderNumber = formatOrderNumber(docRef.id);
+
         saveOrderLocally({
           orderId: docRef.id,
+          orderNumber,
           token: accessToken,
           propertyLabel: `${property.propertyType} – ${property.nearestCity || ""}`,
           status: initialStatus,
@@ -504,6 +570,7 @@ const InspectionFormSlide = ({ customCity = "" }) => {
 
         createdLinks.push({
           id: docRef.id,
+          orderNumber,
           url: `/termin/${docRef.id}/${accessToken}`,
         });
       }
@@ -531,18 +598,33 @@ const InspectionFormSlide = ({ customCity = "" }) => {
       });
 
       const primaryLink = createdLinks[0]?.url;
+      const primaryOrderNo = createdLinks[0]?.orderNumber;
 
       setPopupMessage(
         <>
           <p>
             <strong>Dziękujemy, {trimmedName}!</strong> Zgłoszenie zostało przyjęte i wysłane do inżyniera.
           </p>
+          {primaryOrderNo && (
+            <p
+              style={{
+                display: "inline-block",
+                background: "#fff7ed",
+                border: "1px solid #fed7aa",
+                color: "#9a3412",
+                padding: "6px 12px",
+                borderRadius: "8px",
+                fontWeight: 700,
+                fontFamily: "JetBrains Mono, monospace",
+                margin: "8px 0",
+              }}
+            >
+              Numer zgłoszenia: {primaryOrderNo}
+            </p>
+          )}
           <p>
-            Oddzwonimy pod numer <strong>{formData.contactPhone.trim()}</strong>
-            {trimmedEmail
-              ? ` oraz wysłaliśmy wiadomość z przyciskiem wyboru terminu na adres ${trimmedEmail}`
-              : ""}
-            .
+            Oddzwonimy pod numer <strong>{formData.contactPhone.trim()}</strong> oraz wysłaliśmy potwierdzenie z przyciskiem wyboru terminu na adres{" "}
+            <strong>{trimmedEmail}</strong>.
           </p>
           {primaryLink && (
             <p style={{ marginTop: "14px" }}>
@@ -592,19 +674,15 @@ const InspectionFormSlide = ({ customCity = "" }) => {
       }));
     } catch (error) {
       console.error("Błąd zapisu do bazy:", error);
-      alert(
-        "Wystąpił błąd podczas zapisu. Zadzwoń bezpośrednio pod 690 029 414 lub spróbuj ponownie."
+      setSubmitError(
+        "Wystąpił błąd podczas zapisu zgłoszenia. Spróbuj ponownie lub zadzwoń bezpośrednio pod 690 029 414."
       );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const minDateTime = new Date(
-    Date.now() - new Date().getTimezoneOffset() * 60000
-  )
-    .toISOString()
-    .slice(0, 16);
+  const minDateTime = getMinDateTimeLocal();
 
   return (
     <section className="inspection-form-wrapper" id="inspection-form">
@@ -680,13 +758,24 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                     value={formData.numberOfBlocks}
                     onChange={handleChange}
                     placeholder="np. 3"
-                    className="modern-input"
+                    className={`modern-input ${fieldErrors.numberOfBlocks ? "input-error" : ""}`}
                   />
+                  {fieldErrors.numberOfBlocks && (
+                    <div className="desktop-field-error" role="alert">
+                      <AlertCircle size={14} />
+                      <span>{fieldErrors.numberOfBlocks}</span>
+                    </div>
+                  )}
                 </div>
               )}
 
               <div className="field-group">
                 <span className="group-label">2. Zaznacz potrzebne przeglądy</span>
+                {isHouse && (
+                  <p className="desktop-hint-note">
+                    Najtańszy pojedynczy przegląd to gazowy (<strong>250 zł</strong>). Domyślnie zaznaczyliśmy najczęstszy zestaw 5-letni (800 zł) — możesz dowolnie zmienić wybór.
+                  </p>
+                )}
                 <div className="inspection-checklist">
                   {currentItems.map((item) => {
                     const checked = Boolean(formData.inspections[item.key]);
@@ -723,6 +812,12 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                     );
                   })}
                 </div>
+                {fieldErrors.inspections && (
+                  <div className="desktop-field-error" role="alert">
+                    <AlertCircle size={14} />
+                    <span>{fieldErrors.inspections}</span>
+                  </div>
+                )}
               </div>
 
               <div className="live-price-bar">
@@ -751,7 +846,6 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                   type="button"
                   className="btn-next"
                   onClick={handleNextStep}
-                  disabled={!isStep1Valid()}
                 >
                   <span>Dalej: Adres i termin</span>
                   <ChevronRight size={18} />
@@ -766,24 +860,38 @@ const InspectionFormSlide = ({ customCity = "" }) => {
               <div className="field-group">
                 <span className="group-label">Gdzie znajduje się nieruchomość?</span>
                 <div className="two-col-inputs">
-                  <input
-                    type="text"
-                    name="propertyAddress"
-                    value={formData.propertyAddress}
-                    onChange={handleChange}
-                    placeholder="Ulica i numer budynku *"
-                    className="modern-input"
-                    required
-                  />
-                  <input
-                    type="text"
-                    name="nearestCity"
-                    value={formData.nearestCity}
-                    onChange={handleChange}
-                    placeholder="Miasto (np. Gliwice, Katowice) *"
-                    className="modern-input"
-                    required
-                  />
+                  <div className="desktop-field-wrap">
+                    <input
+                      type="text"
+                      name="propertyAddress"
+                      value={formData.propertyAddress}
+                      onChange={handleChange}
+                      placeholder="Ulica i numer budynku *"
+                      className={`modern-input ${fieldErrors.propertyAddress ? "input-error" : ""}`}
+                    />
+                    {fieldErrors.propertyAddress && (
+                      <div className="desktop-field-error" role="alert">
+                        <AlertCircle size={13} />
+                        <span>{fieldErrors.propertyAddress}</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="desktop-field-wrap">
+                    <input
+                      type="text"
+                      name="nearestCity"
+                      value={formData.nearestCity}
+                      onChange={handleChange}
+                      placeholder="Miasto (np. Gliwice, Katowice) *"
+                      className={`modern-input ${fieldErrors.nearestCity ? "input-error" : ""}`}
+                    />
+                    {fieldErrors.nearestCity && (
+                      <div className="desktop-field-error" role="alert">
+                        <AlertCircle size={13} />
+                        <span>{fieldErrors.nearestCity}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -797,15 +905,16 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                       className={`time-pill ${
                         formData.preferredDate === opt.value ? "selected" : ""
                       }`}
-                      onClick={() =>
+                      onClick={() => {
+                        clearFieldError("customDate");
                         setFormData((prev) => ({
                           ...prev,
                           preferredDate: opt.value,
                           ...(opt.value !== "konkretna_data" && opt.value !== "inny"
                             ? { customDate: "" }
                             : {}),
-                        }))
-                      }
+                        }));
+                      }}
                     >
                       {opt.label}
                     </button>
@@ -826,8 +935,19 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                       value={formData.customDate}
                       min={minDateTime}
                       onChange={handleChange}
-                      className="modern-input"
+                      className={`modern-input datetime-input-safe ${
+                        fieldErrors.customDate ? "input-error" : ""
+                      }`}
                     />
+                    <span className="desktop-hint-note" style={{ margin: 0 }}>
+                      Godziny wizyt: Pon–Pt 07:00–20:00, Sobota 08:00–15:00 (bez niedziel i świąt).
+                    </span>
+                    {fieldErrors.customDate && (
+                      <div className="desktop-field-error" role="alert">
+                        <AlertCircle size={13} />
+                        <span>{fieldErrors.customDate}</span>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -844,7 +964,7 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                 <button
                   type="button"
                   className="btn-prev"
-                  onClick={() => setStep(1)}
+                  onClick={() => { setFieldErrors({}); setStep(1); }}
                 >
                   <ChevronLeft size={17} /> Wstecz
                 </button>
@@ -852,7 +972,6 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                   type="button"
                   className="btn-next"
                   onClick={handleNextStep}
-                  disabled={!isStep2Valid()}
                 >
                   <span>Dalej: Dane kontaktowe</span>
                   <ChevronRight size={18} />
@@ -863,15 +982,18 @@ const InspectionFormSlide = ({ customCity = "" }) => {
 
           {/* KROK 3: PODSUMOWANIE, KONTAKT I ZGODY */}
           {step === 3 && (
-            <form className="step-body" onSubmit={handleFinalSubmit}>
+            <form className="step-body" onSubmit={handleFinalSubmit} noValidate>
               <div className="compact-summary">
                 <h4>Podsumowanie ({allPropertiesForSummary.length})</h4>
                 <ul>
                   {allPropertiesForSummary.map((prop, idx) => (
                     <li key={idx}>
                       <div>
-                        <strong>{prop.propertyType}</strong> — {prop.propertyAddress},{" "}
-                        {prop.nearestCity}
+                        <strong>{prop.propertyType}</strong> —{" "}
+                        {formatAddressDisplay(prop.nearestCity, prop.propertyAddress)}
+                        <small>
+                          Termin: <strong>{getPropertyTermLabel(prop)}</strong>
+                        </small>
                         <small>
                           {formatInspectionsSummary(prop.inspections)} •{" "}
                           <strong>{prop.estimatedCost}</strong>
@@ -898,43 +1020,66 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                 <span className="group-label">Dane do kontaktu (bez zakładania konta)</span>
                 <div className="contact-inputs-stack">
                   <div className="two-col-inputs">
-                    <input
-                      type="text"
-                      name="contactName"
-                      value={formData.contactName}
-                      onChange={handleChange}
-                      placeholder="Imię i nazwisko *"
-                      className="modern-input"
-                      required
-                    />
-                    <input
-                      type="tel"
-                      name="contactPhone"
-                      value={formData.contactPhone}
-                      onChange={handleChange}
-                      placeholder="Numer telefonu *"
-                      className="modern-input"
-                      required
-                    />
+                    <div className="desktop-field-wrap">
+                      <input
+                        type="text"
+                        name="contactName"
+                        value={formData.contactName}
+                        onChange={handleChange}
+                        placeholder="Imię i nazwisko *"
+                        className={`modern-input ${fieldErrors.contactName ? "input-error" : ""}`}
+                      />
+                      {fieldErrors.contactName && (
+                        <div className="desktop-field-error" role="alert">
+                          <AlertCircle size={13} />
+                          <span>{fieldErrors.contactName}</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="desktop-field-wrap">
+                      <input
+                        type="tel"
+                        name="contactPhone"
+                        value={formData.contactPhone}
+                        onChange={handleChange}
+                        placeholder="Numer telefonu (9 cyfr) *"
+                        className={`modern-input ${fieldErrors.contactPhone ? "input-error" : ""}`}
+                      />
+                      {fieldErrors.contactPhone && (
+                        <div className="desktop-field-error" role="alert">
+                          <AlertCircle size={13} />
+                          <span>{fieldErrors.contactPhone}</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <input
-                    type="email"
-                    name="contactEmail"
-                    value={formData.contactEmail}
-                    onChange={handleChange}
-                    placeholder="Adres e-mail (wyślemy link do ustalenia/akceptacji daty oraz protokół PDF)"
-                    className="modern-input"
-                  />
+                  <div className="desktop-field-wrap">
+                    <input
+                      type="email"
+                      name="contactEmail"
+                      value={formData.contactEmail}
+                      onChange={handleChange}
+                      placeholder="Adres e-mail (potwierdzenie terminu i protokół PDF) *"
+                      className={`modern-input ${fieldErrors.contactEmail ? "input-error" : ""}`}
+                    />
+                    {fieldErrors.contactEmail && (
+                      <div className="desktop-field-error" role="alert">
+                        <AlertCircle size={13} />
+                        <span>{fieldErrors.contactEmail}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              <div className="consents">
+              <div className={`consents ${fieldErrors.consents ? "has-error" : ""}`}>
                 <label className="consent-all">
                   <input
                     type="checkbox"
                     checked={formData.selectAll}
                     onChange={(e) => {
                       const checked = e.target.checked;
+                      clearFieldError("consents");
                       setFormData((prev) => ({
                         ...prev,
                         selectAll: checked,
@@ -951,12 +1096,13 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                   <input
                     type="checkbox"
                     checked={formData.acceptPrivacy}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      clearFieldError("consents");
                       setFormData((prev) => ({
                         ...prev,
                         acceptPrivacy: e.target.checked,
-                      }))
-                    }
+                      }));
+                    }}
                   />
                   <span>
                     Zgadzam się na przetwarzanie danych zgodnie z{" "}
@@ -965,9 +1111,9 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      polityką prywatności
+                      polityką prywatności (RODO)
                     </a>{" "}
-                    (wymagane)
+                    <strong>*</strong>
                   </span>
                 </label>
 
@@ -975,19 +1121,20 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                   <input
                     type="checkbox"
                     checked={formData.acceptTerms}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      clearFieldError("consents");
                       setFormData((prev) => ({
                         ...prev,
                         acceptTerms: e.target.checked,
-                      }))
-                    }
+                      }));
+                    }}
                   />
                   <span>
                     Akceptuję{" "}
                     <a href="/regulamin" target="_blank" rel="noopener noreferrer">
                       regulamin
                     </a>{" "}
-                    serwisu (wymagane)
+                    serwisu <strong>*</strong>
                   </span>
                 </label>
 
@@ -1004,13 +1151,27 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                   />
                   <span>Przypomnij mi o dacie kolejnego obowiązkowego przeglądu</span>
                 </label>
+
+                {fieldErrors.consents && (
+                  <div className="desktop-field-error" role="alert">
+                    <AlertCircle size={13} />
+                    <span>{fieldErrors.consents}</span>
+                  </div>
+                )}
               </div>
+
+              {submitError && (
+                <div className="desktop-error-banner" role="alert">
+                  <AlertCircle size={16} />
+                  <span>{submitError}</span>
+                </div>
+              )}
 
               <div className="form-navigation">
                 <button
                   type="button"
                   className="btn-prev"
-                  onClick={() => setStep(2)}
+                  onClick={() => { setFieldErrors({}); setSubmitError(""); setStep(2); }}
                 >
                   <ChevronLeft size={17} /> Wstecz
                 </button>

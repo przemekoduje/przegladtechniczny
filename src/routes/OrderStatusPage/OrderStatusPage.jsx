@@ -23,6 +23,10 @@ import {
   saveOrdersBatchLocally,
   markOrderStatusSeen,
 } from "../../utils/myOrdersStorage";
+import {
+  validateAppointmentDateTime,
+  formatOrderNumber,
+} from "../../utils/bookingValidation";
 import "./OrderStatusPage.scss";
 
 const INSPECTION_LABELS = {
@@ -77,6 +81,7 @@ export default function OrderStatusPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedDate, setSelectedDate] = useState("");
+  const [dateError, setDateError] = useState(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -219,10 +224,12 @@ export default function OrderStatusPage() {
 
   const handleSaveProposedDate = async (e) => {
     e.preventDefault();
-    if (!selectedDate) {
-      alert("Wybierz datę i godzinę wizyty.");
+    const res = validateAppointmentDateTime(selectedDate, { required: true });
+    if (!res.valid) {
+      setDateError(res.error);
       return;
     }
+    setDateError(null);
     setSaving(true);
     setNotice(null);
     try {
@@ -236,7 +243,7 @@ export default function OrderStatusPage() {
       setNotice("Twoja propozycja terminu została zapisana! Inżynier potwierdzi ją mailowo lub telefonicznie.");
     } catch (err) {
       console.error(err);
-      alert("Nie udało się zapisać terminu. Spróbuj ponownie.");
+      setDateError("Nie udało się zapisać terminu. Spróbuj ponownie lub zadzwoń pod 690 029 414.");
     } finally {
       setSaving(false);
     }
@@ -423,9 +430,50 @@ export default function OrderStatusPage() {
                 type="datetime-local"
                 value={selectedDate}
                 min={minDateTime}
-                onChange={(e) => setSelectedDate(e.target.value)}
+                style={{
+                  width: "100%",
+                  maxWidth: "100%",
+                  minWidth: 0,
+                  boxSizing: "border-box",
+                  borderColor: dateError ? "#dc2626" : undefined,
+                }}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSelectedDate(val);
+                  if (val) {
+                    const check = validateAppointmentDateTime(val, { required: true });
+                    setDateError(check.valid ? null : check.error);
+                  } else {
+                    setDateError(null);
+                  }
+                }}
                 required
               />
+              <small style={{ display: "block", fontSize: "12px", color: "#64748b", marginTop: "6px" }}>
+                Godziny wizyt: Pon–Pt 07:00–20:00, Sobota 08:00–15:00 (bez niedziel i świąt). Numer zgłoszenia:{" "}
+                <strong>{formatOrderNumber(order.id)}</strong>
+              </small>
+              {dateError && (
+                <div
+                  role="alert"
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "6px",
+                    marginTop: "8px",
+                    padding: "8px 10px",
+                    borderRadius: "8px",
+                    background: "#fef2f2",
+                    border: "1px solid #fecaca",
+                    color: "#dc2626",
+                    fontSize: "12.5px",
+                    fontWeight: 600,
+                  }}
+                >
+                  <AlertCircle size={14} style={{ flexShrink: 0, marginTop: "2px" }} />
+                  <span>{dateError}</span>
+                </div>
+              )}
               <div className="picker-actions">
                 <button type="submit" className="btn-primary" disabled={saving}>
                   <Calendar size={16} />
