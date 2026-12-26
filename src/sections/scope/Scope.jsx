@@ -46,9 +46,9 @@ const Scope = ({ user }) => {
     {
       id: 'walls',
       title: "Przeglądy 5-letnie domu",
-      description: "Kompleksowy przegląd konstrukcyjno-elektryczny wymagany przez ubezpieczycieli (pakiet kompletny z gazem: 900 zł)",
-      features: ["Wymagany do wypłaty odszkodowania", "Przegląd budowlany (400 zł) + elektryczny (400 zł)", "Sprawdzenie stanu technicznego domu"],
-      price: "800 zł",
+      description: "Przegląd budowlany (400 zł) i elektryczny (400 zł) lub kompletny pakiet 5-letni: budowlany + elektryczny + gaz (900 zł)",
+      features: ["Wymagany do wypłaty odszkodowania (OWU)", "Budowlany (400 zł), elektryczny (400 zł), pakiet z gazem (900 zł)", "Sprawdzenie stanu technicznego domu"],
+      price: "400 zł / Pakiet 900 zł",
       backContent: "Przegląd 5-letni domu to nie tylko formalność dla ubezpieczyciela, ale przede wszystkim spokój o bezpieczeństwo twoich bliskich.",
       link: "/przeglad-budowlany",
       linkText: "Szczegóły przeglądu 5-letniego i rocznego"
@@ -126,10 +126,10 @@ const Scope = ({ user }) => {
             <div className="segment-body">
               <div className="segment-top">
                 <span className="segment-tag">Klienci indywidualni (B2C)</span>
-                <span className="segment-price-pill">Ceny od 250 zł · Pakiet 5-letni 800 zł</span>
+                <span className="segment-price-pill">Ceny od 250 zł · Pakiet 5-letni 900 zł</span>
               </div>
               <h4>Dom jednorodzinny i mieszkanie</h4>
-              <p>Przegląd 5-letni do polisy (800 zł), pakiet kompletny z gazem (900 zł), odbiór mieszkania od dewelopera lub domu (600 zł), gaz (250 zł), wentylacja (350 zł).</p>
+              <p>Pakiet 5-letni: budowlany + elektryczny + gaz (900 zł), budowlany (400 zł), elektryczny (400 zł), gaz (250 zł), wentylacja (350 zł), odbiór mieszkania lub domu (600 zł).</p>
             </div>
           </button>
 
