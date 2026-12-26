@@ -14,15 +14,15 @@ export default function HomeView() {
         </div>
 
         <h1 className="home-hero-title">
-          Obowiązkowe <br />
-          <span className="hero-gradient-text">przeglądy techniczne</span> <br />
-          budynków i mieszkań
+          Przeglądy <br />
+          <span className="hero-gradient-text">budowlane</span> <br />
+          &amp; techniczne
         </h1>
 
         <p className="home-hero-subtitle">
-          Wymóg <strong>Art. 62 Prawa Budowlanego</strong>, Towarzystw Ubezpieczeń oraz{' '}
-          <strong>odbiory techniczne mieszkań od dewelopera</strong> (600 zł).
-          Wystawiamy oficjalne protokoły z pieczęcią państwowych uprawnień budowlanych.
+          Roczne i 5-letnie kontrole oraz odbiory mieszkań od dewelopera.
+          <br />
+          <strong>Inżynier z uprawnieniami SLK/2122/OWOK/08.</strong>
         </p>
 
         {/* Tylko 2 główne, czytelne przyciski */}
