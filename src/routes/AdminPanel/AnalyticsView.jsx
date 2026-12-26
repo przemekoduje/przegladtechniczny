@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { collection, getDocs, query, orderBy, limit, doc, getDoc, setDoc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { collection, getDocs, query, orderBy, limit, doc, getDoc, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
 import { db } from '../../firebase';
 import {
     LineChart,
@@ -46,8 +46,28 @@ export default function AnalyticsView() {
     const [newIp, setNewIp] = useState("");
     const [deviceExcluded, setDeviceExcluded] = useState(() => isDeviceExcludedFromAnalytics());
     const [copiedNoTrack, setCopiedNoTrack] = useState(false);
+    const [showCleanupDays, setShowCleanupDays] = useState(false);
 
     const noTrackLink = "https://przeglady-domu.com/?no_track=1";
+
+    useEffect(() => {
+        // Samo otwarcie panelu admina automatycznie wyklucza to urządzenie ze statystyk
+        if (!isDeviceExcludedFromAnalytics()) {
+            setDeviceExcludedFromAnalytics(true);
+            setDeviceExcluded(true);
+        }
+    }, []);
+
+    const handleDeleteDayViews = async (dateId) => {
+        if (!window.confirm(`Usunąć zawyżone/testowe statystyki odsłon z dnia ${dateId}?`)) return;
+        try {
+            await deleteDoc(doc(db, "page_views", dateId));
+            setPageViews((prev) => prev.filter((item) => item.date !== dateId));
+        } catch (err) {
+            console.error("Błąd usuwania dnia statystyk:", err);
+            alert("Nie udało się usunąć wpisu.");
+        }
+    };
 
     const handleToggleDeviceExclude = () => {
         const next = !deviceExcluded;
@@ -284,6 +304,66 @@ export default function AnalyticsView() {
                                 <Line type="monotone" dataKey="count" name="Odsłony" stroke="#10b981" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} activeDot={{ r: 6 }} />
                             </LineChart>
                         </ResponsiveContainer>
+                    </div>
+
+                    <div style={{ marginTop: '14px', borderTop: '1px solid #edf2f7', paddingTop: '12px' }}>
+                        <button
+                            type="button"
+                            onClick={() => setShowCleanupDays((v) => !v)}
+                            style={{
+                                background: 'none',
+                                border: 'none',
+                                padding: 0,
+                                color: '#ea580c',
+                                fontWeight: 700,
+                                fontSize: '13px',
+                                cursor: 'pointer',
+                                textDecoration: 'underline',
+                            }}
+                        >
+                            {showCleanupDays ? 'Ukryj zarządzanie dniami testowymi' : 'Wyczyść zawyżone dni testowe z wykresu'}
+                        </button>
+
+                        {showCleanupDays && (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px' }}>
+                                {[...pageViews].reverse().slice(0, 14).map((day) => (
+                                    <div
+                                        key={day.date}
+                                        style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '8px',
+                                            padding: '6px 10px',
+                                            borderRadius: '8px',
+                                            border: '1px solid #e2e8f0',
+                                            background: '#f8fafc',
+                                            fontSize: '12.5px',
+                                        }}
+                                    >
+                                        <span>
+                                            <strong>{day.date}</strong>: {day.count} wizyt
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDeleteDayViews(day.date)}
+                                            title={`Usuń dzień ${day.date}`}
+                                            style={{
+                                                background: '#fee2e2',
+                                                color: '#dc2626',
+                                                border: 'none',
+                                                borderRadius: '6px',
+                                                padding: '3px 7px',
+                                                fontSize: '11.5px',
+                                                fontWeight: 700,
+                                                cursor: 'pointer',
+                                            }}
+                                        >
+                                            Usuń
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
 

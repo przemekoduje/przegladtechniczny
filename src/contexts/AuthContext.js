@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { auth, db } from "../firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { collection, query, where, getDocs } from "firebase/firestore";
+import { setDeviceExcludedFromAnalytics } from "../utils/analytics";
 
 const AuthContext = createContext();
 
@@ -24,7 +25,12 @@ export function AuthProvider({ children }) {
           const adminsRef = collection(db, "admins");
           const q = query(adminsRef, where("email", "==", user.email), where("isActive", "==", true));
           const querySnapshot = await getDocs(q);
-          setIsAdmin(!querySnapshot.empty);
+          const adminFlag = !querySnapshot.empty;
+          setIsAdmin(adminFlag);
+          if (adminFlag) {
+            // Automatycznie wyklucz każde urządzenie/przeglądarkę, na której zalogował się admin
+            setDeviceExcludedFromAnalytics(true);
+          }
         } catch (error) {
           console.error("Error checking admin status:", error);
           setIsAdmin(false);

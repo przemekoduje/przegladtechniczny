@@ -47,6 +47,14 @@ const isLocalEnvironment = () =>
   (window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1");
 
+const isBotOrAutomated = () => {
+  if (typeof navigator === "undefined") return false;
+  if (navigator.webdriver) return true;
+  return /bot|crawler|spider|slurp|bingpreview|lighthouse|headless|prerender/i.test(
+    navigator.userAgent || ""
+  );
+};
+
 const isDebugMode = () =>
   typeof window !== "undefined" &&
   (isLocalEnvironment() || window.location.search.includes("ga_debug=true"));
@@ -263,10 +271,12 @@ export const trackEvent = (eventName, params = {}) => {
 };
 
 let lastPageView = { path: null, ts: 0 };
+let isWritingDailyVisit = false;
+const DAILY_VISIT_STORAGE_KEY = "pd_counted_visit_date_v1";
 
 export const trackMobilePageView = async (hashPathname = "/") => {
   if (typeof window === "undefined") return;
-  if (isDeviceExcludedFromAnalytics()) return;
+  if (isDeviceExcludedFromAnalytics() || isBotOrAutomated()) return;
 
   captureAttribution();
 
@@ -289,14 +299,25 @@ export const trackMobilePageView = async (hashPathname = "/") => {
     }
   }
 
-  // Zliczanie unikalnych dziennych odsłon w Firestore (wspólne z panelem admina)
+  // Zliczanie unikalnych dziennych odsłon w Firestore (max 1 na przeglądarkę dziennie, wspólne z desktopem)
+  const today = getTodayDateString();
+  try {
+    if (isWritingDailyVisit || localStorage.getItem(DAILY_VISIT_STORAGE_KEY) === today) {
+      return;
+    }
+  } catch {
+    // ignore storage errors
+  }
+
   const isIgnored = await checkIsIpIgnored();
-  if (isIgnored) return;
+  if (isIgnored || isDeviceExcludedFromAnalytics()) return;
 
   try {
-    const sessionKey = "has_visited_today";
-    const today = getTodayDateString();
-    if (sessionStorage.getItem(sessionKey) === today) return;
+    if (isWritingDailyVisit || localStorage.getItem(DAILY_VISIT_STORAGE_KEY) === today) {
+      return;
+    }
+    isWritingDailyVisit = true;
+    localStorage.setItem(DAILY_VISIT_STORAGE_KEY, today);
 
     const docRef = doc(db, "page_views", today);
     const docSnap = await getDoc(docRef);
@@ -305,9 +326,10 @@ export const trackMobilePageView = async (hashPathname = "/") => {
     } else {
       await setDoc(docRef, { date: today, count: 1 });
     }
-    sessionStorage.setItem(sessionKey, today);
   } catch (error) {
     console.error("Failed to track mobile page view:", error);
+  } finally {
+    isWritingDailyVisit = false;
   }
 };
 

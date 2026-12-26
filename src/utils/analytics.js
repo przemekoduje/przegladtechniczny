@@ -48,6 +48,17 @@ const isLocalEnvironment = () =>
   (window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1");
 
+const isBotOrAutomated = () => {
+  if (typeof navigator === "undefined") return false;
+  if (navigator.webdriver) return true;
+  return /bot|crawler|spider|slurp|bingpreview|lighthouse|headless|prerender/i.test(
+    navigator.userAgent || ""
+  );
+};
+
+const isInternalRoute = (path = "") =>
+  /^\/(admin|login|signUp|dashboard|moje-zgloszenia)/i.test(path);
+
 const isDebugMode = () =>
   typeof window !== "undefined" &&
   (isLocalEnvironment() ||
@@ -269,19 +280,24 @@ export const trackEvent = (eventName, params = {}) => {
 };
 
 let lastPageView = { path: null, ts: 0 };
+let isWritingDailyVisit = false;
+const DAILY_VISIT_STORAGE_KEY = "pd_counted_visit_date_v1";
 
 /**
  * Tracks a GA4 virtual page_view on every SPA route change
- * AND keeps daily unique session counting in Firestore.
+ * AND keeps daily unique visitor counting in Firestore (max 1 per browser/day).
  */
 export const trackPageView = async (customPath, customTitle) => {
   if (typeof window === "undefined") return;
-  if (isDeviceExcludedFromAnalytics()) return;
-
-  captureAttribution();
+  if (isDeviceExcludedFromAnalytics() || isBotOrAutomated()) return;
 
   const pagePath =
     customPath || `${window.location.pathname}${window.location.search}`;
+
+  if (isInternalRoute(pagePath)) return;
+
+  captureAttribution();
+
   const now = Date.now();
 
   // Deduplikacja dla React.StrictMode (podwójne wywołanie useEffect w dev)
@@ -293,7 +309,7 @@ export const trackPageView = async (customPath, customTitle) => {
 
     // Krótkie opóźnienie, aby react-helmet-async zdążył zaktualizować document.title
     window.setTimeout(() => {
-      if (window[`ga-disable-${GA_MEASUREMENT_ID}`]) return;
+      if (isDeviceExcludedFromAnalytics() || window[`ga-disable-${GA_MEASUREMENT_ID}`]) return;
       callGtag("event", "page_view", {
         page_title: customTitle || document.title,
         page_location: window.location.href,
@@ -304,17 +320,25 @@ export const trackPageView = async (customPath, customTitle) => {
     }, 120);
   }
 
-  // Firestore daily session counter (pomijany dla localhost i wykluczonych IP)
-  const isIgnored = await checkIsIpIgnored();
-  if (isIgnored) return;
-
+  // Firestore daily unique browser counter (pomijany dla localhost, admina, botów i wykluczonych IP)
+  const today = getTodayDateString();
   try {
-    const sessionKey = "has_visited_today";
-    const today = getTodayDateString();
-    const lastVisitDate = sessionStorage.getItem(sessionKey);
-    if (lastVisitDate === today) {
+    if (isWritingDailyVisit || localStorage.getItem(DAILY_VISIT_STORAGE_KEY) === today) {
       return;
     }
+  } catch {
+    // fallback if localStorage blocked
+  }
+
+  const isIgnored = await checkIsIpIgnored();
+  if (isIgnored || isDeviceExcludedFromAnalytics()) return;
+
+  try {
+    if (isWritingDailyVisit || localStorage.getItem(DAILY_VISIT_STORAGE_KEY) === today) {
+      return;
+    }
+    isWritingDailyVisit = true;
+    localStorage.setItem(DAILY_VISIT_STORAGE_KEY, today);
 
     const docRef = doc(db, "page_views", today);
     const docSnap = await getDoc(docRef);
@@ -324,10 +348,10 @@ export const trackPageView = async (customPath, customTitle) => {
     } else {
       await setDoc(docRef, { date: today, count: 1 });
     }
-
-    sessionStorage.setItem(sessionKey, today);
   } catch (error) {
     console.error("Failed to track page view:", error);
+  } finally {
+    isWritingDailyVisit = false;
   }
 };
 
