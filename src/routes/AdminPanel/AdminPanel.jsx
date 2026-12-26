@@ -40,7 +40,8 @@ import {
   Save,
   Tag,
   Check,
-  Menu
+  Menu,
+  Home
 } from "lucide-react";
 import {
   collection,
@@ -643,15 +644,26 @@ export default function AdminPanel() {
           <Layout size={18} />
           <span>Panel Admina</span>
         </div>
-        <button
-          type="button"
-          className="mobile-logout-btn"
-          onClick={handleLogout}
-          aria-label="Wyloguj się"
-          title="Wyloguj się"
-        >
-          <LogOut size={18} />
-        </button>
+        <div className="mobile-topbar-actions">
+          <button
+            type="button"
+            className="mobile-home-btn"
+            onClick={() => navigate("/")}
+            aria-label="Przejdź na stronę główną"
+            title="Strona główna"
+          >
+            <Home size={18} />
+          </button>
+          <button
+            type="button"
+            className="mobile-logout-btn"
+            onClick={handleLogout}
+            aria-label="Wyloguj się"
+            title="Wyloguj się"
+          >
+            <LogOut size={18} />
+          </button>
+        </div>
       </div>
 
       {/* BACKDROP NA MOBILE */}
@@ -724,7 +736,17 @@ export default function AdminPanel() {
             <Zap size={18} color="#f97316" /> <span className="nav-label">AI Co-Pilot</span>
           </button>
 
-          <div style={{ marginTop: "auto", paddingTop: "2rem" }}>
+          <div className="sidebar-footer-actions">
+            <button
+              type="button"
+              className="btn-home-nav"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                navigate("/");
+              }}
+            >
+              <Home size={18} /> <span className="nav-label">Strona główna</span>
+            </button>
             <button onClick={handleLogout} style={{ color: "#f56565", width: "100%" }}>
               <LogOut size={18} /> <span className="nav-label">Wyloguj się</span>
             </button>
@@ -754,11 +776,16 @@ export default function AdminPanel() {
                           "Wypełnij pola poniżej, aby opublikować wpis"}
             </p>
           </div>
-          {activeTab === "form" && (
-            <button className="btn-back" onClick={() => setActiveTab("list")}>
-              <ChevronLeft size={18} /> Powrót do listy
+          <div className="admin-header-actions">
+            <button type="button" className="btn-back" onClick={() => navigate("/")}>
+              <Home size={17} /> Strona główna
             </button>
-          )}
+            {activeTab === "form" && (
+              <button className="btn-back" onClick={() => setActiveTab("list")}>
+                <ChevronLeft size={18} /> Powrót do listy
+              </button>
+            )}
+          </div>
         </header>
 
         {feedback && (

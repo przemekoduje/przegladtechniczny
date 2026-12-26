@@ -70,6 +70,27 @@ $text-sub: #718096;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      flex: 1;
+
+      .sidebar-footer-actions {
+        margin-top: auto;
+        padding-top: 1.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        .btn-home-nav {
+          color: #e2e8f0;
+          background: rgba(255, 255, 255, 0.06);
+          width: 100%;
+
+          &:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+          }
+        }
+      }
 
       button {
         display: flex;
@@ -135,6 +156,13 @@ $text-sub: #718096;
           color: $text-sub;
           font-size: 14px;
         }
+      }
+
+      .admin-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
       }
 
       .btn-back {
@@ -1058,7 +1086,14 @@ $text-sub: #718096;
       z-index: 180;
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
 
+      .mobile-topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
       .mobile-menu-toggle,
+      .mobile-home-btn,
       .mobile-logout-btn {
         width: 40px;
         height: 40px;
@@ -1070,6 +1105,10 @@ $text-sub: #718096;
         background: rgba(255, 255, 255, 0.08);
         color: #ffffff;
         cursor: pointer;
+      }
+
+      .mobile-home-btn {
+        color: #fdba74;
       }
 
       .mobile-logout-btn {
