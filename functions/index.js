@@ -13,10 +13,25 @@ const axios = require("axios");
 
 require("dotenv").config({ path: path.resolve(__dirname, ".env") });
 const nodemailer = require("nodemailer");
+const webpush = require("web-push");
 
 const BOT_EMAIL = process.env.GMAIL_USER || "przemek.rakotny@gmail.com";
 const BOT_PASSWORD = process.env.GMAIL_APP_PASSWORD || "";
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "przemek.rakotny@gmail.com";
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || "";
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || "";
+
+if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
+  try {
+    webpush.setVapidDetails(
+      `mailto:${ADMIN_EMAIL}`,
+      VAPID_PUBLIC_KEY,
+      VAPID_PRIVATE_KEY
+    );
+  } catch (err) {
+    console.error("VAPID setup error:", err.message);
+  }
+}
 
 const transporter = nodemailer.createTransport({
   service: "gmail",
@@ -517,6 +532,14 @@ exports.onUserCartCreated = functionsV1.firestore
         `,
       });
 
+      // 1b. Natywne powiadomienie Web Push (iPhone PWA / Desktop) do Admina
+      await sendAdminPushNotification({
+        title: "Nowe zgłoszenie przeglądu!",
+        body: `${clientName} • ${nearestCity || fullAddress} • ${propertyType} (${estimatedCost})`,
+        url: "/admin",
+        tag: `order-new-${docId}`,
+      });
+
       // 2. Elegancki email powitalny do Klienta z wyborem daty z poziomu maila
       if (isRealClientEmail(clientEmail)) {
         const html = renderClientEmailLayout({
@@ -699,6 +722,13 @@ exports.onUserCartUpdated = functionsV1.firestore
             <p><strong>Obiekt:</strong> ${propertyType} (${fullAddress})</p>
             <p><a href="https://przeglady-domu.com/admin" style="display:inline-block;background:#f97316;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;font-weight:bold;">Otwórz Panel Admina</a></p>
           `,
+        });
+
+        await sendAdminPushNotification({
+          title: `Klient: ${after.status}`,
+          body: `${clientName} (${nearestCity || fullAddress}) – ${formattedDate}`,
+          url: "/admin",
+          tag: `order-upd-${docId}`,
         });
       }
     } catch (error) {
@@ -1087,4 +1117,136 @@ exports.redeemOrdersSyncToken = onCall({ cors: true }, async (request) => {
     email: tokenData.email,
     orders,
   };
+});
+
+// ============================================================
+// APPLE iOS PWA & WEB PUSH NOTIFICATIONS FOR ADMINS
+// ============================================================
+const isActiveAdminEmail = async (db, email) => {
+  if (!email || typeof email !== "string") return false;
+  const snap = await db
+    .collection("admins")
+    .where("email", "==", email)
+    .where("isActive", "==", true)
+    .limit(1)
+    .get();
+  return !snap.empty;
+};
+
+const getSubscriptionDocId = (endpoint) =>
+  crypto.createHash("sha256").update(String(endpoint)).digest("hex").slice(0, 32);
+
+async function sendAdminPushNotification({ title, body, url = "/admin", tag = "pd-admin-push" }) {
+  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
+    console.warn("Web Push skipped: VAPID keys not configured.");
+    return { sent: 0, removed: 0 };
+  }
+
+  try {
+    const db = getFirestore();
+    const snap = await db.collection("adminPushSubscriptions").get();
+    if (snap.empty) return { sent: 0, removed: 0 };
+
+    const payload = JSON.stringify({ title, body, url, tag });
+    let sent = 0;
+    let removed = 0;
+
+    await Promise.all(
+      snap.docs.map(async (docSnap) => {
+        const subData = docSnap.data();
+        if (!subData || !subData.subscription || !subData.subscription.endpoint) return;
+        try {
+          await webpush.sendNotification(subData.subscription, payload, {
+            TTL: 60 * 60 * 12,
+            urgency: "high",
+          });
+          sent += 1;
+        } catch (err) {
+          const status = err && err.statusCode;
+          if (status === 404 || status === 410) {
+            await docSnap.ref.delete().catch(() => {});
+            removed += 1;
+          } else {
+            console.error("Web Push send failed for", docSnap.id, status, err?.message || err);
+          }
+        }
+      })
+    );
+
+    return { sent, removed };
+  } catch (err) {
+    console.error("sendAdminPushNotification error:", err);
+    return { sent: 0, removed: 0 };
+  }
+}
+
+exports.registerAdminPushSubscription = onCall({ cors: true }, async (request) => {
+  const email = request.auth && request.auth.token && request.auth.token.email;
+  const db = getFirestore();
+  if (!(await isActiveAdminEmail(db, email))) {
+    throw new Error("Brak uprawnień administratora.");
+  }
+
+  const { subscription, deviceLabel = "" } = request.data || {};
+  if (
+    !subscription ||
+    !subscription.endpoint ||
+    !subscription.keys ||
+    !subscription.keys.p256dh ||
+    !subscription.keys.auth
+  ) {
+    throw new Error("Nieprawidłowe dane subskrypcji Push.");
+  }
+
+  const subId = getSubscriptionDocId(subscription.endpoint);
+  await db.collection("adminPushSubscriptions").doc(subId).set(
+    {
+      email,
+      deviceLabel: String(deviceLabel).slice(0, 140),
+      subscription: {
+        endpoint: subscription.endpoint,
+        expirationTime: subscription.expirationTime || null,
+        keys: {
+          p256dh: subscription.keys.p256dh,
+          auth: subscription.keys.auth,
+        },
+      },
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
+
+  return { ok: true, id: subId };
+});
+
+exports.unregisterAdminPushSubscription = onCall({ cors: true }, async (request) => {
+  const email = request.auth && request.auth.token && request.auth.token.email;
+  const db = getFirestore();
+  if (!(await isActiveAdminEmail(db, email))) {
+    throw new Error("Brak uprawnień administratora.");
+  }
+
+  const { endpoint } = request.data || {};
+  if (!endpoint) return { ok: true };
+
+  const subId = getSubscriptionDocId(endpoint);
+  await db.collection("adminPushSubscriptions").doc(subId).delete().catch(() => {});
+  return { ok: true };
+});
+
+exports.sendTestAdminPush = onCall({ cors: true }, async (request) => {
+  const email = request.auth && request.auth.token && request.auth.token.email;
+  const db = getFirestore();
+  if (!(await isActiveAdminEmail(db, email))) {
+    throw new Error("Brak uprawnień administratora.");
+  }
+
+  const result = await sendAdminPushNotification({
+    title: "Przeglądy Domu – Test powiadomień 🔔",
+    body: "Powiadomienia Push dla administratora działają poprawnie na tym urządzeniu!",
+    url: "/admin",
+    tag: `admin-test-${Date.now()}`,
+  });
+
+  return { ok: true, ...result };
 });

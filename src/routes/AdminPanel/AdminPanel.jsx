@@ -62,6 +62,7 @@ import ButtonBlot from "../../components/quill/ButtonBlot.js";
 import AnalyticsView from "./AnalyticsView";
 import AIDraftEditor from "./AIDraftEditor";
 import AICoPilot from "./AICoPilot";
+import AdminPushBanner from "./AdminPushBanner";
 import "./aiCoPilot.scss";
 import { useNavigate } from "react-router-dom";
 import { markOrdersSeenByAdmin } from "../../utils/myOrdersStorage";
@@ -886,6 +887,7 @@ export default function AdminPanel() {
             <AICoPilot keywords={keywords} />
           ) : activeTab === "requests" ? (
             <section className="requests-container">
+              <AdminPushBanner />
               {clientRequests.length === 0 ? (
                 <div className="empty-state">Brak aktualnych zgłoszeń systemowych.</div>
               ) : (

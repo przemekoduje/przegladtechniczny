@@ -20,7 +20,8 @@
     "firebase-functions": "^7.0.5",
     "googleapis": "^170.1.0",
     "nodemailer": "^7.0.13",
-    "openai": "^6.16.0"
+    "openai": "^6.16.0",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "firebase-functions-test": "^3.1.0"
