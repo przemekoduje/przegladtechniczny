@@ -38,6 +38,9 @@ export default function Footer() {
               <li>
                 <Link to="/form">Formularz Zamówienia Przeglądu</Link>
               </li>
+              <li>
+                <Link to="/moje-zgloszenia">Moje zgłoszenia / Synchronizuj urządzenie</Link>
+              </li>
             </ul>
           </div>
 

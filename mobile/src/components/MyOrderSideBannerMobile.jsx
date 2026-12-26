@@ -1,7 +1,28 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { doc, onSnapshot, updateDoc } from 'firebase/firestore';
-import { Calendar, CheckCircle2, Clock, Bell, X, Phone, Trash2, ChevronLeft } from 'lucide-react';
-import { db } from '../services/firebase';
+import {
+  doc,
+  collection,
+  query,
+  where,
+  onSnapshot,
+  updateDoc,
+} from 'firebase/firestore';
+import { onAuthStateChanged } from 'firebase/auth';
+import { httpsCallable } from 'firebase/functions';
+import {
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Bell,
+  X,
+  Phone,
+  Trash2,
+  ChevronLeft,
+  RefreshCw,
+  Mail,
+  ShieldCheck,
+} from 'lucide-react';
+import { db, auth, functions } from '../services/firebase';
 import {
   getSavedOrders,
   markOrderStatusSeen,
@@ -23,20 +44,40 @@ const formatShortDate = (dateString) => {
   });
 };
 
+const getSortMs = (order) => {
+  const ts = order?.createdAt;
+  if (!ts) return 0;
+  if (typeof ts.toMillis === 'function') return ts.toMillis();
+  if (typeof ts.seconds === 'number') return ts.seconds * 1000;
+  return 0;
+};
+
 export default function MyOrderSideBannerMobile() {
   const [savedOrders, setSavedOrders] = useState(() => getSavedOrders());
-  const [liveMap, setLiveMap] = useState({});
+  const [currentUser, setCurrentUser] = useState(null);
+  const [localLiveMap, setLocalLiveMap] = useState({});
+  const [authLiveMap, setAuthLiveMap] = useState({});
   const [isOpen, setIsOpen] = useState(false);
   const [savingId, setSavingId] = useState(null);
+  const [showSyncForm, setShowSyncForm] = useState(false);
+  const [syncEmail, setSyncEmail] = useState('');
+  const [syncSending, setSyncSending] = useState(false);
+  const [syncMsg, setSyncMsg] = useState(null);
   const autoOpenedRef = useRef(new Set());
 
   useEffect(() => {
-    return onSavedOrdersChange((orders) => setSavedOrders(orders));
+    const unsubStorage = onSavedOrdersChange((orders) => setSavedOrders(orders));
+    const unsubAuth = onAuthStateChanged(auth, (u) => setCurrentUser(u));
+    return () => {
+      unsubStorage();
+      unsubAuth();
+    };
   }, []);
 
+  // 1. Live listener dla localStorage
   useEffect(() => {
     if (savedOrders.length === 0) {
-      setLiveMap({});
+      setLocalLiveMap({});
       return;
     }
 
@@ -54,7 +95,7 @@ export default function MyOrderSideBannerMobile() {
             return;
           }
 
-          setLiveMap((prev) => ({
+          setLocalLiveMap((prev) => ({
             ...prev,
             [saved.orderId]: { id: snap.id, token: saved.token, ...data },
           }));
@@ -77,11 +118,64 @@ export default function MyOrderSideBannerMobile() {
     return () => unsubs.forEach((u) => u());
   }, [savedOrders]);
 
-  if (savedOrders.length === 0) return null;
+  // 2. Live sync dla zalogowanego konta Google
+  useEffect(() => {
+    if (!currentUser) {
+      setAuthLiveMap({});
+      return;
+    }
 
-  const activeOrders = savedOrders
-    .map((s) => ({ saved: s, live: liveMap[s.orderId] }))
-    .filter((e) => Boolean(e.live));
+    const buckets = { uid: {}, userEmail: {}, contactEmail: {} };
+    const publish = () =>
+      setAuthLiveMap({ ...buckets.uid, ...buckets.userEmail, ...buckets.contactEmail });
+
+    const unsubs = [];
+    const sub = (key, q) => {
+      unsubs.push(
+        onSnapshot(
+          q,
+          (snap) => {
+            const next = {};
+            snap.forEach((docSnap) => {
+              const d = docSnap.data();
+              next[docSnap.id] = { id: docSnap.id, token: d.accessToken || '', ...d };
+            });
+            buckets[key] = next;
+            publish();
+          },
+          () => {}
+        )
+      );
+    };
+
+    if (currentUser.uid) {
+      sub('uid', query(collection(db, 'userCarts'), where('userId', '==', currentUser.uid)));
+    }
+    if (currentUser.email) {
+      sub('userEmail', query(collection(db, 'userCarts'), where('userEmail', '==', currentUser.email)));
+      sub('contactEmail', query(collection(db, 'userCarts'), where('contact.email', '==', currentUser.email)));
+    }
+
+    return () => unsubs.forEach((u) => u());
+  }, [currentUser]);
+
+  const savedById = new Map(savedOrders.map((s) => [s.orderId, s]));
+  const combinedMap = new Map();
+
+  Object.values(authLiveMap).forEach((order) => {
+    combinedMap.set(order.id, { saved: savedById.get(order.id) || null, live: order });
+  });
+
+  savedOrders.forEach((s) => {
+    const live = localLiveMap[s.orderId];
+    if (live && !combinedMap.has(s.orderId)) {
+      combinedMap.set(s.orderId, { saved: s, live });
+    }
+  });
+
+  const activeOrders = Array.from(combinedMap.values()).sort(
+    (a, b) => getSortMs(b.live) - getSortMs(a.live)
+  );
 
   if (activeOrders.length === 0) return null;
 
@@ -93,14 +187,17 @@ export default function MyOrderSideBannerMobile() {
   const primaryStatus = priority.live.status || 'Zgłoszenie przyjęte';
   const hasUnread = activeOrders.some(
     (e) =>
+      e.saved &&
       ['ZATWIERDZONY', 'OCZEKUJE NA AKCEPTACJĘ'].includes(e.live.status) &&
       e.saved.lastSeenStatus !== e.live.status
   );
 
   const markAllSeen = () => {
-    activeOrders.forEach((e) =>
-      markOrderStatusSeen(e.saved.orderId, e.live.status || 'Zgłoszenie przyjęte')
-    );
+    activeOrders.forEach((e) => {
+      if (e.saved) {
+        markOrderStatusSeen(e.saved.orderId, e.live.status || 'Zgłoszenie przyjęte');
+      }
+    });
     setSavedOrders(getSavedOrders());
   };
 
@@ -131,6 +228,27 @@ export default function MyOrderSideBannerMobile() {
       alert('Nie udało się zatwierdzić terminu. Spróbuj ponownie.');
     } finally {
       setSavingId(null);
+    }
+  };
+
+  const handleSendSyncLink = async (e) => {
+    e.preventDefault();
+    const trimmed = syncEmail.trim();
+    if (!trimmed || !trimmed.includes('@')) {
+      setSyncMsg({ type: 'error', text: 'Wpisz poprawny adres e-mail.' });
+      return;
+    }
+    setSyncSending(true);
+    setSyncMsg(null);
+    try {
+      const requestFn = httpsCallable(functions, 'requestOrdersSyncLink');
+      await requestFn({ email: trimmed });
+      setSyncMsg({ type: 'ok', text: 'Wysłano link synchronizacji na e-mail.' });
+      setSyncEmail('');
+    } catch {
+      setSyncMsg({ type: 'error', text: 'Błąd wysyłki. Spróbuj ponownie.' });
+    } finally {
+      setSyncSending(false);
     }
   };
 
@@ -168,7 +286,7 @@ export default function MyOrderSideBannerMobile() {
           <div className="mobile-side-head">
             <div className="mobile-side-title">
               <Calendar size={16} />
-              <span>Twoje zgłoszenie</span>
+              <span>Twoje zgłoszenia ({activeOrders.length})</span>
             </div>
             <button type="button" className="mobile-side-close" onClick={handleClose} aria-label="Zwiń">
               <X size={17} />
@@ -176,11 +294,13 @@ export default function MyOrderSideBannerMobile() {
           </div>
 
           <div className="mobile-side-body">
-            {activeOrders.map(({ live }) => {
+            {activeOrders.map(({ live, saved }) => {
               const status = live.status || 'Zgłoszenie przyjęte';
               const isConfirmed = status === 'ZATWIERDZONY';
               const needsApproval = status === 'OCZEKUJE NA AKCEPTACJĘ';
-              const manageUrl = `/termin/${live.id}/${live.token}`;
+              const manageUrl = live.token
+                ? `/termin/${live.id}/${live.token}`
+                : '/dashboard';
 
               return (
                 <div
@@ -197,14 +317,16 @@ export default function MyOrderSideBannerMobile() {
                         <><Clock size={12} /> {status}</>
                       )}
                     </span>
-                    <button
-                      type="button"
-                      className="mobile-side-del"
-                      onClick={() => removeSavedOrder(live.id)}
-                      aria-label="Ukryj z urządzenia"
-                    >
-                      <Trash2 size={13} />
-                    </button>
+                    {saved && (
+                      <button
+                        type="button"
+                        className="mobile-side-del"
+                        onClick={() => removeSavedOrder(live.id)}
+                        aria-label="Ukryj z urządzenia"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    )}
                   </div>
 
                   <p className="mobile-side-addr">
@@ -245,6 +367,49 @@ export default function MyOrderSideBannerMobile() {
                 </div>
               );
             })}
+          </div>
+
+          <div className="mobile-side-sync">
+            {currentUser ? (
+              <div className="mobile-sync-ok">
+                <ShieldCheck size={13} />
+                <span>Zsynchronizowano z kontem Google</span>
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="mobile-sync-toggle"
+                  onClick={() => {
+                    setShowSyncForm((v) => !v);
+                    setSyncMsg(null);
+                  }}
+                >
+                  <RefreshCw size={12} />
+                  <span>Inne urządzenie? Zsynchronizuj e-mailem</span>
+                </button>
+                {showSyncForm && (
+                  <form className="mobile-sync-form" onSubmit={handleSendSyncLink}>
+                    <div className="mobile-sync-row">
+                      <Mail size={12} />
+                      <input
+                        type="email"
+                        required
+                        placeholder="E-mail ze zgłoszenia"
+                        value={syncEmail}
+                        onChange={(e) => setSyncEmail(e.target.value)}
+                      />
+                      <button type="submit" disabled={syncSending}>
+                        {syncSending ? '...' : 'Wyślij'}
+                      </button>
+                    </div>
+                    {syncMsg && (
+                      <p className={`mobile-sync-msg ${syncMsg.type}`}>{syncMsg.text}</p>
+                    )}
+                  </form>
+                )}
+              </>
+            )}
           </div>
 
           <div className="mobile-side-foot">

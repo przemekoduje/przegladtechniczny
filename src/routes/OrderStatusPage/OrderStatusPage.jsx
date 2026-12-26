@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import { doc, onSnapshot, updateDoc } from "firebase/firestore";
+import { httpsCallable } from "firebase/functions";
 import {
   Calendar,
   CheckCircle2,
@@ -13,10 +14,15 @@ import {
   FileText,
   Edit3,
   ArrowLeft,
+  RefreshCw,
 } from "lucide-react";
-import { db } from "../../firebase";
+import { db, functions } from "../../firebase";
 import { trackEvent } from "../../utils/analytics";
-import { saveOrderLocally, markOrderStatusSeen } from "../../utils/myOrdersStorage";
+import {
+  saveOrderLocally,
+  saveOrdersBatchLocally,
+  markOrderStatusSeen,
+} from "../../utils/myOrdersStorage";
 import "./OrderStatusPage.scss";
 
 const INSPECTION_LABELS = {
@@ -74,7 +80,9 @@ export default function OrderStatusPage() {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [syncedCount, setSyncedCount] = useState(0);
   const handledActionRef = useRef(false);
+  const syncedTokenRef = useRef(null);
 
   useEffect(() => {
     if (!orderId || !token) {
@@ -121,6 +129,29 @@ export default function OrderStatusPage() {
 
     return () => unsubscribe();
   }, [orderId, token]);
+
+  // Automatyczna synchronizacja paczki wszystkich zgłoszeń z tego samego e-maila na to urządzenie
+  useEffect(() => {
+    if (!order || !orderId || !token) return;
+    const syncKey = `${orderId}:${token}`;
+    if (syncedTokenRef.current === syncKey) return;
+    syncedTokenRef.current = syncKey;
+
+    const syncFn = httpsCallable(functions, "syncOrdersByOrderToken");
+    syncFn({ orderId, token })
+      .then((res) => {
+        const list = res?.data?.orders;
+        if (Array.isArray(list) && list.length > 0) {
+          saveOrdersBatchLocally(list);
+          if (list.length > 1) {
+            setSyncedCount(list.length);
+          }
+        }
+      })
+      .catch((err) => {
+        console.warn("Background multi-order sync skipped:", err?.message || err);
+      });
+  }, [order, orderId, token]);
 
   // Obsługa bezpośrednich akcji 1-kliknięciowych z e-maila (?action=accept lub ?action=pick)
   useEffect(() => {
@@ -302,6 +333,29 @@ export default function OrderStatusPage() {
           Zgłoszenie nr <code>{order.id.slice(0, 8).toUpperCase()}</code>
           {order.contact?.name ? ` • ${order.contact.name}` : ""}
         </p>
+
+        {syncedCount > 1 && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "9px 13px",
+              marginBottom: "14px",
+              borderRadius: "10px",
+              background: "#f0fdf4",
+              border: "1px solid #bbf7d0",
+              color: "#166534",
+              fontSize: "13px",
+              fontWeight: 600,
+            }}
+          >
+            <RefreshCw size={14} />
+            <span>
+              Zsynchronizowano wszystkie Twoje zgłoszenia ({syncedCount}) w panelu bocznym tego urządzenia.
+            </span>
+          </div>
+        )}
 
         <div className={`status-banner ${statusMeta.cls}`}>
           <div className="status-banner-title">

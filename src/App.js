@@ -41,6 +41,7 @@ const PrivacyPolicy = lazy(() => import("./routes/legal/PrivacyPolicy.jsx"));
 const SingleBlogPost = lazy(() => import("./routes/SingleBlogPost/SingleBlogPost"));
 const ThankYouPage = lazy(() => import("./routes/ThankYouPage/ThankYouPage"));
 const OrderStatusPage = lazy(() => import("./routes/OrderStatusPage/OrderStatusPage"));
+const OrderSyncPage = lazy(() => import("./routes/OrderSyncPage/OrderSyncPage"));
 const CityLandingPage = lazy(() => import("./routes/CityLandingPage/CityLandingPage"));
 const AggressiveLanding = lazy(() => import("./routes/AggressiveLanding/AggressiveLanding"));
 
@@ -166,8 +167,10 @@ function AppContent() {
           }
         />
 
-        {/* --- BEZ LOGOWANIA: ZARZĄDZANIE TERMINEM PRZEZ MAGIC LINK --- */}
+        {/* --- BEZ LOGOWANIA: ZARZĄDZANIE TERMINEM I SYNCHRONIZACJA URZĄDZEŃ --- */}
         <Route path="/termin/:orderId/:token" element={<OrderStatusPage />} />
+        <Route path="/moje-zgloszenia" element={<OrderSyncPage />} />
+        <Route path="/moje-zgloszenia/:syncToken" element={<OrderSyncPage />} />
 
 
         {/* --- LANDINGI SPECJALNE --- */}

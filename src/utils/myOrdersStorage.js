@@ -34,12 +34,50 @@ export const saveOrderLocally = ({
         savedAt: new Date().toISOString(),
       },
       ...existing,
-    ].slice(0, 5);
+    ].slice(0, 10);
     localStorage.setItem(MY_ORDERS_STORAGE_KEY, JSON.stringify(updated));
     window.dispatchEvent(new CustomEvent(MY_ORDERS_EVENT, { detail: updated }));
     return updated;
   } catch {
     return [];
+  }
+};
+
+export const saveOrdersBatchLocally = (ordersList = []) => {
+  if (typeof window === "undefined" || !Array.isArray(ordersList) || ordersList.length === 0) {
+    return getSavedOrders();
+  }
+  try {
+    const existing = getSavedOrders();
+    const existingById = new Map(existing.map((o) => [o.orderId, o]));
+    const mergedMap = new Map();
+
+    // Incoming synced orders first (newest first from server)
+    ordersList.forEach((item) => {
+      if (!item || !item.orderId || !item.token) return;
+      const prev = existingById.get(item.orderId);
+      mergedMap.set(item.orderId, {
+        orderId: item.orderId,
+        token: item.token,
+        propertyLabel: item.propertyLabel || prev?.propertyLabel || "",
+        lastSeenStatus: prev?.lastSeenStatus || item.status || "Zgłoszenie przyjęte",
+        savedAt: item.savedAt || prev?.savedAt || new Date().toISOString(),
+      });
+    });
+
+    // Preserve any additional local orders not present in incoming batch
+    existing.forEach((prev) => {
+      if (!mergedMap.has(prev.orderId)) {
+        mergedMap.set(prev.orderId, prev);
+      }
+    });
+
+    const updated = Array.from(mergedMap.values()).slice(0, 10);
+    localStorage.setItem(MY_ORDERS_STORAGE_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent(MY_ORDERS_EVENT, { detail: updated }));
+    return updated;
+  } catch {
+    return getSavedOrders();
   }
 };
 

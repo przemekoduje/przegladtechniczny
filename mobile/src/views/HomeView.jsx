@@ -127,6 +127,11 @@ export default function HomeView() {
       <footer className="view-footer">
         <p>© {new Date().getFullYear()} www.przeglady-domu.com • Dedykowana Aplikacja Mobilna</p>
         <p>Inżynier Przemysław Rakotny • Uprawnienia Budowlane bez ograniczeń</p>
+        <div style={{ margin: '10px 0 4px' }}>
+          <a href="/moje-zgloszenia" className="footer-desktop-link">
+            Sprawdź lub zsynchronizuj swoje zgłoszenia 🔗
+          </a>
+        </div>
         <a 
           href="/?forceDesktop=true" 
           className="footer-desktop-link"

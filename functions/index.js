@@ -8,6 +8,7 @@ const functionsV1 = require("firebase-functions/v1");
 const cors = require("cors")({ origin: true });
 const OpenAI = require("openai");
 const path = require("path");
+const crypto = require("crypto");
 const axios = require("axios");
 
 require("dotenv").config({ path: path.resolve(__dirname, ".env") });
@@ -364,7 +365,7 @@ const formatPolishDate = (dateStr) => {
 };
 
 const EMAIL_INSPECTION_LABELS = {
-  specjalista: "Odbiór techniczny nieruchomości (500 zł)",
+  specjalista: "Odbiór techniczny mieszkania lub domu (600 zł)",
   budowlany: "Przegląd budowlany 5-letni (400 zł)",
   budowlany_5lat: "Przegląd budowlany 5-letni",
   budowlany_roczny: "Przegląd budowlany roczny",
@@ -851,4 +852,239 @@ exports.onLeadCreated = functionsV1.firestore
       console.error("Błąd podczas wysyłania SMS przez SMSAPI:", error?.response?.data || error.message);
       return snap.ref.update({ smsStatus: "failed_api_error" });
     }
+});
+
+// ============================================================
+// CROSS-DEVICE ORDER SYNC (BEZ LOGOWANIA — MAGIC LINK & TOKEN)
+// ============================================================
+const generateSecureHex = (bytes = 12) => crypto.randomBytes(bytes).toString("hex");
+
+const getTimestampMillis = (ts) => {
+  if (!ts) return 0;
+  if (typeof ts.toMillis === "function") return ts.toMillis();
+  if (typeof ts._seconds === "number") return ts._seconds * 1000;
+  if (typeof ts.seconds === "number") return ts.seconds * 1000;
+  const parsed = Date.parse(ts);
+  return isNaN(parsed) ? 0 : parsed;
+};
+
+const collectOrdersForEmail = async (db, rawEmails = []) => {
+  const candidates = Array.from(
+    new Set(
+      rawEmails
+        .filter((e) => typeof e === "string" && isRealClientEmail(e.trim()))
+        .flatMap((e) => [e.trim(), e.trim().toLowerCase()])
+    )
+  );
+  if (candidates.length === 0) return [];
+
+  const matchedMap = new Map();
+  const queryPromises = [];
+  for (const emailVal of candidates) {
+    queryPromises.push(
+      db.collection("userCarts").where("contact.email", "==", emailVal).limit(15).get()
+    );
+    queryPromises.push(
+      db.collection("userCarts").where("userEmail", "==", emailVal).limit(15).get()
+    );
+  }
+
+  const snapshots = await Promise.all(queryPromises);
+  for (const snap of snapshots) {
+    snap.forEach((docSnap) => {
+      if (!matchedMap.has(docSnap.id)) {
+        matchedMap.set(docSnap.id, docSnap);
+      }
+    });
+  }
+
+  const results = [];
+  for (const [docId, docSnap] of matchedMap.entries()) {
+    const data = docSnap.data() || {};
+    let token = data.accessToken;
+    if (!token) {
+      token = generateSecureHex(12);
+      try {
+        await docSnap.ref.update({ accessToken: token });
+      } catch (err) {
+        console.warn("Failed to backfill accessToken for", docId, err.message);
+      }
+    }
+    const createdMs = getTimestampMillis(data.createdAt);
+    results.push({
+      orderId: docId,
+      token,
+      propertyLabel: `${data.property?.propertyType || "Przegląd"} – ${data.property?.nearestCity || ""}`.trim(),
+      status: data.status || "Zgłoszenie przyjęte",
+      scheduledDate: data.scheduledDate || null,
+      address: [data.property?.propertyAddress, data.property?.nearestCity].filter(Boolean).join(", "),
+      savedAt: createdMs ? new Date(createdMs).toISOString() : new Date().toISOString(),
+      _sortMs: createdMs,
+    });
+  }
+
+  results.sort((a, b) => b._sortMs - a._sortMs);
+  return results.slice(0, 10).map(({ _sortMs, ...clean }) => clean);
+};
+
+/**
+ * 1. Automatyczna synchronizacja paczki zgłoszeń po otwarciu /termin/:orderId/:token
+ * Wymaga poprawnego orderId + accessToken -> zwraca wszystkie zgłoszenia z tego samego e-maila.
+ */
+exports.syncOrdersByOrderToken = onCall({ cors: true }, async (request) => {
+  const { orderId, token } = request.data || {};
+  if (!orderId || !token || typeof orderId !== "string" || typeof token !== "string") {
+    return { ok: false, orders: [] };
+  }
+
+  const db = getFirestore();
+  const docSnap = await db.collection("userCarts").doc(orderId).get();
+  if (!docSnap.exists) {
+    return { ok: false, orders: [] };
+  }
+
+  const data = docSnap.data() || {};
+  if (!data.accessToken || data.accessToken !== token) {
+    return { ok: false, orders: [] };
+  }
+
+  const emailCandidates = [data.contact?.email, data.userEmail].filter(Boolean);
+  const allOrders = await collectOrdersForEmail(db, emailCandidates);
+
+  if (allOrders.length === 0) {
+    return {
+      ok: true,
+      orders: [
+        {
+          orderId,
+          token,
+          propertyLabel: `${data.property?.propertyType || "Przegląd"} – ${data.property?.nearestCity || ""}`.trim(),
+          status: data.status || "Zgłoszenie przyjęte",
+          scheduledDate: data.scheduledDate || null,
+          address: [data.property?.propertyAddress, data.property?.nearestCity].filter(Boolean).join(", "),
+          savedAt: new Date().toISOString(),
+        },
+      ],
+    };
+  }
+
+  return { ok: true, orders: allOrders };
+});
+
+/**
+ * 2. Wysyłka zbiorczego Magic Linku do synchronizacji wszystkich zgłoszeń na nowym urządzeniu.
+ * Zawsze zwraca ok: true (ochrona RODO przed sprawdzaniem czy e-mail istnieje w bazie).
+ */
+exports.requestOrdersSyncLink = onCall({ cors: true }, async (request) => {
+  const rawEmail = request.data && typeof request.data.email === "string" ? request.data.email.trim() : "";
+  if (!isRealClientEmail(rawEmail)) {
+    throw new Error("Podaj poprawny adres e-mail.");
+  }
+
+  const normalizedEmail = rawEmail.toLowerCase();
+  const db = getFirestore();
+
+  // Podstawowy rate-limit: maks 1 mail synchronizujący na 45 sekund na ten sam adres
+  const recentSnap = await db
+    .collection("orderSyncTokens")
+    .where("email", "==", normalizedEmail)
+    .limit(5)
+    .get();
+
+  const now = Date.now();
+  let recentlySent = false;
+  recentSnap.forEach((docSnap) => {
+    const d = docSnap.data();
+    if (d && typeof d.createdAtMs === "number" && now - d.createdAtMs < 45 * 1000) {
+      recentlySent = true;
+    }
+  });
+  if (recentlySent) {
+    return { ok: true };
+  }
+
+  const orders = await collectOrdersForEmail(db, [rawEmail, normalizedEmail]);
+  if (orders.length === 0) {
+    // Nie ujawniamy czy e-mail istnieje w bazie
+    return { ok: true };
+  }
+
+  const syncToken = generateSecureHex(24);
+  const expiresAt = now + 24 * 60 * 60 * 1000; // ważny 24h (wielokrotnego użytku na telefon + laptop)
+
+  await db.collection("orderSyncTokens").doc(syncToken).set({
+    email: normalizedEmail,
+    rawEmail,
+    createdAt: FieldValue.serverTimestamp(),
+    createdAtMs: now,
+    expiresAt,
+  });
+
+  const syncUrl = `https://przeglady-domu.com/moje-zgloszenia/${syncToken}`;
+  const html = renderClientEmailLayout({
+    badge: "Synchronizacja zgłoszeń",
+    heading: "Twoje zgłoszenia przeglądów na nowym urządzeniu",
+    introHtml: `
+      <p style="margin:0 0 10px;">Otrzymaliśmy prośbę o wyświetlenie Twoich zgłoszeń powiązanych z adresem <strong>${rawEmail}</strong>.</p>
+      <p style="margin:0;">Kliknij przycisk poniżej na telefonie lub komputerze, aby <strong>jednym kliknięciem zsynchronizować wszystkie zgłoszenia (${orders.length})</strong> w panelu bocznym – bez zakładania konta i hasła.</p>
+    `,
+    summaryRows: orders.slice(0, 5).map((o, i) => [
+      `Zgłoszenie #${i + 1}`,
+      `${o.propertyLabel || o.address || "Przegląd"} (${o.status})`,
+    ]),
+    ctaHtml: `
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:22px 0 8px;">
+        <tr>
+          <td align="center">
+            <a href="${syncUrl}" style="display:inline-block;background-color:#f97316;color:#ffffff;padding:14px 26px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:15px;">
+              🔗 Otwórz i zsynchronizuj moje zgłoszenia
+            </a>
+          </td>
+        </tr>
+      </table>
+    `,
+    footerNote: "Link jest ważny przez 24 godziny i możesz go otworzyć zarówno na telefonie, jak i na komputerze. Jeśli to nie Ty prosiłeś o synchronizację, zignoruj tę wiadomość.",
+  });
+
+  try {
+    await transporter.sendMail({
+      from: `"Inżynier Przemysław Rakotny – przeglady-domu.com" <${BOT_EMAIL}>`,
+      to: rawEmail,
+      subject: `Link do Twoich zgłoszeń przeglądów (${orders.length}) – przeglady-domu.com`,
+      html,
+    });
+  } catch (err) {
+    console.error("Błąd wysyłki maila synchronizującego:", err);
+  }
+
+  return { ok: true };
+});
+
+/**
+ * 3. Realizacja zbiorczego Magic Linku (/moje-zgloszenia/:syncToken)
+ * Zwraca komplet zgłoszeń do zapisania w localStorage urządzenia.
+ */
+exports.redeemOrdersSyncToken = onCall({ cors: true }, async (request) => {
+  const { syncToken } = request.data || {};
+  if (!syncToken || typeof syncToken !== "string") {
+    return { ok: false, error: "Nieprawidłowy link synchronizacji." };
+  }
+
+  const db = getFirestore();
+  const tokenSnap = await db.collection("orderSyncTokens").doc(syncToken).get();
+  if (!tokenSnap.exists) {
+    return { ok: false, error: "Link wygasł lub jest nieprawidłowy. Wyślij nowy link na swój e-mail." };
+  }
+
+  const tokenData = tokenSnap.data() || {};
+  if (!tokenData.expiresAt || Date.now() > tokenData.expiresAt) {
+    return { ok: false, error: "Ten link synchronizacji wygasł (ważność 24h). Wyślij nowy link na swój e-mail." };
+  }
+
+  const orders = await collectOrdersForEmail(db, [tokenData.rawEmail, tokenData.email]);
+  return {
+    ok: true,
+    email: tokenData.email,
+    orders,
+  };
 });
