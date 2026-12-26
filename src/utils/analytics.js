@@ -6,8 +6,33 @@ export const GA_MEASUREMENT_ID =
   process.env.REACT_APP_GA_MEASUREMENT_ID || "G-032BEY0YZ9";
 
 export const CONSENT_STORAGE_KEY = "pd_cookie_consent_v1";
+export const EXCLUDE_ANALYTICS_STORAGE_KEY = "pd_exclude_analytics_v1";
 const ATTRIBUTION_STORAGE_KEY = "pd_utm_attribution_v1";
 const OPEN_CONSENT_EVENT = "pd:open-cookie-settings";
+
+export const isDeviceExcludedFromAnalytics = () => {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(EXCLUDE_ANALYTICS_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+};
+
+export const setDeviceExcludedFromAnalytics = (excluded) => {
+  if (typeof window === "undefined") return;
+  try {
+    if (excluded) {
+      localStorage.setItem(EXCLUDE_ANALYTICS_STORAGE_KEY, "true");
+      window[`ga-disable-${GA_MEASUREMENT_ID}`] = true;
+    } else {
+      localStorage.removeItem(EXCLUDE_ANALYTICS_STORAGE_KEY);
+      window[`ga-disable-${GA_MEASUREMENT_ID}`] = false;
+    }
+  } catch {
+    // ignore storage errors
+  }
+};
 
 // Helper to get today's date in YYYY-MM-DD format based on local timezone
 const getTodayDateString = () => {
@@ -30,6 +55,7 @@ const isDebugMode = () =>
 
 const callGtag = (...args) => {
   if (typeof window === "undefined") return;
+  if (isDeviceExcludedFromAnalytics() || window[`ga-disable-${GA_MEASUREMENT_ID}`]) return;
   if (typeof window.gtag === "function") {
     window.gtag(...args);
   } else {
@@ -167,6 +193,11 @@ export const getAttribution = () => {
 let isCheckingIp = null;
 
 export const checkIsIpIgnored = async () => {
+  if (isDeviceExcludedFromAnalytics()) {
+    window[`ga-disable-${GA_MEASUREMENT_ID}`] = true;
+    return true;
+  }
+
   const cachedStatus = sessionStorage.getItem("is_ip_ignored");
   if (cachedStatus !== null) {
     const isIgnored = cachedStatus === "true";
@@ -221,7 +252,7 @@ export const checkIsIpIgnored = async () => {
 
 export const trackEvent = (eventName, params = {}) => {
   if (typeof window === "undefined") return;
-  if (window[`ga-disable-${GA_MEASUREMENT_ID}`]) return;
+  if (isDeviceExcludedFromAnalytics() || window[`ga-disable-${GA_MEASUREMENT_ID}`]) return;
 
   const attribution = getAttribution();
   const payload = {
@@ -245,6 +276,7 @@ let lastPageView = { path: null, ts: 0 };
  */
 export const trackPageView = async (customPath, customTitle) => {
   if (typeof window === "undefined") return;
+  if (isDeviceExcludedFromAnalytics()) return;
 
   captureAttribution();
 

@@ -17,8 +17,12 @@ import {
     Pie,
     Cell
 } from 'recharts';
-import { Activity, Clock, Users, Calendar, Shield, Trash2, Plus, ExternalLink, CheckCircle2 } from 'lucide-react';
-import { GA_MEASUREMENT_ID } from '../../utils/analytics';
+import { Activity, Clock, Users, Calendar, Shield, Trash2, Plus, ExternalLink, CheckCircle2, Smartphone, Copy } from 'lucide-react';
+import {
+    GA_MEASUREMENT_ID,
+    isDeviceExcludedFromAnalytics,
+    setDeviceExcludedFromAnalytics,
+} from '../../utils/analytics';
 import './analyticsView.scss';
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#a855f7', '#ef4444'];
@@ -40,6 +44,26 @@ export default function AnalyticsView() {
     const [ignoredIps, setIgnoredIps] = useState([]);
     const [currentIp, setCurrentIp] = useState("");
     const [newIp, setNewIp] = useState("");
+    const [deviceExcluded, setDeviceExcluded] = useState(() => isDeviceExcludedFromAnalytics());
+    const [copiedNoTrack, setCopiedNoTrack] = useState(false);
+
+    const noTrackLink = "https://przeglady-domu.com/?no_track=1";
+
+    const handleToggleDeviceExclude = () => {
+        const next = !deviceExcluded;
+        setDeviceExcludedFromAnalytics(next);
+        setDeviceExcluded(next);
+    };
+
+    const handleCopyNoTrackLink = async () => {
+        try {
+            await navigator.clipboard.writeText(noTrackLink);
+            setCopiedNoTrack(true);
+            setTimeout(() => setCopiedNoTrack(false), 2500);
+        } catch {
+            window.prompt("Skopiuj link wykluczający urządzenie ze statystyk:", noTrackLink);
+        }
+    };
 
     useEffect(() => {
         const fetchAnalyticsData = async () => {
@@ -314,6 +338,48 @@ export default function AnalyticsView() {
                     </div>
                 </div>
 
+            </div>
+
+            <div className="ip-filtering-section-wrapper" style={{ marginBottom: '20px' }}>
+                <h3><Smartphone size={18} /> Wykluczenie tego urządzenia (działa też na LTE/5G)</h3>
+                <p className="section-desc">
+                    Otwórz poniższy link jednorazowo na swoim telefonie lub komputerze — to urządzenie zostanie trwale wyłączone z Google Analytics 4 oraz wewnętrznych statystyk niezależnie od sieci Wi-Fi/LTE i odwiedzanych podstron.
+                </p>
+
+                <div className="ip-controls">
+                    <div className="ip-box current-ip-box">
+                        <p className="ip-box-title">Status tego urządzenia:</p>
+                        <strong className="ip-value" style={{ color: deviceExcluded ? '#16a34a' : '#ea580c' }}>
+                            {deviceExcluded ? '✓ Wykluczone ze statystyk' : 'Zliczane w statystykach'}
+                        </strong>
+                        <button
+                            type="button"
+                            onClick={handleToggleDeviceExclude}
+                            className="btn-add-ip"
+                            style={{ marginTop: '8px', background: deviceExcluded ? '#475569' : '#f97316' }}
+                        >
+                            {deviceExcluded ? 'Włącz statystyki na tym urządzeniu' : 'Wyłącz statystyki na tym urządzeniu'}
+                        </button>
+                    </div>
+
+                    <div className="ip-box manual-ip-box">
+                        <p className="ip-box-title">Link do wysłania na telefon / inne przeglądarki:</p>
+                        <div className="ip-input-group">
+                            <input
+                                type="text"
+                                readOnly
+                                value={noTrackLink}
+                                onFocus={(e) => e.target.select()}
+                            />
+                            <button type="button" onClick={handleCopyNoTrackLink}>
+                                <Copy size={15} /> {copiedNoTrack ? 'Skopiowano!' : 'Kopiuj'}
+                            </button>
+                        </div>
+                        <p style={{ margin: '8px 0 0', fontSize: '12px', color: '#64748b' }}>
+                            Ponowne włączenie statystyk: <code>https://przeglady-domu.com/?no_track=0</code>
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <div className="ip-filtering-section-wrapper">
