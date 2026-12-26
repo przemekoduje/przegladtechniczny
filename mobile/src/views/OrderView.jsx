@@ -22,7 +22,7 @@ const BUILDING_TYPES = [
 ];
 
 const INSPECTION_ITEMS = [
-  { id: 'kompletny', label: 'Kompletny Przegląd 5-letni (Pakiet)', sub: 'Budowlany + elektryczny + gaz + wentylacja', price: 900, icon: Sparkles },
+  { id: 'kompletny', label: 'Kompletny Przegląd 5-letni (Pakiet)', sub: 'Budowlany + elektryczny + gaz + wentylacja', price: 1200, icon: Sparkles },
   { id: 'construction', label: 'Przegląd Budowlany (5-letni)', sub: 'Konstrukcja, dach, elewacja (Art. 62)', price: 400, icon: Home },
   { id: 'electrical', label: 'Przegląd Instalacji Elektrycznej', sub: 'Pętla zwarcia, wyłączniki RCD, gniazda', price: 400, icon: Zap },
   { id: 'chimney', label: 'Przegląd Wentylacji Grawitacyjnej', sub: 'Pomiary ciągu anemometrem, kratki (co 1 rok)', price: 350, icon: Wind },
@@ -114,7 +114,7 @@ export default function OrderView() {
     if (activeCount === 0) return 0;
 
     if (isFullPackageApplied()) {
-      return 900 + (selectedInspections.specjalista ? 600 : 0);
+      return 1200 + (selectedInspections.specjalista ? 600 : 0);
     }
 
     let sum = 0;
@@ -308,8 +308,8 @@ export default function OrderView() {
                   </strong>
                 </div>
                 <div className="estimate-total">
-                  <span>Szacowany koszt:</span>
-                  <span>{buildingType === 'komercyjny' ? 'Wycena indywidualna' : `${calculateTotal()} zł brutto`}</span>
+                  <span>{buildingType === 'komercyjny' ? 'Koszt:' : 'Dokładna cena:'}</span>
+                  <span>{buildingType === 'komercyjny' ? 'Wycena indywidualna' : `${calculateTotal()} zł`}</span>
                 </div>
               </div>
 
@@ -384,11 +384,11 @@ export default function OrderView() {
                   <div className="summary-estimate-card">
                     <div className="estimate-total">
                       <span>{buildingType === 'komercyjny' ? 'Koszt:' : 'Dokładna cena:'}</span>
-                      <span>{buildingType === 'komercyjny' ? 'Wycena indywidualna' : `${calculateTotal()} zł brutto`}</span>
+                      <span>{buildingType === 'komercyjny' ? 'Wycena indywidualna' : `${calculateTotal()} zł`}</span>
                     </div>
                     {isFullPackageApplied() && buildingType !== 'komercyjny' && (
                       <span style={{ fontSize: '11px', color: '#ff5f1f', display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px', fontFamily: 'var(--font-secondary)' }}>
-                        <Sparkles size={13} /> Zastosowano cenę pakietową kompletnego przeglądu 5-letniego (900 zł)!
+                        <Sparkles size={13} /> Zastosowano cenę pakietową kompletnego przeglądu 5-letniego (1200 zł zamiast 1400 zł)!
                       </span>
                     )}
                   </div>

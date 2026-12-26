@@ -372,7 +372,7 @@ const EMAIL_INSPECTION_LABELS = {
   gaz: "Przegląd instalacji gazowej (250 zł)",
   elektryka: "Przegląd instalacji elektrycznej (400 zł)",
   wentylacja: "Przegląd wentylacji grawitacyjnej (350 zł)",
-  kompletny: "Kompletny przegląd 5-letni – pakiet (900 zł)",
+  kompletny: "Kompletny przegląd 5-letni – pakiet (1200 zł)",
   construction: "Przegląd ogólnobudowlany (400 zł)",
   gas: "Przegląd instalacji gazowej (250 zł)",
   electrical: "Pomiary elektryczne (400 zł)",

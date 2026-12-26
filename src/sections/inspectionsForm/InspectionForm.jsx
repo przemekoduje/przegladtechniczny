@@ -31,8 +31,8 @@ const HOUSE_ITEMS = [
     key: "kompletny",
     title: "Kompletny przegląd 5-letni (pakiet)",
     desc: "Budowlany + elektryczny + gaz + wentylacja",
-    price: 900,
-    priceLabel: "900 zł",
+    price: 1200,
+    priceLabel: "1200 zł",
     badge: "Najkorzystniej",
   },
   {
@@ -182,7 +182,7 @@ const calculatePropertyCost = (propertyType, inspections = {}) => {
   }
 
   if (isFullHousePackage(propertyType, inspections)) {
-    return 900 + (inspections.specjalista ? 600 : 0);
+    return 1200 + (inspections.specjalista ? 600 : 0);
   }
 
   let total = 0;
@@ -722,7 +722,7 @@ const InspectionFormSlide = ({ customCity = "" }) => {
                   </span>
                   {fullPackageActive && (
                     <span className="package-note">
-                      Naliczono cenę pakietową kompletnego przeglądu 5-letniego!
+                      Naliczono cenę pakietową kompletnego przeglądu 5-letniego (1200 zł zamiast 1400 zł)!
                     </span>
                   )}
                 </div>

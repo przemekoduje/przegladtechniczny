@@ -437,7 +437,7 @@ export default function AdminPanel() {
           case "gaz": return "instalacja gazowa";
           case "elektryka": return "instalacja elektryczna";
           case "wentylacja": return "wentylacja (350 zł)";
-          case "kompletny": return "kompletny przegląd 5-letni (900 zł)";
+          case "kompletny": return "kompletny przegląd 5-letni (1200 zł)";
           case "construction": return "przegląd ogólnobudowlany";
           case "gas": return "instalacja gazowa";
           case "electrical": return "pomiary elektryczne";

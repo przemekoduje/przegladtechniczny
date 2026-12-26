@@ -11,7 +11,7 @@ const AUDIT_AREAS = [
     price: '400 zł (pakiet 5-letni: 800 zł)',
     badge: 'Obowiązek co 5 lat',
     hotspot: { x: '35%', y: '48%' },
-    desc: 'Sprawdzenie stabilności konstrukcyjnej budynku, spękań murów, szczelności poszycia dachowego, rynien oraz stanu elewacji i izolacji termicznej. W pakiecie 5-letnim z elektryką: 800 zł (kompletny z gazem i wentylacją: 900 zł).',
+    desc: 'Sprawdzenie stabilności konstrukcyjnej budynku, spękań murów, szczelności poszycia dachowego, rynien oraz stanu elewacji i izolacji termicznej. W pakiecie 5-letnim z elektryką: 800 zł (kompletny z gazem i wentylacją: 1200 zł).',
     features: [
       'Szczelność dachu i obróbek blacharskich',
       'Kontrola pęknięć ścian nośnych i fundamentów',

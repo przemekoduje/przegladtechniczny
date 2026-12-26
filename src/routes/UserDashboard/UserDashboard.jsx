@@ -242,7 +242,7 @@ export default function UserDashboard({ user }) {
           case "gaz": return "instalacja gazowa (250 zł)";
           case "elektryka": return "instalacja elektryczna (400 zł)";
           case "wentylacja": return "wentylacja grawitacyjna (350 zł)";
-          case "kompletny": return "kompletny przegląd 5-letni – pakiet (900 zł)";
+          case "kompletny": return "kompletny przegląd 5-letni – pakiet (1200 zł)";
           case "construction": return "przegląd ogólnobudowlany (400 zł)";
           case "gas": return "instalacja gazowa (250 zł)";
           case "electrical": return "pomiary elektryczne (400 zł)";
