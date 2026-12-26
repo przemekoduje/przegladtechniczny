@@ -168,6 +168,10 @@ img {
   border-radius: var(--radius-full);
   background: #ffffff;
   border: 1px solid var(--color-border-card);
+  color: var(--color-anthracite);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
   overflow: hidden;
   padding: 0;
 }
@@ -188,11 +192,6 @@ img {
   object-fit: cover;
   display: block;
   border-radius: 50%;
-}
-  color: var(--color-anthracite);
-  text-decoration: none;
-  flex-shrink: 0;
-  transition: all 0.2s ease;
 }
 
 .header-login-btn:hover,
