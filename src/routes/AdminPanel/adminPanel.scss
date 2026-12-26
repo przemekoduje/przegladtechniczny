@@ -1247,10 +1247,11 @@ $text-sub: #718096;
       }
 
       .mobile-menu-toggle,
+      .mobile-refresh-btn,
       .mobile-home-btn,
       .mobile-logout-btn {
-        width: 40px;
-        height: 40px;
+        width: 38px;
+        height: 38px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1260,6 +1261,10 @@ $text-sub: #718096;
         color: #1a1c1e;
         cursor: pointer;
         flex-shrink: 0;
+      }
+
+      .mobile-refresh-btn.is-spinning svg {
+        animation: adminSpin 0.8s linear infinite;
       }
 
       .mobile-home-btn {
@@ -1669,6 +1674,19 @@ $text-sub: #718096;
       }
     }
   }
+}
+
+@keyframes adminSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin-icon {
+  animation: adminSpin 0.8s linear infinite;
 }
 
 @keyframes fadeIn {

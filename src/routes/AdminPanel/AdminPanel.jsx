@@ -41,11 +41,13 @@ import {
   Tag,
   Check,
   Menu,
-  Home
+  Home,
+  RefreshCw
 } from "lucide-react";
 import {
   collection,
   getDocs,
+  getDocsFromServer,
   addDoc,
   updateDoc,
   deleteDoc,
@@ -79,6 +81,11 @@ export default function AdminPanel() {
   const [clientRequests, setClientRequests] = useState([]);
   const [pendingPosts, setPendingPosts] = useState([]);
   const [keywords, setKeywords] = useState([]);
+  const [loadingRequests, setLoadingRequests] = useState(true);
+  const [loadingPosts, setLoadingPosts] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [syncError, setSyncError] = useState(null);
+  const [listenerEpoch, setListenerEpoch] = useState(0);
   const [activeTab, setActiveTab] = useState("requests"); // "list" | "form" | "analytics" | "requests" | "ai-drafts" | "keywords"
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -171,71 +178,188 @@ export default function AdminPanel() {
     }
   };
 
+  const mapPostsSnapshot = (snapshot) =>
+    snapshot.docs
+      .map((d) => {
+        const data = d.data() || {};
+        return {
+          id: d.id,
+          ...data,
+          categories: Array.isArray(data.categories) ? data.categories : [],
+        };
+      })
+      .sort((a, b) => {
+        const aTime = a.publishedAt?.seconds || a.date?.seconds || a.createdAt?.seconds || 0;
+        const bTime = b.publishedAt?.seconds || b.date?.seconds || b.createdAt?.seconds || 0;
+        return bTime - aTime;
+      });
+
+  const mapRequestsSnapshot = (snapshot) =>
+    snapshot.docs
+      .map((d) => ({
+        id: d.id,
+        ...d.data(),
+      }))
+      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+  const forceResyncFromServer = async ({ silent = false } = {}) => {
+    if (!silent) setIsRefreshing(true);
+    try {
+      const fetchFn = async (colRef) => {
+        try {
+          return await getDocsFromServer(colRef);
+        } catch {
+          return await getDocs(colRef);
+        }
+      };
+
+      const [postsSnap, reqSnap] = await Promise.all([
+        fetchFn(collection(db, "posts")),
+        fetchFn(collection(db, "userCarts")),
+      ]);
+
+      setPosts(mapPostsSnapshot(postsSnap));
+      setClientRequests(mapRequestsSnapshot(reqSnap));
+      setLoadingPosts(false);
+      setLoadingRequests(false);
+      setSyncError(null);
+    } catch (error) {
+      console.error("Błąd synchronizacji danych panelu admina:", error);
+      if (!silent) {
+        setSyncError("Problem z połączeniem z bazą. Spróbuj ponownie odświeżyć.");
+      }
+    } finally {
+      if (!silent) setIsRefreshing(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, "posts"));
-        const postsArray = querySnapshot.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-          categories: Array.isArray(doc.data().categories) ? doc.data().categories : [],
-        }));
-        setPosts(postsArray);
-      } catch (error) {
-        console.error("Error fetching posts:", error);
-      }
+    let retryTimer = null;
+    const scheduleReconnect = () => {
+      if (retryTimer) return;
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        setListenerEpoch((prev) => prev + 1);
+      }, 2500);
     };
 
-    const fetchRequests = async () => {
-      try {
-        const querySnapshot = await getDocs(collection(db, "userCarts"));
-        const reqArray = querySnapshot.docs
-          .map((doc) => ({
-            id: doc.id,
-            ...doc.data(),
-          }))
-          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        setClientRequests(reqArray);
-      } catch (error) {
-        console.error("Błąd podczas pobierania zgłoszeń:", error);
+    // Real-time listener dla zgłoszeń klientów (userCarts)
+    const unsubRequests = onSnapshot(
+      collection(db, "userCarts"),
+      (snapshot) => {
+        setClientRequests(mapRequestsSnapshot(snapshot));
+        setLoadingRequests(false);
+        setSyncError(null);
+      },
+      (error) => {
+        console.error("Błąd nasłuchu zgłoszeń (userCarts):", error);
+        setLoadingRequests(false);
+        setSyncError("Przerwano połączenie ze zgłoszeniami — ponawiam synchronizację...");
+        forceResyncFromServer({ silent: true });
+        scheduleReconnect();
       }
-    };
+    );
 
-    fetchPosts();
-    fetchRequests();
+    // Real-time listener dla wszystkich wpisów (posts)
+    const unsubPosts = onSnapshot(
+      collection(db, "posts"),
+      (snapshot) => {
+        setPosts(mapPostsSnapshot(snapshot));
+        setLoadingPosts(false);
+        setSyncError(null);
+      },
+      (error) => {
+        console.error("Błąd nasłuchu wpisów (posts):", error);
+        setLoadingPosts(false);
+        setSyncError("Przerwano połączenie z bazą wpisów — ponawiam synchronizację...");
+        forceResyncFromServer({ silent: true });
+        scheduleReconnect();
+      }
+    );
 
     // Real-time listener for pending posts
     const q = query(collection(db, "pending_posts"), orderBy("createdAt", "desc"));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const drafts = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      setPendingPosts(drafts);
-    });
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const drafts = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+        }));
+        setPendingPosts(drafts);
+      },
+      (error) => {
+        console.error("Błąd nasłuchu szkiców AI (pending_posts):", error);
+        scheduleReconnect();
+      }
+    );
 
     // Listener for automation settings
-    const unsubSettings = onSnapshot(doc(db, "settings", "blogAutomator"), (docSnap) => {
-      if (docSnap.exists()) {
-        setIsAutomationEnabled(docSnap.data().isNextCycleEnabled);
-      } else {
-        setIsAutomationEnabled(false);
+    const unsubSettings = onSnapshot(
+      doc(db, "settings", "blogAutomator"),
+      (docSnap) => {
+        if (docSnap.exists()) {
+          setIsAutomationEnabled(docSnap.data().isNextCycleEnabled);
+        } else {
+          setIsAutomationEnabled(false);
+        }
+      },
+      (error) => {
+        console.error("Błąd nasłuchu ustawień automatyzacji:", error);
       }
-    });
+    );
 
     // Listener for keywords (Phase 8)
-    const unsubKeywords = onSnapshot(doc(db, "settings", "blogKeywords"), (docSnap) => {
-      if (docSnap.exists()) {
-        setKeywords(docSnap.data().keywords || []);
-      } else {
-        setKeywords([]);
+    const unsubKeywords = onSnapshot(
+      doc(db, "settings", "blogKeywords"),
+      (docSnap) => {
+        if (docSnap.exists()) {
+          setKeywords(docSnap.data().keywords || []);
+        } else {
+          setKeywords([]);
+        }
+      },
+      (error) => {
+        console.error("Błąd nasłuchu słów kluczowych:", error);
       }
-    });
+    );
 
     return () => {
+      if (retryTimer) clearTimeout(retryTimer);
+      unsubRequests();
+      unsubPosts();
       unsubscribe();
       unsubSettings();
       unsubKeywords();
+    };
+  }, [listenerEpoch]);
+
+  // Automatyczna dosynchronizacja po wybudzeniu PWA z tła lub odzyskaniu sieci (iOS Safari / PWA)
+  useEffect(() => {
+    let lastWakeSync = 0;
+    const handleWakeSync = () => {
+      if (document.visibilityState && document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - lastWakeSync < 2000) return;
+      lastWakeSync = now;
+      forceResyncFromServer({ silent: true });
+    };
+
+    const handleOnline = () => {
+      forceResyncFromServer({ silent: true });
+      setListenerEpoch((prev) => prev + 1);
+    };
+
+    document.addEventListener("visibilitychange", handleWakeSync);
+    window.addEventListener("focus", handleWakeSync);
+    window.addEventListener("pageshow", handleWakeSync);
+    window.addEventListener("online", handleOnline);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleWakeSync);
+      window.removeEventListener("focus", handleWakeSync);
+      window.removeEventListener("pageshow", handleWakeSync);
+      window.removeEventListener("online", handleOnline);
     };
   }, []);
 
@@ -667,6 +791,19 @@ export default function AdminPanel() {
         <div className="mobile-topbar-actions">
           <button
             type="button"
+            className={`mobile-refresh-btn ${isRefreshing ? "is-spinning" : ""}`}
+            onClick={() => {
+              forceResyncFromServer();
+              setListenerEpoch((prev) => prev + 1);
+            }}
+            disabled={isRefreshing}
+            aria-label="Odśwież dane"
+            title="Odśwież dane z bazy"
+          >
+            <RefreshCw size={17} />
+          </button>
+          <button
+            type="button"
             className="mobile-home-btn"
             onClick={handleGoHome}
             aria-label="Przejdź na stronę główną"
@@ -794,6 +931,18 @@ export default function AdminPanel() {
             </p>
           </div>
           <div className="admin-header-actions">
+            <button
+              type="button"
+              className="btn-back"
+              onClick={() => {
+                forceResyncFromServer();
+                setListenerEpoch((prev) => prev + 1);
+              }}
+              disabled={isRefreshing}
+            >
+              <RefreshCw size={16} className={isRefreshing ? "spin-icon" : ""} />{" "}
+              {isRefreshing ? "Synchronizacja..." : "Odśwież"}
+            </button>
             <button type="button" className="btn-back" onClick={handleGoHome}>
               <Home size={17} /> Strona główna
             </button>
@@ -804,6 +953,26 @@ export default function AdminPanel() {
             )}
           </div>
         </header>
+
+        {syncError && (
+          <div className="admin-alert error" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+              <XCircle size={18} />
+              {syncError}
+            </span>
+            <button
+              type="button"
+              className="btn-back"
+              style={{ padding: "6px 12px", fontSize: "12.5px" }}
+              onClick={() => {
+                forceResyncFromServer();
+                setListenerEpoch((prev) => prev + 1);
+              }}
+            >
+              <RefreshCw size={14} /> Ponów teraz
+            </button>
+          </div>
+        )}
 
         {feedback && (
           <div className={`admin-alert ${feedback.type}`}>
@@ -897,7 +1066,9 @@ export default function AdminPanel() {
           ) : activeTab === "requests" ? (
             <section className="requests-container">
               <AdminPushBanner />
-              {clientRequests.length === 0 ? (
+              {loadingRequests && clientRequests.length === 0 ? (
+                <div className="empty-state">Ładowanie zgłoszeń z bazy...</div>
+              ) : clientRequests.length === 0 ? (
                 <div className="empty-state">Brak aktualnych zgłoszeń systemowych.</div>
               ) : (
                 <div className="requests-grid">
@@ -1008,7 +1179,11 @@ export default function AdminPanel() {
                   </div>
                 </div>
               ))}
-              {posts.length === 0 && <div className="empty-state">Brak wpisów w bazie. Dodaj pierwszy post!</div>}
+              {loadingPosts && posts.length === 0 ? (
+                <div className="empty-state">Ładowanie wpisów z bazy...</div>
+              ) : posts.length === 0 ? (
+                <div className="empty-state">Brak wpisów w bazie. Dodaj pierwszy post!</div>
+              ) : null}
             </section>
           ) : activeTab === "keywords" ? (
             <section className="keywords-manager">

@@ -142,6 +142,18 @@ export default function AnalyticsView() {
 
         fetchAnalyticsData();
         fetchSettings();
+
+        const handleWake = () => {
+            if (document.visibilityState === 'visible') {
+                fetchAnalyticsData();
+            }
+        };
+        document.addEventListener('visibilitychange', handleWake);
+        window.addEventListener('online', fetchAnalyticsData);
+        return () => {
+            document.removeEventListener('visibilitychange', handleWake);
+            window.removeEventListener('online', fetchAnalyticsData);
+        };
     }, []);
 
     const handleAddIp = async (ipToAdd) => {

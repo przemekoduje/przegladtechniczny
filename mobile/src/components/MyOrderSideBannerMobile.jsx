@@ -83,23 +83,49 @@ export default function MyOrderSideBannerMobile() {
   const autoOpenedRef = useRef(new Set());
 
   useEffect(() => {
+    const ADMIN_CACHE_KEY = 'pd_verified_admin_uid_v1';
+    let active = true;
     const unsubStorage = onSavedOrdersChange((orders) => setSavedOrders(orders));
     const unsubAuth = onAuthStateChanged(auth, async (u) => {
+      if (!active) return;
       setCurrentUser(u);
       if (u && u.email) {
-        setAdminChecking(true);
+        let cachedAdmin = false;
         try {
-          const q = query(
-            collection(db, 'admins'),
-            where('email', '==', u.email),
-            where('isActive', '==', true)
-          );
-          const snap = await getDocs(q);
-          setIsAdmin(!snap.empty);
-        } catch {
-          setIsAdmin(false);
-        } finally {
+          cachedAdmin = sessionStorage.getItem(ADMIN_CACHE_KEY) === u.uid;
+        } catch {}
+        if (cachedAdmin) {
+          setIsAdmin(true);
           setAdminChecking(false);
+        } else {
+          setAdminChecking(true);
+        }
+        const q = query(
+          collection(db, 'admins'),
+          where('email', '==', u.email),
+          where('isActive', '==', true)
+        );
+        try {
+          const snap = await getDocs(q);
+          if (!active) return;
+          const flag = !snap.empty;
+          setIsAdmin(flag);
+          try {
+            if (flag) sessionStorage.setItem(ADMIN_CACHE_KEY, u.uid);
+            else sessionStorage.removeItem(ADMIN_CACHE_KEY);
+          } catch {}
+        } catch {
+          try {
+            await new Promise((r) => setTimeout(r, 900));
+            const retrySnap = await getDocs(q);
+            if (!active) return;
+            const flag = !retrySnap.empty;
+            setIsAdmin(flag);
+          } catch {
+            if (!cachedAdmin && active) setIsAdmin(false);
+          }
+        } finally {
+          if (active) setAdminChecking(false);
         }
       } else {
         setIsAdmin(false);
@@ -107,6 +133,7 @@ export default function MyOrderSideBannerMobile() {
       }
     });
     return () => {
+      active = false;
       unsubStorage();
       unsubAuth();
     };

@@ -15,26 +15,60 @@ export default function DesktopHeaderMobile() {
   const location = useLocation();
 
   useEffect(() => {
+    const ADMIN_CACHE_KEY = 'pd_verified_admin_uid_v1';
+    let active = true;
+
     const unsub = onAuthStateChanged(auth, async (u) => {
+      if (!active) return;
       setCurrentUser(u);
       setAvatarError(false);
       if (u && u.email) {
+        let cachedAdmin = false;
         try {
-          const q = query(
-            collection(db, 'admins'),
-            where('email', '==', u.email),
-            where('isActive', '==', true)
-          );
+          cachedAdmin = sessionStorage.getItem(ADMIN_CACHE_KEY) === u.uid;
+        } catch {}
+        if (cachedAdmin) setIsAdmin(true);
+
+        const q = query(
+          collection(db, 'admins'),
+          where('email', '==', u.email),
+          where('isActive', '==', true)
+        );
+        try {
           const snap = await getDocs(q);
-          setIsAdmin(!snap.empty);
+          if (!active) return;
+          const flag = !snap.empty;
+          setIsAdmin(flag);
+          try {
+            if (flag) sessionStorage.setItem(ADMIN_CACHE_KEY, u.uid);
+            else sessionStorage.removeItem(ADMIN_CACHE_KEY);
+          } catch {}
         } catch {
-          setIsAdmin(false);
+          try {
+            await new Promise((r) => setTimeout(r, 900));
+            const retrySnap = await getDocs(q);
+            if (!active) return;
+            const flag = !retrySnap.empty;
+            setIsAdmin(flag);
+            try {
+              if (flag) sessionStorage.setItem(ADMIN_CACHE_KEY, u.uid);
+              else sessionStorage.removeItem(ADMIN_CACHE_KEY);
+            } catch {}
+          } catch {
+            if (!cachedAdmin && active) setIsAdmin(false);
+          }
         }
       } else {
         setIsAdmin(false);
+        try {
+          sessionStorage.removeItem(ADMIN_CACHE_KEY);
+        } catch {}
       }
     });
-    return () => unsub();
+    return () => {
+      active = false;
+      unsub();
+    };
   }, []);
 
   const avatarUrl =
