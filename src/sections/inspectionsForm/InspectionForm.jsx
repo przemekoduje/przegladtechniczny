@@ -125,6 +125,13 @@ const B2B_ITEMS = [
     price: 600,
     priceLabel: "od 600 zł",
   },
+  {
+    key: "dron",
+    title: "Inspekcja dronem, termowizja i pomiary",
+    desc: "Dachy, elewacje, hale, panele PV, termowizja i pomiary terenowe",
+    price: null,
+    priceLabel: "wyc. ind.",
+  },
 ];
 
 const INSPECTION_LABELS = {
@@ -136,6 +143,7 @@ const INSPECTION_LABELS = {
   elektryka: "przegląd instalacji elektrycznej",
   wentylacja: "przegląd wentylacji grawitacyjnej",
   kompletny: "kompletny przegląd 5-letni (pakiet)",
+  dron: "inspekcja dronem, termowizja i pomiary terenowe",
 };
 
 const PROPERTY_TYPES = [

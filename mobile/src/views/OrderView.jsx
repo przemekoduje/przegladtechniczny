@@ -35,7 +35,8 @@ const INSPECTION_ITEMS = [
   { id: 'electrical', label: 'Przegląd Instalacji Elektrycznej', sub: 'Pętla zwarcia, wyłączniki RCD, gniazda', price: 400, icon: Zap },
   { id: 'gas', label: 'Przegląd Instalacji Gazowej', sub: 'Próba szczelności, detektor, piec (co 1 rok)', price: 250, icon: Flame },
   { id: 'chimney', label: 'Przegląd Wentylacji Grawitacyjnej', sub: 'Pomiary ciągu anemometrem, kratki (co 1 rok)', price: 350, icon: Wind },
-  { id: 'specjalista', label: 'Odbiór Techniczny Mieszkania lub Domu', sub: 'Odbiór mieszkania od dewelopera lub kontrola przed zakupem', price: 600, icon: FileText }
+  { id: 'specjalista', label: 'Odbiór Techniczny Mieszkania lub Domu', sub: 'Odbiór mieszkania od dewelopera lub kontrola przed zakupem', price: 600, icon: FileText },
+  { id: 'dron', label: 'Inspekcja Dronem, Termowizja i Pomiary', sub: 'Dachy, elewacje, hale, panele PV, pomiary terenowe', price: null, icon: Sparkles, b2bOnly: true }
 ];
 
 const generateAccessToken = () => {
@@ -473,7 +474,7 @@ export default function OrderView() {
                   )}
 
                   <div className="inspections-toggle-list">
-                    {INSPECTION_ITEMS.map(item => {
+                    {INSPECTION_ITEMS.filter(item => !item.b2bOnly || isB2B).map(item => {
                       const isChecked = !!selectedInspections[item.id];
                       const Icon = item.icon;
                       const itemLabel =

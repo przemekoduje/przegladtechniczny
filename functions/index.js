@@ -393,6 +393,7 @@ const EMAIL_INSPECTION_LABELS = {
   electrical: "Pomiary elektryczne (400 zł)",
   chimney: "Przegląd wentylacji grawitacyjnej (350 zł)",
   energy: "Świadectwo energetyczne (ŚCHE)",
+  dron: "Inspekcja dronem, termowizja i pomiary terenowe (wyc. ind.)",
 };
 
 const formatInspectionsForEmail = (inspections) => {
