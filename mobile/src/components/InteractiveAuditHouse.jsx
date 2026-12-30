@@ -64,6 +64,36 @@ const AUDIT_AREAS = [
     ]
   },
   {
+    id: 'odbior',
+    name: 'Odbiór Techniczny (Deweloper i Rynek Wtórny)',
+    short: 'Odbiór techniczny',
+    icon: CheckCircle,
+    price: 'od 600 zł',
+    badge: 'Rynek pierwotny i wtórny',
+    hotspot: { x: '18%', y: '52%' },
+    desc: 'Odbiór mieszkania lub domu od dewelopera (normy PN, protokół usterek) oraz szczegółowy przegląd nieruchomości przed zakupem na rynku wtórnym — wykrywanie wad ukrytych, wilgoci i szkód górniczych.',
+    features: [
+      'Odbiór od dewelopera wg Polskich Norm (tynki, posadzki, okna, instalacje)',
+      'Przegląd domu/mieszkania na rynku wtórnym przed zakupem',
+      'Pomiary laserowe, wilgotnościomierz i termowizja'
+    ]
+  },
+  {
+    id: 'dron',
+    name: 'Inspekcje Dronem, Termowizja i Pomiary',
+    short: 'Dron i Termowizja',
+    icon: Crosshair,
+    price: 'wycena ind.',
+    badge: 'Dron 4K · Termowizja · PV',
+    hotspot: { x: '52%', y: '18%' },
+    desc: 'Przeglądy dachów, kominów, elewacji i hal z drona bez rusztowań, termowizja budynków i paneli fotowoltaicznych (PV) oraz fotogrametryczne pomiary terenowe (ortofotomapy, modele 3D, hałdy).',
+    features: [
+      'Inspekcje dachów, kominów i elewacji dronem 4K',
+      'Termowizja z drona: straty ciepła, dachy płaskie, hot-spoty PV',
+      'Pomiary terenowe: ortofotomapy, modele 3D i obmiary działek'
+    ]
+  },
+  {
     id: 'energy',
     name: 'Świadectwo Energetyczne (ŚCHE)',
     short: 'Świadectwo ŚCHE',

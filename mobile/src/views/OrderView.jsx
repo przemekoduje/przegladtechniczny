@@ -35,7 +35,7 @@ const INSPECTION_ITEMS = [
   { id: 'electrical', label: 'Przegląd Instalacji Elektrycznej', sub: 'Pętla zwarcia, wyłączniki RCD, gniazda', price: 400, icon: Zap },
   { id: 'gas', label: 'Przegląd Instalacji Gazowej', sub: 'Próba szczelności, detektor, piec (co 1 rok)', price: 250, icon: Flame },
   { id: 'chimney', label: 'Przegląd Wentylacji Grawitacyjnej', sub: 'Pomiary ciągu anemometrem, kratki (co 1 rok)', price: 350, icon: Wind },
-  { id: 'specjalista', label: 'Odbiór Techniczny Mieszkania lub Domu', sub: 'Odbiór mieszkania od dewelopera lub kontrola przed zakupem', price: 600, icon: FileText },
+  { id: 'specjalista', label: 'Odbiór Techniczny Mieszkania lub Domu', sub: 'Odbiór od dewelopera lub przegląd przed zakupem (rynek wtórny)', price: 600, icon: FileText },
   { id: 'dron', label: 'Inspekcja Dronem, Termowizja i Pomiary', sub: 'Dachy, elewacje, hale, panele PV, pomiary terenowe', price: null, icon: Sparkles, b2bOnly: true }
 ];
 
@@ -68,7 +68,8 @@ export default function OrderView() {
     electrical: true,
     chimney: false,
     gas: false,
-    specjalista: false
+    specjalista: false,
+    dron: false
   });
 
   const [location, setLocation] = useState({
@@ -149,7 +150,7 @@ export default function OrderView() {
 
     let sum = 0;
     INSPECTION_ITEMS.forEach(item => {
-      if (selectedInspections[item.id]) {
+      if (selectedInspections[item.id] && item.price) {
         sum += item.price;
       }
     });
@@ -456,7 +457,12 @@ export default function OrderView() {
                         <div
                           key={type.id}
                           className={`building-type-btn ${isSel ? 'selected' : ''}`}
-                          onClick={() => setBuildingType(type.id)}
+                          onClick={() => {
+                            setBuildingType(type.id);
+                            if (type.id === 'dom') {
+                              setSelectedInspections(prev => ({ ...prev, dron: false }));
+                            }
+                          }}
                         >
                           <Icon size={20} color={isSel ? '#ff5f1f' : '#6b7280'} />
                           <span>{type.label}</span>

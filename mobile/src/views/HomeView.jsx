@@ -20,7 +20,7 @@ export default function HomeView() {
         </h1>
 
         <p className="home-hero-subtitle">
-          Roczne i 5-letnie kontrole oraz odbiory mieszkań od dewelopera.
+          Roczne i 5-letnie kontrole, odbiory nieruchomości (deweloper i rynek wtórny) oraz inspekcje dronem w termowizji i pomiary terenowe.
           <br />
           <strong>Inżynier z uprawnieniami SLK/2122/OWOK/08.</strong>
         </p>
@@ -36,7 +36,7 @@ export default function HomeView() {
             <ArrowRight size={17} />
           </Link>
           <span className="hero-price-clarity">
-            od 250 zł (pojedynczy przegląd gazowy) • budowlany 400 zł • pakiet 5-letni 900 zł
+            od 250 zł (gaz) • budowlany 400 zł • pakiet 5-letni 900 zł • odbiór od 600 zł • dron i termowizja
           </span>
 
           <a href="tel:690029414" className="hero-btn-phone">
