@@ -1,196 +1,122 @@
-import React, { useEffect, useState } from "react";
-import "../PrzegladB/przegladB.scss";
-import { useNavigate, Link } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
-import ServiceBlogSection from "../../components/ServiceBlogSection/ServiceBlogSection";
+import React from "react";
+import ServicePageTemplate from "../../components/ServicePageTemplate/ServicePageTemplate";
 
-const InspekcjeDronem = ({ user }) => {
-  const [userPhoto, setUserPhoto] = useState("/images/user-50.png");
-  const navigate = useNavigate();
-
-  const scrollToSection = (id) => {
-    setTimeout(() => {
-      navigate("/", { state: { scrollTo: id } });
-    }, 300);
-  };
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  useEffect(() => {
-    if (user?.photoURL) {
-      setUserPhoto(user.photoURL);
-    } else {
-      setUserPhoto("/images/user-50.png");
-    }
-  }, [user]);
-
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Service",
-        name: "Inspekcje dronem, termowizja z drona i pomiary terenowe (fotogrametria) – Śląsk",
-        provider: { "@id": "https://przeglady-domu.com/#business" },
-        areaServed: { "@type": "AdministrativeArea", name: "Śląsk" },
-        url: "https://przeglady-domu.com/inspekcje-dronem-termowizja",
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: [
-          {
-            "@type": "Question",
-            name: "Jakie przeglądy techniczne można wykonać przy użyciu drona?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Dronem wykonujemy inspekcje wizualne i termowizyjne dachów (stromych i płaskich), kominów, rynien, elewacji wysokich budynków, hal przemysłowych, instalacji fotowoltaicznych (PV), a także dokumentację szkód po wichurach i gradobiciach dla ubezpieczycieli.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "Na czym polega termowizja z drona dla budynków i fotowoltaiki?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Kamera termowizyjna zamontowana na dronie wykrywa straty ciepła przez dach i elewację, mostki termiczne, zawilgocenia termoizolacji dachów płaskich oraz tzw. hot-spoty, uszkodzone ogniwa i błędne połączenia w panelach fotowoltaicznych.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "Jakie pomiary terenowe wykonujecie dronem?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Realizujemy naloty fotogrametryczne, ortofotomapy, modele 3D terenu i obiektów, pomiary powierzchni dachów i działek, obmiary objętości hałd oraz mas ziemnych, a także okresowe monitorowanie postępu prac na placach budów na terenie całego Śląska.",
-            },
-          },
-        ],
-      },
-    ],
-  };
-
+const InspekcjeDronem = () => {
   return (
-    <>
-      <Helmet>
-        <title>Inspekcje Dronem, Termowizja i Pomiary Terenowe Śląsk | Przeglądy Budowlane</title>
-        <meta
-          name="description"
-          content="Profesjonalne przeglądy i inspekcje dronem na Śląsku: dachy, elewacje, termowizja budynków i fotowoltaiki (PV), fotogrametria i pomiary terenowe. Inżynier z uprawnieniami."
-        />
-        <link rel="canonical" href="https://przeglady-domu.com/inspekcje-dronem-termowizja" />
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
-      </Helmet>
-
-      <section className="przeglad-budowlany">
-        <div className="container_info">
-          <h1>Inspekcje dronem, termowizja i pomiary terenowe – Śląsk</h1>
-          <div className="textsAndButton">
-            <div className="left">
-              <p className="description">
-                Wykonujemy zaawansowane przeglądy techniczne przy użyciu drona na terenie całego
-                Śląska — bez kosztownych rusztowań, podnośników i ryzyka pracy na wysokości.
-                Łączymy wiedzę inżyniera budownictwa (SLK/2122/OWOK/08) z diagnostyką optyczną,
-                termowizyjną oraz fotogrametrycznymi pomiarami terenowymi.
-              </p>
-
-              <button
-                className="main_button"
-                onClick={() => scrollToSection("inspection-form")}
-              >
-                <span>Zapytaj o wycenę lotu</span>
-                <div className="btn-icon">
-                  <img src={userPhoto} alt="Profil" />
-                </div>
-              </button>
-            </div>
-            <div className="right">
-              <div className="steps">
-                <p>Zakres zastosowań drona w naszych usługach:</p>
-                <ul>
-                  <li>
-                    <strong>Przeglądy dachów, kominów i elewacji:</strong> ocena pokrycia
-                    dachowego, obróbek blacharskich, rynien, pęknięć elewacji i trudno dostępnych
-                    elementów (domy, kamienice, hale, budynki wielkopowierzchniowe &gt;2000 m²).
-                  </li>
-                  <li>
-                    <strong>Termowizja z drona (budynki i fotowoltaika PV):</strong> wykrywanie
-                    mostków termicznych, strat ciepła, zawilgoceń dachów płaskich oraz hot-spotów
-                    i uszkodzeń paneli słonecznych.
-                  </li>
-                  <li>
-                    <strong>Pomiary terenowe i fotogrametria:</strong> ortofotomapy wysokiej
-                    rozdzielczości, modele 3D terenu i budynków, pomiary powierzchni dachów i
-                    działek oraz obmiary objętości mas ziemnych / hałd.
-                  </li>
-                  <li>
-                    <strong>Dokumentacja budów i szkód:</strong> cykliczne raporty z postępu
-                    robót dla inwestorów oraz precyzyjna dokumentacja foto/wideo szkód
-                    pogodowych (wichury, grad) do ubezpieczyciela.
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="container_faq">
-          <div className="faq faq_one">
-            <p>Dlaczego inspekcja dachu i budynku dronem z inżynierem jest lepsza niż sam lot?</p>
-            <span>
-              Sam obraz z kamery to dopiero połowa sukcesu — kluczowa jest rzetelna interpretacja
-              inżynierska. Jako uprawniony inżynier budownictwa nie tylko wykonuję nalot w wysokiej
-              rozdzielczości (optycznej i termowizyjnej), ale od razu oceniam istotność wykrytych
-              uszkodzeń, sporządzam oficjalny protokół z zaleceniami naprawczymi i — w razie
-              potrzeby — łączę nalot z obowiązkowym{" "}
-              <Link to="/przeglad-budowlany">okresowym przeglądem budowlanym</Link> lub{" "}
-              <Link to="/odbior-techniczny">odbiorem technicznym nieruchomości</Link>.
-            </span>
-            <button
-              className="main_button"
-              onClick={() => scrollToSection("inspection-form")}
-            >
-              <span>Umów inspekcję dronem</span>
-              <div className="btn-icon">
-                <img src={userPhoto} alt="Profil" />
-              </div>
-            </button>
-          </div>
-
-          <div className="faq faq_two">
-            <p>Jakie pomiary terenowe i fotogrametryczne wykonujecie z powietrza?</p>
-            <span>
-              Wykorzystujemy drony pomiarowe do tworzenia dokładnych ortofotomap, numerycznych
-              modeli terenu (NMT) oraz chmur punktów 3D. Pozwala to szybko i precyzyjnie zmierzyć
-              powierzchnię działki lub dachu, obliczyć kubaturę hałd kruszywa i mas ziemnych na
-              budowie, zinwentaryzować rozległy teren inwestycyjny oraz na bieżąco dokumentować
-              etapy realizacji inwestycji dla inwestorów i kierowników budów na Śląsku.
-            </span>
-          </div>
-
-          <div className="faq faq_three">
-            <p>Dla kogo przeznaczone są usługi termowizji z drona i przeglądów fotowoltaiki?</p>
-            <span>
-              Usługę realizujemy zarówno dla właścicieli domów jednorodzinnych (sprawdzenie
-              ocieplenia dachu, wykrycie zawilgoceń, kontrola przydomowej instalacji PV), jak i
-              dla firm, wspólnot mieszkaniowych, zarządców hal magazynowych i farm
-              fotowoltaicznych na terenie całego Śląska (Gliwice, Katowice, Zabrze, Tychy,
-              Rybnik, Sosnowiec i okolice).
-            </span>
-          </div>
-        </div>
-
-        <div className="container_warning">
-          <h2>SZYBKO, BEZPIECZNIE I BEZ KOSZTÓW RUSZTOWAŃ</h2>
-          <p>
-            Tradycyjna inspekcja wysokiego dachu, komina czy hali wymaga wynajmu podnośnika
-            koszowego lub rozstawienia rusztowań. Przegląd z użyciem drona z kamerą optyczną i
-            termowizyjną trwa kilkadziesiąt minut, obniża koszt kontroli i pozwala udokumentować
-            każdy detal w jakości 4K wraz z raportem inżynierskim.
-          </p>
-        </div>
-
-        <ServiceBlogSection topic="budowlany" />
-      </section>
-    </>
+    <ServicePageTemplate
+      path="/inspekcje-dronem-termowizja"
+      seoTitle="Inspekcje Dronem, Termowizja i Pomiary Terenowe Śląsk | Przeglądy Budowlane"
+      seoDescription="Profesjonalne przeglądy i inspekcje dronem na Śląsku: dachy, elewacje, termowizja budynków i fotowoltaiki (PV), fotogrametria i pomiary terenowe. Inżynier z uprawnieniami."
+      serviceSchemaName="Inspekcje dronem, termowizja z drona i pomiary terenowe (fotogrametria) – Śląsk"
+      badge="DRON 4K · TERMOWIZJA · POMIARY TERENOWE"
+      title="Inspekcje dronem, termowizja i pomiary terenowe"
+      lead="Nowoczesne przeglądy techniczne z powietrza na terenie całego Śląska — wykonywane bezpośrednio przez inżyniera budownictwa (SLK/2122/OWOK/08). Diagnozujemy dachy, elewacje, hale i instalacje fotowoltaiczne w jakości 4K i termowizji oraz realizujemy fotogrametryczne pomiary terenowe, ortofotomapy i modele 3D."
+      ctaText="Zapytaj o wycenę lotu"
+      highlights={[
+        "Inspekcje dachów, kominów, elewacji i obiektów >2000 m² bez rusztowań i podnośników",
+        "Termowizja z drona: straty ciepła, zawilgocenia dachów płaskich i diagnostyka paneli fotowoltaicznych (PV)",
+        "Pomiary terenowe i fotogrametria: ortofotomapy, modele 3D, obmiary powierzchni dachów, działek i hałd",
+      ]}
+      specs={{
+        price: "Wycena ind.",
+        priceNote: "Zależna od powierzchni obiektu, zakresu termowizji lub pomiarów",
+        frequency: "Na zlecenie lub cyklicznie (monitoring budów / przeglądy B2B)",
+        credentials: "Uprawnienia budowlane SLK/2122/OWOK/08 + uprawnienia UAVO",
+        document: "Raport inżynierski PDF + zdjęcia 4K / termogramy / ortofotomapa",
+        area: "Cały Śląsk (Gliwice, Katowice, Zabrze, Tychy, Rybnik, Sosnowiec)",
+      }}
+      scopeTitle="Zastosowania drona w naszych przeglądach i pomiarach"
+      scopeItems={[
+        {
+          title: "Inspekcje dachów, kominów i elewacji (4K)",
+          description:
+            "Bezpieczna i błyskawiczna kontrola trudno dostępnych miejsc w domach jednorodzinnych, kamienicach, kościołach i halach przemysłowych.",
+          points: [
+            "Wykrywanie pękniętych dachówek, odspojeń papy, korozji blachy i nieszczelnych obróbek",
+            "Kontrola stanu rynien, kominów ponad dachem, świetlików i instalacji odgromowej",
+            "Dokumentacja fotograficzna szkód po wichurach i gradobiciach dla towarzystw ubezpieczeniowych",
+          ],
+        },
+        {
+          title: "Termowizja z drona — budynki i dachy płaskie",
+          description:
+            "Kamera termowizyjna w powietrzu ujawnia problemy, których nie widać z poziomu ziemi ani w świetle widzialnym.",
+          points: [
+            "Lokalizacja mostków termicznych, braków ocieplenia i ucieczek ciepła przez dach i elewację",
+            "Wykrywanie zawilgoceń termoizolacji pod membraną/papą na dachach płaskich hal i biurowców",
+            "Wsparcie danych do audytów energetycznych i planowania termomodernizacji",
+          ],
+        },
+        {
+          title: "Diagnostyka termowizyjna fotowoltaiki (PV)",
+          description:
+            "Szybka kontrola przydomowych instalacji PV oraz komercyjnych farm i dachów z fotowoltaiką.",
+          points: [
+            "Wykrywanie przegrzewających się ogniw (tzw. hot-spotów) grożących pożarem lub spadkiem uzysku",
+            "Identyfikacja uszkodzonych diod obejściowych, niepracujących stringów i mikropęknięć",
+            "Raport z termogramami i dokładną lokalizacją wadliwych modułów (podstawa do reklamacji gwarancyjnej)",
+          ],
+        },
+        {
+          title: "Pomiary terenowe, fotogrametria i monitoring budów",
+          description:
+            "Precyzyjne dane pomiarowe z powietrza dla inwestorów, deweloperów, firm budowlanych i właścicieli działek.",
+          points: [
+            "Ortofotomapy wysokiej rozdzielczości i numeryczne modele terenu (NMT / chmury punktów 3D)",
+            "Pomiary powierzchni dachów, działek, placów oraz obmiary kubatury hałd i mas ziemnych",
+            "Cykliczna dokumentacja postępu prac na placach budów (raporty dla inwestora i nadzoru)",
+          ],
+        },
+      ]}
+      processSteps={[
+        {
+          title: "Ustalenie zakresu i lokalizacji",
+          description:
+            "Podajesz adres obiektu/terenu i cel nalotu (dach, termowizja, PV, pomiary). Sprawdzamy strefy lotnicze i przygotowujemy wycenę.",
+        },
+        {
+          title: "Nalot pomiarowy na miejscu",
+          description:
+            "Wykonujemy bezpieczny, zgłoszony nalot dronem optycznym i/lub termowizyjnym — zazwyczaj w 30–90 minut bez przerywania pracy obiektu.",
+        },
+        {
+          title: "Analiza inżynierska i opracowanie",
+          description:
+            "Przetwarzamy termogramy, zdjęcia 4K lub dane fotogrametryczne i interpretujemy wykryte usterki okiem inżyniera budownictwa.",
+        },
+        {
+          title: "Gotowy raport i pliki",
+          description:
+            "Otrzymujesz czytelny raport PDF z zaleceniami, zdjęciami/termogramami lub gotowe pliki pomiarowe (ortofotomapa, wymiary, kubatura).",
+        },
+      ]}
+      warningTitle="Inspekcja dronem oszczędza tysiące złotych na podnośnikach i rusztowaniach"
+      warningText="Wynajem zwyżki lub rozstawienie rusztowania do oceny wysokiego dachu, elewacji czy hali kosztuje często więcej niż sama naprawa usterki. Dron dociera w każde miejsce w kilkanaście minut, a połączenie lotu z oceną inżyniera budownictwa daje gotowy materiał do decyzji remontowej, gwarancyjnej lub ubezpieczeniowej."
+      warningBullets={[
+        "Zero ryzyka pracy na wysokości i zero uszkodzeń delikatnych pokryć dachowych",
+        "Wczesne wykrycie hot-spotów na fotowoltaice chroni dach przed pożarem i stratą produkcji prądu",
+        "Możliwość połączenia nalotu z obowiązkowym przeglądem budowlanym (rocznym, półrocznym lub 5-letnim)",
+      ]}
+      faqs={[
+        {
+          q: "Czy loty dronem są w pełni legalne w miastach Śląska (Gliwice, Katowice, Zabrze)?",
+          a: "Tak. Posiadamy wymagane uprawnienia pilota UAVO, ubezpieczenie OC operatora i przed każdym zleceniem sprawdzamy strefy geograficzne (PANSA / DroneTower) oraz zgłaszamy loty zgodnie z przepisami ULC.",
+        },
+        {
+          q: "Kiedy najlepiej wykonać termowizję budynku, a kiedy termowizję fotowoltaiki?",
+          a: "Termowizję strat ciepła budynków najlepiej wykonywać od jesieni do wiosny (przy różnicy temperatur min. 12–15°C, bez silnego słońca). Z kolei termowizję paneli fotowoltaicznych (PV) wykonuje się w słoneczny dzień, gdy instalacja pracuje pod pełnym obciążeniem (min. 600 W/m²).",
+        },
+        {
+          q: "Czy otrzymam tylko zdjęcia, czy także ocenę techniczną inżyniera?",
+          a: "W przeciwieństwie do zwykłych operatorów dronów, każde zlecenie wykonuje uprawniony inżynier budownictwa — otrzymujesz więc nie tylko surowe zdjęcia 4K i termogramy, ale też konkretną diagnozę techniczną i zalecenia naprawcze.",
+        },
+        {
+          q: "Jak dokładne są pomiary terenowe i obmiary dachów z drona?",
+          a: "Fotogrametria z drona pozwala uzyskać dokładność rzędu kilku centymetrów, co w zupełności wystarcza do obmiarów dachów do wyceny pokrycia, pomiaru działek, kubatury hałd kruszywa/ziemi oraz dokumentacji postępu robót budowlanych.",
+        },
+      ]}
+      blogTopic="budowlany"
+    />
   );
 };
 

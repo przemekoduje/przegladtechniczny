@@ -1,157 +1,123 @@
-import React, { useEffect, useState } from "react";
-import "./przegladW.scss";
-import PersonIcon from "@mui/icons-material/Person";
-import Menu from "../../components/Menu/Menu";
-import { useNavigate } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
-import ServiceBlogSection from "../../components/ServiceBlogSection/ServiceBlogSection";
+import React from "react";
+import ServicePageTemplate from "../../components/ServicePageTemplate/ServicePageTemplate";
 
-const PrzegladW = ({ user, isPanelOpen, setIsPanelOpen }) => {
-  const [isVisible, setIsVisible] = useState(true);
-  const [userPhoto, setUserPhoto] = useState("");
-  const navigate = useNavigate();
-
-  const scrollToSection = (id) => {
-    setTimeout(() => {
-      navigate("/", { state: { scrollTo: id } });
-    }, 300);
-  };
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  useEffect(() => {
-    if (user) {
-      setUserPhoto(user.photoURL || "images/user-50.png");
-    } else {
-      setUserPhoto("images/user-50.png");
-    }
-  }, [user]);
+const PrzegladW = () => {
   return (
-    <>
-      <Helmet>
-        <title>Przegląd Wentylacyjny Śląsk – Przegląd Domu i Przeglądy Budowlane</title>
-        <meta name="description" content="Okresowy przegląd wentylacji grawitacyjnej i mechanicznej na Śląsku. Pomiar ciągu, drożność przewodów, kompleksowy przegląd domu i przeglądy budowlane." />
-        <link rel="canonical" href="https://przeglady-domu.com/przeglad-wentylacyjny" />
-      </Helmet>
-      <section className="przeglad-wentylacyjny">
-        <div className="container_info">
-          <h1>Przegląd instalacji wentylacyjnej</h1>
-
-          <div className="textsAndButton">
-            <div className="left">
-              <p className="description">
-                Sprawna wentylacja to nie tylko komfort, ale przede wszystkim
-                zdrowie domowników. Zgodnie z przepisami należy wykonywać
-                regularne przeglądy instalacji wentylacyjnej – zadbaj o to z
-                naszą pomocą.
-              </p>
-
-              <button className="main_button"
-                onClick={() => scrollToSection("inspection-form")}>
-                <span>Umów przegląd</span>
-                <div className="btn-icon">
-                  <img src={userPhoto} alt="Profil" />
-                </div>
-              </button>
-            </div>
-            <div className="right">
-              <div className="steps">
-                <p>Cały proces w kilku prostych krokach:</p>
-                <ul>
-                  <li>
-                    Wypełnij prosty formularz i wyślij zapytanie bezpośrednio do
-                    naszych specjalistów. Masz wątpliwości lub pytania? Nasza
-                    asystentka chętnie pomoże.
-                  </li>
-                  <li>
-                    Najczęściej otrzymasz odpowiedź już w ciągu kilku godzin.
-                  </li>
-                  <li>
-                    Wybierz dogodną ofertę i wspólnie ustalcie termin wykonania
-                    przeglądu.
-                  </li>
-                  <li>
-                    Po wykonaniu usługi otrzymasz protokół, na podstawie którego
-                    łatwo rozliczysz się z wykonawcą.
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="container_faq">
-          <div className="faq faq_one">
-            <p>Czym dokładnie jest przegląd techniczny nieruchomości?</p>
-            <span>
-              Przegląd techniczny nieruchomości to obowiązkowa kontrola stanu
-              technicznego budynku, obejmująca jego konstrukcję, instalacje
-              (gazową, elektryczną) oraz elementy narażone na działanie
-              czynników atmosferycznych i instalacje kominowe. Celem przeglądu
-              jest zapewnienie bezpieczeństwa użytkowników budynku oraz zgodność
-              obiektu z wymogami prawa budowlanego.
-            </span>
-            <button className="main_button"
-              onClick={() => scrollToSection("inspection-form")}>
-              <span>Umów przegląd</span>
-              <div className="btn-icon">
-                <img src={userPhoto} alt="Profil" />
-              </div>
-            </button>
-          </div>
-          <div className="faq faq_two">
-            <p>
-              Jakie przeglądy techniczne nieruchomości należy przeprowadzać i
-              jak często?
-            </p>
-            <span>
-              Roczne przeglądy: Obejmują elementy budynku narażone na wpływy
-              atmosferyczne (np. dach, rynny), instalacje ochrony środowiska
-              oraz instalacje kominowe – dymowe, spalinowe i wentylacyjne.
-              Przegląd kominiarski jest wymagany co najmniej raz w roku i ma na
-              celu sprawdzenie drożności oraz bezpieczeństwa przewodów
-              kominowych, co minimalizuje ryzyko pożaru i zapewnia odpowiednią
-              wentylację. Pięcioletnie przeglądy: Przeprowadzane co pięć lat,
-              obejmują kompleksową ocenę stanu technicznego i przydatności
-              budynku do użytkowania. Przegląd pięcioletni obejmuje również
-              instalacje elektryczne i piorunochronne, sprawdzenie estetyki
-              budynku oraz ocenę innych kluczowych elementów konstrukcji.
-            </span>
-          </div>
-          <div className="faq faq_three">
-            <p>
-              Czy brak przeglądów technicznych może mieć wpływ na wypłatę
-              odszkodowania z polisy ubezpieczeniowej?
-            </p>
-            <span>
-              Tak, zdecydowanie. W przypadku szkody, wielu ubezpieczycieli może
-              odmówić wypłaty odszkodowania, jeśli nieruchomość nie miała
-              przeprowadzonych wymaganych przeglądów technicznych, takich jak
-              przegląd instalacji elektrycznej, gazowej czy ogólny przegląd
-              budynku. Brak tych przeglądów może być traktowany jako zaniedbanie
-              obowiązków właściciela lub zarządcy budynku, co z kolei daje
-              ubezpieczycielowi podstawy do ograniczenia lub całkowitego
-              odmówienia wypłaty odszkodowania.
-            </span>
-          </div>
-        </div>
-        <div className="container_warning">
-          <h2>DLACZEGO NIE WARTO RYZYKOWAĆ?</h2>
-          <p>
-            Czy masz świadomość, że brak aktualnych przeglądów technicznych może
-            spowodować problemy przy uzyskaniu odszkodowania od ubezpieczyciela?
-            Towarystwa ubezpieczeniowe często stosują zapis w Ogólnych Warunkach
-            Ubezpieczenia, zgodnie z którym właściciel nieruchomości ma
-            obowiązek użytkować budynek oraz jego instalacje w sposób zgodny z
-            wymaganiami określonymi w Prawie budowlanym. Regularne przeglądy
-            techniczne to Twoje zabezpieczenie na wypadek szkody i gwarancja
-            pełnej ochrony ubezpieczeniowej.
-          </p>
-        </div>
-        <ServiceBlogSection topic="wentylacyjny" />
-      </section>
-    </>
+    <ServicePageTemplate
+      path="/przeglad-wentylacyjny"
+      seoTitle="Przegląd Wentylacyjny Śląsk – Przegląd Domu i Przeglądy Budowlane"
+      seoDescription="Okresowy przegląd wentylacji grawitacyjnej i mechanicznej na Śląsku. Pomiar ciągu, drożność przewodów, kompleksowy przegląd domu i przeglądy budowlane."
+      serviceSchemaName="Okresowy przegląd instalacji wentylacyjnej i pomiar ciągu – Śląsk"
+      servicePriceNumber={350}
+      badge="KONTROLA WENTYLACJI I CIĄGU · ŚLĄSK"
+      title="Przegląd wentylacji grawitacyjnej i mechanicznej"
+      lead="Rzetelna kontrola drożności i skuteczności wentylacji w domach jednorodzinnych, mieszkaniach oraz lokalach na Śląsku. Mierzymy prędkość przepływu powietrza kalibrowanym anemometrem, wykrywamy ciągi wsteczne i źródła zawilgocenia oraz wystawiamy protokół zgodny z art. 62 Prawa budowlanego."
+      ctaText="Umów przegląd wentylacji"
+      highlights={[
+        "Pomiar rzeczywistego ciągu i wydajności wentylacji anemometrem skrzydełkowym",
+        "Wykrywanie groźnego ciągu wstecznego, niedrożności kanałów i przyczyn pleśni/wilgoci",
+        "Obsługujemy wentylację grawitacyjną, hybrydową oraz mechaniczną z rekuperacją",
+      ]}
+      specs={{
+        price: "350 zł",
+        priceNote: "Możliwość połączenia z przeglądem gazowym lub 5-letnim",
+        frequency: "Raz w roku (art. 62 Prawa budowlanego) · ~30–45 min",
+        credentials: "Uprawnienia budowlane SLK/2122/OWOK/08",
+        document: "Protokół kontroli przewodów wentylacyjnych z pomiarami",
+        area: "Cały Śląsk (Gliwice, Katowice, Zabrze, Tychy, Rybnik i okolice)",
+      }}
+      scopeTitle="Co dokładnie sprawdzamy podczas przeglądu wentylacji?"
+      scopeItems={[
+        {
+          title: "Pomiary ciągu i przepływu powietrza (anemometr)",
+          description:
+            "Nie opieramy się na „teście kartki papieru” — mierzymy dokładną prędkość i strumień powietrza w każdej kratce wywiewnej.",
+          points: [
+            "Pomiar w kuchni, łazienkach, WC, pralni, spiżarni i kotłowni",
+            "Porównanie wyników z minimalnymi strumieniami wymaganymi przez normę PN-83/B-03430",
+            "Wykrywanie tzw. ciągu wstecznego (nawiewania zimnego powietrza z komina do mieszkania)",
+          ],
+        },
+        {
+          title: "Bilans nawiewu i szczelność stolarki",
+          description:
+            "Nawet drożny komin nie zadziała, jeśli dom jest zbyt szczelny — sprawdzamy dopływ powietrza zewnętrznego.",
+          points: [
+            "Kontrola obecności i drożności nawiewników okiennych lub ściennych",
+            "Weryfikacja podcięć wentylacyjnych w drzwiach łazienkowych i kuchennych",
+            "Sprawdzenie wpływu okapu kuchennego na pracę pozostałych kanałów",
+          ],
+        },
+        {
+          title: "Wentylacja mechaniczna i rekuperacja",
+          description:
+            "Kontrola poprawności działania central wentylacyjnych i zbilansowania nawiewu z wywiewem w nowoczesnych domach.",
+          points: [
+            "Pomiar wydajności na anemostatach nawiewnych i wywiewnych",
+            "Ocena czystości filtrów, wymiennika ciepła i czerpni/wyrzutni",
+            "Weryfikacja poprawności odprowadzenia skroplin i poziomu hałasu",
+          ],
+        },
+        {
+          title: "Diagnostyka wilgoci, zaparowanych szyb i pleśni",
+          description:
+            "Niesprawna wentylacja to najczęstsza przyczyna wilgoci i grzyba w ocieplonych domach i mieszkaniach na Śląsku.",
+          points: [
+            "Wskazanie konkretnej przyczyny kondensacji pary wodnej na oknach i narożnikach ścian",
+            "Zalecenia techniczne (dobór nawiewników, nasad kominowych, regulacja instalacji)",
+            "Oficjalny protokół z kontroli wentylacji honorowany przez ubezpieczycieli i wspólnoty",
+          ],
+        },
+      ]}
+      processSteps={[
+        {
+          title: "Rezerwacja wizyty",
+          description:
+            "Wybierasz termin w formularzu lub telefonicznie (690 029 414). Możesz połączyć kontrolę z gazem lub przeglądem 5-letnim.",
+        },
+        {
+          title: "Pomiary we wszystkich pomieszczeniach",
+          description:
+            "Badamy anemometrem każdą kratkę wentylacyjną przy zamkniętych i rozszczelnionych oknach, aby ocenić realny bilans powietrza.",
+        },
+        {
+          title: "Ocena prawidłowości i zalecenia",
+          description:
+            "Omawiamy wyniki na miejscu — od razu wiesz, które kanały pracują prawidłowo, a które wymagają korekty lub czyszczenia.",
+        },
+        {
+          title: "Protokół z wynikami pomiarów",
+          description:
+            "Otrzymujesz protokół kontroli wentylacji z tabelą zmierzonych wartości i podpisem uprawnionego inżyniera.",
+        },
+      ]}
+      warningTitle="Niesprawna wentylacja to ryzyko zaczadzenia (CO) oraz rozwoju pleśni"
+      warningText="W szczelnych domach z nowymi oknami brak sprawnej wentylacji i nawiewu powoduje cofanie się spalin (tlenku węgla — czadu) przy piecach gazowych i kominkach, a także szybkie zawilgocenie przegród i rozwój groźnych dla zdrowia grzybów pleśniowych."
+      warningBullets={[
+        "Zaparowane okna rano i zapach stęchlizny to pierwszy sygnał zaburzonego ciągu wentylacyjnego",
+        "Coroczna kontrola przewodów wentylacyjnych jest obowiązkowa na mocy art. 62 Prawa budowlanego",
+        "Rzetelny pomiar anemometrem daje twarde dane zamiast zgadywania",
+      ]}
+      faqs={[
+        {
+          q: "Czym różni się przegląd wentylacji od przeglądu przewodów dymowych (komina od pieca na węgiel/drewno)?",
+          a: "Przegląd wentylacji obejmuje przewody wentylacji grawitacyjnej oraz instalację wentylacji mechanicznej (rekuperacji) wraz z pomiarami przepływu powietrza. Przewody dymowe i spalinowe (np. od kominka lub kotła na paliwo stałe) dodatkowo wymagają okresowego czyszczenia przez mistrza kominiarskiego.",
+        },
+        {
+          q: "Dlaczego w mieszkaniu z nowymi oknami pojawia się ciąg wsteczny (zimne powietrze z kratki)?",
+          a: "Najczęściej brakuje nawiewu świeżego powietrza (brak nawiewników okiennych), więc jeden z kanałów wentylacyjnych zamienia się w nawiewny. Podczas przeglądu mierzymy to anemometrem i dokładnie wskazujemy, jak przywrócić prawidłowy kierunek ciągu.",
+        },
+        {
+          q: "Czy wykonujecie przeglądy wentylacji mechanicznej z rekuperacją?",
+          a: "Tak — mierzymy wydajności nawiewu i wywiewu na anemostatach, oceniamy bilans powietrza i stan instalacji, a następnie wystawiamy protokół z kontroli okresowej.",
+        },
+        {
+          q: "Ile kosztuje przegląd wentylacji na Śląsku?",
+          a: "Przegląd instalacji wentylacyjnej z pomiarami anemometrem kosztuje 350 zł dla domu jednorodzinnego lub mieszkania na terenie aglomeracji śląskiej.",
+        },
+      ]}
+      blogTopic="wentylacja"
+    />
   );
 };
 
