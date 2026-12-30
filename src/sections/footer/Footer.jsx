@@ -33,6 +33,12 @@ export default function Footer() {
                 <Link to="/przeglad-wentylacyjny">Kontrola Wentylacji i Kominów</Link>
               </li>
               <li>
+                <Link to="/odbior-techniczny">Odbiór Techniczny (Deweloper i Rynek Wtórny)</Link>
+              </li>
+              <li>
+                <Link to="/inspekcje-dronem-termowizja">Inspekcje Dronem, Termowizja i Pomiary</Link>
+              </li>
+              <li>
                 <Link to="/blog">Baza Wiedzy i Blog Inżyniera</Link>
               </li>
               <li>

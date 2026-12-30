@@ -24,6 +24,8 @@ async function generateSitemap() {
       { path: '/przeglad-gazowy', priority: '0.9', changefreq: 'weekly' },
       { path: '/przeglad-elektryczny', priority: '0.9', changefreq: 'weekly' },
       { path: '/przeglad-wentylacyjny', priority: '0.9', changefreq: 'weekly' },
+      { path: '/odbior-techniczny', priority: '0.9', changefreq: 'weekly' },
+      { path: '/inspekcje-dronem-termowizja', priority: '0.9', changefreq: 'weekly' },
       { path: '/form', priority: '0.8', changefreq: 'monthly' },
       { path: '/przewodnik', priority: '0.8', changefreq: 'monthly' },
       { path: '/blog', priority: '0.9', changefreq: 'daily' },

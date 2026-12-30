@@ -35,6 +35,8 @@ const PrzegladB = lazy(() => import("./routes/PrzegladB/PrzegladB"));
 const PrzegladG = lazy(() => import("./routes/PrzegladG/PrzegladG"));
 const PrzegladE = lazy(() => import("./routes/PrzegladE/PrzegladE"));
 const PrzegladW = lazy(() => import("./routes/PrzegladW/PrzegladW"));
+const OdbiorTechniczny = lazy(() => import("./routes/OdbiorTechniczny/OdbiorTechniczny"));
+const InspekcjeDronem = lazy(() => import("./routes/InspekcjeDronem/InspekcjeDronem"));
 const FormLanding = lazy(() => import("./routes/FormLanding/FormLanding"));
 const Terms = lazy(() => import("./routes/legal/Terms.jsx"));
 const PrivacyPolicy = lazy(() => import("./routes/legal/PrivacyPolicy.jsx"));
@@ -231,6 +233,22 @@ function AppContent() {
           element={
             <Layout user={user}>
               <PrzegladE />
+            </Layout>
+          }
+        />
+        <Route
+          path="/odbior-techniczny"
+          element={
+            <Layout user={user}>
+              <OdbiorTechniczny user={user} />
+            </Layout>
+          }
+        />
+        <Route
+          path="/inspekcje-dronem-termowizja"
+          element={
+            <Layout user={user}>
+              <InspekcjeDronem user={user} />
             </Layout>
           }
         />

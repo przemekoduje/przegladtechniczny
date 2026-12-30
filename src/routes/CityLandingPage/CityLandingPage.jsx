@@ -147,6 +147,8 @@ const CityLandingPage = () => {
                 <li><Link to="/przeglad-elektryczny">Przegląd elektryczny i pomiary SEP</Link></li>
                 <li><Link to="/przeglad-gazowy">Roczny przegląd instalacji gazowej</Link></li>
                 <li><Link to="/przeglad-wentylacyjny">Przegląd wentylacji i przewodów kominowych</Link></li>
+                <li><Link to="/odbior-techniczny">Odbiór techniczny (deweloper i rynek wtórny)</Link></li>
+                <li><Link to="/inspekcje-dronem-termowizja">Inspekcje dronem, termowizja i pomiary terenowe</Link></li>
                 <li><Link to="/form">Formularz zamówienia przeglądu online</Link></li>
               </ul>
             </div>

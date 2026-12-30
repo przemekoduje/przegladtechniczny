@@ -65,21 +65,23 @@ const Scope = ({ user }) => {
     },
     {
       id: 'foundation',
-      title: "Odbiór mieszkania i Doradztwo",
-      description: "Odbiór techniczny mieszkania od dewelopera oraz wsparcie inżyniera przy zakupie domu lub na budowie",
-      features: ["Odbiór mieszkania od dewelopera i domu przed zakupem (600 zł)", "Opinie techniczne i ekspertyzy", "Kierownik budowy / Inspektor nadzoru"],
-      price: "Odbiór: 600 zł / Nadzory: wyc. ind.",
-      backContent: "Jako niezależni Inżynierowie stajemy po stronie Inwestora. Sprawdzimy usterki deweloperskie, poprowadzimy nadzór."
+      title: "Odbiór techniczny (Deweloper i Rynek Wtórny)",
+      description: "Odbiór techniczny mieszkania i domu od dewelopera oraz szczegółowy przegląd przed zakupem na rynku wtórnym",
+      features: ["Odbiór od dewelopera wg norm PN i protokół usterek (od 600 zł)", "Przegląd domu i mieszkania na rynku wtórnym przed zakupem", "Wykrywanie wad ukrytych, wilgoci, szkód górniczych i termowizja"],
+      price: "Odbiór: od 600 zł / Nadzory: wyc. ind.",
+      backContent: "Jako niezależni inżynierowie stajemy po stronie kupującego — zarówno przy odbiorze od dewelopera, jak i przy sprawdzeniu nieruchomości z rynku wtórnego.",
+      link: "/odbior-techniczny",
+      linkText: "Szczegóły odbioru (deweloper i rynek wtórny)"
     },
     {
       id: 'roof',
-      title: "Termowizja i Dron",
-      description: "Nowoczesna diagnostyka budynków i instalacji fotowoltaicznych",
-      features: ["Termowizja paneli PV", "Dane do audytów energetycznych", "Fotogrametria i inspekcje dachów"],
+      title: "Przeglądy Dronem, Termowizja i Pomiary",
+      description: "Inspekcje dachów, elewacji i hal dronem, termowizja budynków i fotowoltaiki (PV) oraz pomiary terenowe (fotogrametria)",
+      features: ["Inspekcje dachów, kominów, elewacji i hal dronem 4K", "Termowizja z drona: straty ciepła, dachy płaskie, panele PV", "Pomiary terenowe: ortofotomapy, modele 3D, obmiary hałd i działek"],
       price: "Wycena indywidualna",
-      backContent: "Dzięki zaawansowanym dronom docieramy tam, gdzie wzrok nie sięga. Szybko ocenimy stan połaci dachowej.",
-      link: "/przeglad-wentylacyjny",
-      linkText: "Szczegóły kontroli wentylacji i kominów"
+      backContent: "Łączymy uprawnienia inżyniera budownictwa z nowoczesnymi dronami optycznymi, termowizyjnymi i pomiarowymi — szybko, dokładnie i bez rusztowań.",
+      link: "/inspekcje-dronem-termowizja",
+      linkText: "Szczegóły inspekcji dronem, termowizji i pomiarów"
     },
     {
       id: 'energy',
@@ -129,7 +131,7 @@ const Scope = ({ user }) => {
                 <span className="segment-price-pill">Ceny od 250 zł · Pakiet 5-letni 900 zł</span>
               </div>
               <h4>Dom jednorodzinny i mieszkanie</h4>
-              <p>Pakiet 5-letni: budowlany + elektryczny + gaz (900 zł), budowlany (400 zł), elektryczny (400 zł), gaz (250 zł), wentylacja (350 zł), odbiór mieszkania lub domu (600 zł).</p>
+              <p>Pakiet 5-letni: budowlany + elektryczny + gaz (900 zł), budowlany (400 zł), elektryczny (400 zł), gaz (250 zł), wentylacja (350 zł), odbiór od dewelopera i na rynku wtórnym (od 600 zł), termowizja i dron.</p>
             </div>
           </button>
 
@@ -149,7 +151,7 @@ const Scope = ({ user }) => {
                 <span className="segment-price-pill">Wpis do KOB / c-KOB · Wycena ind.</span>
               </div>
               <h4>Wspólnoty, spółdzielnie, hale i biura</h4>
-              <p>Kontrole roczne, półroczne (&gt;2000 m²) i 5-letnie z Art. 62 Prawa Budowlanego. Stała obsługa obiektów komercyjnych.</p>
+              <p>Kontrole roczne, półroczne (&gt;2000 m²) i 5-letnie (art. 62), inspekcje dachów i fotowoltaiki dronem, termowizja oraz pomiary terenowe (fotogrametria, ortofotomapy).</p>
             </div>
           </button>
         </div>

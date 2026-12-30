@@ -298,6 +298,42 @@ async function main() {
         <p>Okresowa kontrola przewodów wentylacyjnych (grawitacyjnych i mechanicznych) to obowiązek prawny oraz podstawa bezpieczeństwa domowników. Cena: 350 zł na terenie całego Śląska. <a href="/form">Zamów przegląd wentylacji</a>.</p>`,
     },
     {
+      path: "/odbior-techniczny",
+      title: "Odbiór Techniczny Nieruchomości Śląsk – Deweloper i Rynek Wtórny | Przegląd Domu",
+      description:
+        "Profesjonalny odbiór techniczny mieszkania i domu od dewelopera oraz przegląd przed zakupem na rynku wtórnym na Śląsku (od 600 zł). Termowizja, normy PN, inżynier SLK/2122/OWOK/08.",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        name: "Odbiór techniczny mieszkania i domu (od dewelopera i rynek wtórny) – Śląsk",
+        provider: { "@id": `${DOMAIN}/#business` },
+        areaServed: { "@type": "AdministrativeArea", name: "Śląsk" },
+        url: `${DOMAIN}/odbior-techniczny`,
+      },
+      bodyHtml: `
+        <h1>Odbiór techniczny nieruchomości – od dewelopera i rynek wtórny (Śląsk)</h1>
+        <p>Niezależny inżynier z uprawnieniami budowlanymi SLK/2122/OWOK/08 sprawdzi mieszkanie lub dom przed odbiorem od dewelopera lub zakupem na rynku wtórnym. Wykrywamy usterki tynków, posadzek, okien, wilgoć, szkody górnicze i wady instalacji (od 600 zł).</p>
+        <p><a href="/form">Umów odbiór techniczny online</a> · <a href="/inspekcje-dronem-termowizja">Inspekcje dachu dronem i termowizja</a>.</p>`,
+    },
+    {
+      path: "/inspekcje-dronem-termowizja",
+      title: "Inspekcje Dronem, Termowizja i Pomiary Terenowe Śląsk | Przeglądy Budowlane",
+      description:
+        "Profesjonalne przeglądy i inspekcje dronem na Śląsku: dachy, elewacje, termowizja budynków i fotowoltaiki (PV), fotogrametria i pomiary terenowe. Inżynier z uprawnieniami.",
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        name: "Inspekcje dronem, termowizja z drona i pomiary terenowe – Śląsk",
+        provider: { "@id": `${DOMAIN}/#business` },
+        areaServed: { "@type": "AdministrativeArea", name: "Śląsk" },
+        url: `${DOMAIN}/inspekcje-dronem-termowizja`,
+      },
+      bodyHtml: `
+        <h1>Inspekcje dronem, termowizja i pomiary terenowe – Śląsk</h1>
+        <p>Przeglądy dachów, kominów, elewacji i hal bez rusztowań, termowizja z drona (straty ciepła, dachy płaskie, panele fotowoltaiczne PV) oraz fotogrametria i pomiary terenowe (ortofotomapy, modele 3D, obmiary hałd i działek) na całym Śląsku.</p>
+        <p><a href="/form">Zapytaj o wycenę lotu i pomiarów</a> · <a href="/odbior-techniczny">Odbiór techniczny nieruchomości</a>.</p>`,
+    },
+    {
       path: "/form",
       title: "Zamów Przegląd Domu na Śląsku – Formularz | Przeglądy Budowlane",
       description:
