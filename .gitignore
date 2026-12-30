@@ -71,5 +71,6 @@ functions/.env
 
 build/
 mobile/dist/
+reports/
 
 functions/service-account.json

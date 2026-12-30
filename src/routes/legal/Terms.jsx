@@ -1,10 +1,19 @@
 // src/routes/legal/Terms.jsx
 import React from "react";
+import { Helmet } from "react-helmet-async";
 import "./legal.scss";
 
 const Terms = () => {
   return (
     <div className="legal-page">
+      <Helmet>
+        <title>Regulamin Serwisu | Przeglądy Domu Śląsk</title>
+        <meta
+          name="description"
+          content="Regulamin serwisu przeglady-domu.com — zasady zamawiania przeglądów budowlanych i przeglądów domu na terenie Śląska."
+        />
+        <link rel="canonical" href="https://przeglady-domu.com/regulamin" />
+      </Helmet>
       <h1>Regulamin Serwisu</h1>
 
       <h2>1. Postanowienia ogólne</h2>

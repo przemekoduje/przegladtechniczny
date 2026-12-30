@@ -6,27 +6,14 @@ const LocalBusinessSchema = () => {
         "@context": "https://schema.org",
         "@graph": [
             {
-                "@type": ["ProfessionalService", "LocalBusiness"],
+                "@type": ["LocalBusiness", "ProfessionalService"],
                 "@id": "https://przeglady-domu.com/#business",
-                "name": "Przeglądy Techniczne Nieruchomości – Inżynier Przemysław Rakotny",
+                "name": "Przeglądy Domu – Przeglądy Budowlane Śląsk | Inżynier Przemysław Rakotny",
                 "image": "https://przeglady-domu.com/images/v2/hh_desktop6.png",
                 "url": "https://przeglady-domu.com/",
                 "telephone": "+48690029414",
                 "email": "kontakt@przeglady-domu.com",
                 "priceRange": "$$",
-                "address": {
-                    "@type": "PostalAddress",
-                    "streetAddress": "Pukowca 2",
-                    "addressLocality": "Gliwice",
-                    "postalCode": "44-100",
-                    "addressRegion": "Śląskie",
-                    "addressCountry": "PL"
-                },
-                "geo": {
-                    "@type": "GeoCoordinates",
-                    "latitude": 50.2945,
-                    "longitude": 18.6714
-                },
                 "openingHoursSpecification": {
                     "@type": "OpeningHoursSpecification",
                     "dayOfWeek": [
@@ -42,16 +29,21 @@ const LocalBusinessSchema = () => {
                 "sameAs": [
                     "https://www.facebook.com/przegladtechniczny"
                 ],
-                "description": "Profesjonalne przeglądy budowlane (1-roczne i 5-letnie), kontrole instalacji gazowych, elektrycznych i wentylacji na terenie Gliwic, Katowic i całej Aglomeracji Śląskiej.",
+                "description": "Okresowe przeglądy budowlane (roczne i 5-letnie), kompleksowy przegląd domu oraz kontrole instalacji gazowych, elektrycznych i wentylacyjnych na terenie całego Śląska.",
                 "areaServed": [
-                    "Gliwice", "Katowice", "Zabrze", "Bytom", "Ruda Śląska",
-                    "Chorzów", "Tychy", "Sosnowiec", "Dąbrowa Górnicza",
-                    "Tarnowskie Góry", "Mikołów", "Jaworzno", "Piekary Śląskie",
-                    "Pyskowice", "Rybnik", "Górnośląsko-Zagłębiowska Metropolia"
-                ].map(city => ({
-                    "@type": "City",
-                    "name": city
-                })),
+                    { "@type": "AdministrativeArea", "name": "Śląsk" },
+                    { "@type": "AdministrativeArea", "name": "Województwo śląskie" },
+                    { "@type": "AdministrativeArea", "name": "Górnośląsko-Zagłębiowska Metropolia" },
+                    ...[
+                        "Gliwice", "Katowice", "Zabrze", "Bytom", "Ruda Śląska",
+                        "Chorzów", "Tychy", "Sosnowiec", "Dąbrowa Górnicza",
+                        "Tarnowskie Góry", "Mikołów", "Jaworzno", "Piekary Śląskie",
+                        "Pyskowice", "Rybnik"
+                    ].map(city => ({
+                        "@type": "City",
+                        "name": city
+                    }))
+                ],
                 "founder": {
                     "@type": "Person",
                     "name": "Przemysław Rakotny",

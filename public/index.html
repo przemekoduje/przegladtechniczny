@@ -106,10 +106,14 @@
             window.location.search.indexOf("ga_debug=true") !== -1,
         });
 
-        var gaScript = document.createElement("script");
-        gaScript.async = true;
-        gaScript.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
-        document.head.appendChild(gaScript);
+        window.addEventListener("load", function () {
+          setTimeout(function () {
+            var gaScript = document.createElement("script");
+            gaScript.async = true;
+            gaScript.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+            document.head.appendChild(gaScript);
+          }, 100);
+        });
       })();
     </script>
     <meta charset="utf-8" />
@@ -132,13 +136,29 @@
     <meta name="geo.position" content="50.2945;18.6714" />
     <meta name="ICBM" content="50.2945, 18.6714" />
 
-    <!-- Typography Preconnect -->
+    <!-- Preload krytycznego obrazu LCP (Hero) -->
+    <link
+      rel="preload"
+      as="image"
+      href="/images/v2/heading_pic.webp"
+      fetchpriority="high"
+    />
+
+    <!-- Typography Preconnect + nieblokujące ładowanie fontów -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
 
     <!-- Google Site Verification -->
     <meta
@@ -147,36 +167,102 @@
     />
 
     <!-- Meta Description & Title -->
-    <title>Przeglądy Techniczne Nieruchomości Gliwice & Śląsk | Inżynier Przemysław Rakotny</title>
+    <title>Przeglądy Budowlane Śląsk i Przegląd Domu | Inżynier Przemysław Rakotny</title>
     <meta
       name="description"
-      content="Profesjonalne przeglądy techniczne nieruchomości w Gliwicach, Katowicach i na całym Śląsku. Kontrole roczne i 5-letnie budynków, instalacji gazowych, elektrycznych i wentylacji. Uprawnienia budowlane."
+      content="Okresowe przeglądy budowlane i kompleksowy przegląd domu na Śląsku (Gliwice, Katowice, cała aglomeracja). Kontrole roczne, 5-letnie, gaz, prąd i wentylacja."
     />
     <link rel="canonical" href="https://przeglady-domu.com/" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pl_PL" />
-    <meta property="og:site_name" content="Przeglądy Techniczne Nieruchomości Śląsk" />
+    <meta property="og:site_name" content="Przeglądy Domu – Przeglądy Budowlane Śląsk" />
     <meta property="og:url" content="https://przeglady-domu.com/" />
-    <meta property="og:title" content="Przeglądy Techniczne Nieruchomości Gliwice & Śląsk | Inżynier z Uprawnieniami" />
+    <meta property="og:title" content="Przeglądy Budowlane Śląsk i Przegląd Domu | Inżynier Przemysław Rakotny" />
     <meta
       property="og:description"
-      content="Kompleksowe okresowe przeglądy budowlane (1-roczne i 5-letnie), gazowe i elektryczne. Działamy w Gliwicach, Katowicach i całej aglomeracji śląskiej. Zamów kontrolę inżynierską."
+      content="Okresowe przeglądy budowlane (roczne i 5-letnie), przegląd domu oraz kontrole instalacji gazowych, elektrycznych i wentylacyjnych na całym Śląsku."
     />
     <meta property="og:image" content="https://przeglady-domu.com/images/v2/hh_desktop6.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Przegląd Techniczny Budynku na Śląsku" />
+    <meta property="og:image:alt" content="Przeglądy Budowlane i Przegląd Domu na Śląsku" />
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Przeglądy Techniczne Nieruchomości Gliwice & Śląsk" />
+    <meta name="twitter:title" content="Przeglądy Budowlane Śląsk i Przegląd Domu" />
     <meta
       name="twitter:description"
-      content="Profesjonalne przeglądy budowlane 5-letnie i roczne. Uprawnienia budowlane SLK/2122/OWOK/08. Gliwice, Katowice, Zabrze, Śląsk."
+      content="Profesjonalne przeglądy budowlane 5-letnie i roczne oraz przegląd domu na Śląsku. Uprawnienia budowlane SLK/2122/OWOK/08."
     />
     <meta name="twitter:image" content="https://przeglady-domu.com/images/v2/hh_desktop6.png" />
+
+    <!-- Structured Data: LocalBusiness (obszar świadczenia usług: Śląsk, bez adresu domowego) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["LocalBusiness", "ProfessionalService"],
+        "@id": "https://przeglady-domu.com/#business",
+        "name": "Przeglądy Domu – Przeglądy Budowlane Śląsk | Inżynier Przemysław Rakotny",
+        "url": "https://przeglady-domu.com/",
+        "image": "https://przeglady-domu.com/images/v2/hh_desktop6.png",
+        "telephone": "+48690029414",
+        "email": "kontakt@przeglady-domu.com",
+        "priceRange": "$$",
+        "description": "Okresowe przeglądy budowlane (roczne i 5-letnie), kompleksowy przegląd domu oraz kontrole instalacji gazowych, elektrycznych i wentylacyjnych na terenie całego Śląska.",
+        "areaServed": [
+          { "@type": "AdministrativeArea", "name": "Śląsk" },
+          { "@type": "AdministrativeArea", "name": "Województwo śląskie" },
+          { "@type": "AdministrativeArea", "name": "Górnośląsko-Zagłębiowska Metropolia" },
+          { "@type": "City", "name": "Katowice" },
+          { "@type": "City", "name": "Gliwice" },
+          { "@type": "City", "name": "Zabrze" },
+          { "@type": "City", "name": "Bytom" },
+          { "@type": "City", "name": "Ruda Śląska" },
+          { "@type": "City", "name": "Chorzów" },
+          { "@type": "City", "name": "Tychy" },
+          { "@type": "City", "name": "Sosnowiec" },
+          { "@type": "City", "name": "Dąbrowa Górnicza" },
+          { "@type": "City", "name": "Tarnowskie Góry" },
+          { "@type": "City", "name": "Mikołów" },
+          { "@type": "City", "name": "Jaworzno" },
+          { "@type": "City", "name": "Piekary Śląskie" },
+          { "@type": "City", "name": "Pyskowice" },
+          { "@type": "City", "name": "Rybnik" }
+        ],
+        "openingHoursSpecification": {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "08:00",
+          "closes": "18:00"
+        },
+        "sameAs": [
+          "https://www.facebook.com/przegladtechniczny"
+        ],
+        "founder": {
+          "@type": "Person",
+          "name": "Przemysław Rakotny",
+          "jobTitle": "Inżynier Budownictwa / Kontroler Obiektów Budowlanych",
+          "hasCredential": [
+            {
+              "@type": "EducationalOccupationalCredential",
+              "credentialCategory": "degree",
+              "name": "Uprawnienia budowlane nr SLK/2122/OWOK/08",
+              "recognizedBy": {
+                "@type": "Organization",
+                "name": "Polska Izba Inżynierów Budownictwa"
+              }
+            },
+            {
+              "@type": "EducationalOccupationalCredential",
+              "credentialCategory": "license",
+              "name": "Centralny Rejestr Charakterystyki Energetycznej Budynków nr 38909"
+            }
+          ]
+        }
+      }
+    </script>
   </head>
   <body>
     <noscript>

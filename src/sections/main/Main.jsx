@@ -56,10 +56,17 @@ export default function Main({ user, customCity }) {
   return (
     <div className="hero-section" ref={sectionRef}>
       {/* Background Layer (Normal Image) */}
-      <div className="hero-bg-normal"></div>
+      <div
+        className="hero-bg-normal"
+        style={{ backgroundImage: 'url("/images/v2/heading_pic.webp")' }}
+      ></div>
 
       {/* Masked Blueprint Layer & Scanner Line */}
-      <div className="hero-bg-blueprint" ref={maskLayerRef}>
+      <div
+        className="hero-bg-blueprint"
+        ref={maskLayerRef}
+        style={{ backgroundImage: 'url("/images/v2/heading_pic.webp")' }}
+      >
         <div className="blueprint-overlay"></div>
       </div>
 

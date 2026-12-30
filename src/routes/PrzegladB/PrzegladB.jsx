@@ -31,8 +31,8 @@ const PrzegladB = ({ user }) => {
   return (
     <>
       <Helmet>
-        <title>Przegląd Budowlany Gliwice & Śląsk | Roczne i 5-letnie kontrole</title>
-        <meta name="description" content="Szukasz eksperta do przeglądu budowlanego w Gliwicach? Wykonujemy okresowe kontrole budynków zgodnie z art. 62 Prawa Budowlanego. Atrakcyjne ceny i szybkie terminy." />
+        <title>Przeglądy Budowlane Śląsk – Roczny i 5-letni Przegląd Domu</title>
+        <meta name="description" content="Obowiązkowe przeglądy budowlane roczne i 5-letnie na Śląsku. Rzetelny przegląd domu i budynku wg art. 62 Prawa budowlanego, protokół do ubezpieczenia i PINB." />
         <link rel="canonical" href="https://przeglady-domu.com/przeglad-budowlany" />
       </Helmet>
       <section className="przeglad-budowlany">

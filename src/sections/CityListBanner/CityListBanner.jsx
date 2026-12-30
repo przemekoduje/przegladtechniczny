@@ -23,12 +23,12 @@ const CityListBanner = () => {
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
           setShouldLoadMap(true);
           observer.disconnect();
         }
       },
-      { rootMargin: "300px" }
+      { rootMargin: "0px", threshold: 0.15 }
     );
     observer.observe(el);
     return () => observer.disconnect();

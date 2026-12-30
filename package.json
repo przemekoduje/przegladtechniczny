@@ -43,7 +43,12 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "npm run mobile:build && react-scripts build",
+    "sitemap": "node scripts/generate-sitemap.js",
+    "seo:audit": "node scripts/seo-audit.js",
+    "seo:lighthouse": "node scripts/seo-lighthouse.js",
+    "seo:lighthouse:desktop": "node scripts/seo-lighthouse.js --preset=desktop",
+    "seo:check": "npm run seo:audit && npm run seo:lighthouse",
+    "build": "npm run sitemap && npm run mobile:build && react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "bundle:code": "node scripts/bundle-codebase.js",
@@ -69,6 +74,7 @@
     ]
   },
   "devDependencies": {
+    "lighthouse": "^13.9.1",
     "react-snap": "^1.23.0"
   },
   "reactSnap": {

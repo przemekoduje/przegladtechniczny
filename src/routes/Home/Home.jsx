@@ -1,31 +1,22 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense, lazy } from "react";
 import "./home.scss";
 import Main from "../../sections/main/Main";
-import Faq from "../../sections/faq/Faq";
-import Footer from "../../sections/footer/Footer";
-import InspectionFormSlide from "../../sections/inspectionsForm/InspectionForm";
 import { useLocation } from "react-router-dom";
 import Scope from "../../sections/scope/Scope";
-import CtaBanner from "../../sections/ctabanner/CtaBanner";
-import WhyImportant from "../../sections/WhyImportant/WhyImportant";
 import CityListBanner from "../../sections/CityListBanner/CityListBanner";
-import Process from "../../sections/process/Process";
-import InspectionsTimeline from "../../components/InspectionsTimeline/InspectionsTimeline";
 import HeroParallaxWrapper from "../../components/HeroParallaxWrapper/HeroParallaxWrapper";
 import { useSectionTracker } from "../../utils/analytics";
 import { Helmet } from "react-helmet-async";
-import LocalBusinessSchema from "../../components/SEO/LocalBusinessSchema";
 import StickyOrderBar from "../../components/StickyOrderBar/StickyOrderBar";
 
-// Helper to preload a single critical image
-const preloadImage = (src) => {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.src = src;
-    img.onload = resolve;
-    img.onerror = resolve; // Resolve even on error so we don't break the page
-  });
-};
+// Lazy-load sekcji poniżej linii zagięcia (zmniejsza main.js i przyspiesza LCP/FCP)
+const CtaBanner = lazy(() => import("../../sections/ctabanner/CtaBanner"));
+const WhyImportant = lazy(() => import("../../sections/WhyImportant/WhyImportant"));
+const InspectionFormSlide = lazy(() => import("../../sections/inspectionsForm/InspectionForm"));
+const InspectionsTimeline = lazy(() => import("../../components/InspectionsTimeline/InspectionsTimeline"));
+const Process = lazy(() => import("../../sections/process/Process"));
+const Faq = lazy(() => import("../../sections/faq/Faq"));
+const Footer = lazy(() => import("../../sections/footer/Footer"));
 
 export default function Home({ user }) {
   const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -39,12 +30,6 @@ export default function Home({ user }) {
   const faqRef = useSectionTracker("faq_section");
 
   const location = useLocation();
-
-  // Preload optimized hero image in background without blocking DOM render
-  useEffect(() => {
-    const heroImageUrl = "/images/v2/hh_desktop6.webp";
-    preloadImage(heroImageUrl);
-  }, []);
 
   useEffect(() => {
     if (location.hash) {
@@ -87,16 +72,14 @@ export default function Home({ user }) {
     <div className="home">
 
       <Helmet>
-        <title>Przeglądy Techniczne Nieruchomości Gliwice & Śląsk | Inżynier Przemysław Rakotny</title>
-        <meta name="description" content="Profesjonalne przeglądy techniczne nieruchomości w Gliwicach i na Śląsku. Przeglądy budowlane, gazowe, elektryczne i wentylacyjne. Zamów rzetelną kontrolę budynku już teraz!" />
+        <title>Przeglądy Budowlane Śląsk i Przegląd Domu | Inżynier Przemysław Rakotny</title>
+        <meta name="description" content="Okresowe przeglądy budowlane i kompleksowy przegląd domu na Śląsku (Gliwice, Katowice, cała aglomeracja). Kontrole roczne, 5-letnie, gaz, prąd i wentylacja." />
         <link rel="canonical" href="https://przeglady-domu.com/" />
-        <meta property="og:title" content="Przeglądy Techniczne Nieruchomości Gliwice & Śląsk" />
-        <meta property="og:description" content="Skorzystaj z usług inżyniera. Wykonujemy pełny zakres przeglądów technicznych nieruchomości na Śląsku. Szybkie terminy i rzetelne protokoły." />
+        <meta property="og:title" content="Przeglądy Budowlane Śląsk i Przegląd Domu | Inżynier Przemysław Rakotny" />
+        <meta property="og:description" content="Okresowe przeglądy budowlane (roczne i 5-letnie), przegląd domu oraz kontrole instalacji gazowych, elektrycznych i wentylacyjnych na całym Śląsku." />
         <meta property="og:url" content="https://przeglady-domu.com/" />
         <meta property="og:type" content="website" />
       </Helmet>
-
-      <LocalBusinessSchema />
 
       {/* SEKCJA 1 i 2 połączone efektem Parallax */}
       <div ref={heroRef}>
@@ -114,26 +97,28 @@ export default function Home({ user }) {
         <Scope user={user} />
       </div>
 
-      <CtaBanner />
+      <Suspense fallback={<div style={{ minHeight: "200px" }} />}>
+        <CtaBanner />
 
-      <div ref={importantRef}>
-        <WhyImportant />
-      </div>
+        <div ref={importantRef}>
+          <WhyImportant />
+        </div>
 
-      <div ref={formRef}>
-        <InspectionFormSlide />
-      </div>
+        <div ref={formRef}>
+          <InspectionFormSlide />
+        </div>
 
-      <div ref={timelineRef}>
-        <InspectionsTimeline />
-        <Process />
-      </div>
+        <div ref={timelineRef}>
+          <InspectionsTimeline />
+          <Process />
+        </div>
 
-      <div ref={faqRef}>
-        <Faq />
-      </div>
+        <div ref={faqRef}>
+          <Faq />
+        </div>
 
-      <Footer />
+        <Footer />
+      </Suspense>
       <StickyOrderBar />
     </div>
   );

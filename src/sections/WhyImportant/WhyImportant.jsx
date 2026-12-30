@@ -23,7 +23,7 @@ const WhyImportant = ({ customCity, cityLocative }) => {
           {/* KARTA 1: UBEZPIECZENIE (Pieniądze) */}
           <div className="why-card insurance-card">
             <div className="icon-wrapper alert">
-              <img src={insuranceIcon} alt="Ubezpieczenie" className="why-icon-img" />
+              <img src={insuranceIcon} alt="Ubezpieczenie" className="why-icon-img" loading="lazy" decoding="async" width="42" height="42" />
             </div>
             <h3>Polisa Ubezpieczeniowa</h3>
             <p className="main-text">
@@ -42,7 +42,7 @@ const WhyImportant = ({ customCity, cityLocative }) => {
           {/* KARTA 2: PRAWO (Art. 62) */}
           <div className="why-card law-card">
             <div className="icon-wrapper legal">
-              <img src={lawIcon} alt="prawo" className="why-icon-img" />
+              <img src={lawIcon} alt="prawo" className="why-icon-img" loading="lazy" decoding="async" width="42" height="42" />
             </div>
             <h3>Art. 62 Prawa Budowlanego</h3>
             <p className="main-text">

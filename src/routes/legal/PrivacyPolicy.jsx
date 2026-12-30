@@ -1,10 +1,19 @@
 // src/routes/legal/PrivacyPolicy.jsx
 import React from "react";
+import { Helmet } from "react-helmet-async";
 import "./legal.scss";
 
 const PrivacyPolicy = () => {
   return (
     <div className="legal-page">
+      <Helmet>
+        <title>Polityka Prywatności | Przeglądy Domu Śląsk</title>
+        <meta
+          name="description"
+          content="Polityka prywatności i zasady przetwarzania danych osobowych (RODO) w serwisie przeglady-domu.com."
+        />
+        <link rel="canonical" href="https://przeglady-domu.com/polityka-prywatnosci" />
+      </Helmet>
       <h1>Polityka Prywatności</h1>
 
       <p>

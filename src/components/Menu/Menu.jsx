@@ -85,7 +85,9 @@ export default function Menu({ isPanelOpen, setIsPanelOpen, isTransparent }) {
             <img
               src="/images/v2/logo_check.png?v=3"
               alt="Przeglądy Techniczne Nieruchomości Śląsk – Inżynier Przemysław Rakotny"
-              style={{ width: "60px" }}
+              width="60"
+              height="47"
+              style={{ width: "60px", height: "auto" }}
             />
           </Link>
 

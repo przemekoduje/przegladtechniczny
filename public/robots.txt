@@ -1,4 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /login
+Disallow: /signUp
+Disallow: /termin/
+Disallow: /moje-zgloszenia
+Disallow: /dziekuje
 
 Sitemap: https://przeglady-domu.com/sitemap.xml

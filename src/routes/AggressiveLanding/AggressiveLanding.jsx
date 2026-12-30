@@ -17,12 +17,12 @@ const AggressiveLanding = () => {
     return (
         <div className="aggressive-landing-page">
             <Helmet>
-                <title>Zagrożenie Kary PINB i Odmowa Z OC | Przegląd Techniczny</title>
+                <title>Kary PINB i Odmowa z Polisy – Przegląd Domu Śląsk | Przeglądy Budowlane</title>
                 <meta
                     name="description"
-                    content="Brak ważnego przeglądu budynku to podstawa do odrzucenia odszkodowania po pożarze i kary od PINB. Zabezpiecz swój majątek już teraz."
+                    content="Brak ważnego przeglądu domu to ryzyko odmowy odszkodowania po pożarze i kary PINB. Zamów obowiązkowe przeglądy budowlane na Śląsku z protokołem."
                 />
-                <meta name="robots" content="noindex, nofollow" /> {/* Landingi typowo adsowe można ukryć przed SEO bazowym */}
+                <link rel="canonical" href="https://przeglady-domu.com/landing" />
             </Helmet>
 
             {/* 1. Nowy agresywny "Hook" sprzedażowy */}

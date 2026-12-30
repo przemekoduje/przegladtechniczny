@@ -32,8 +32,8 @@ const PrzegladG = ({ user, isPanelOpen, setIsPanelOpen }) => {
   return (
     <>
       <Helmet>
-        <title>Przegląd Instalacji Gazowej Gliwice & Śląsk | Szczelność i Bezpieczeństwo</title>
-        <meta name="description" content="Obowiązkowy roczny przegląd gazowy w Gliwicach? Zadbaj o bezpieczeństwo swojej rodziny. Wykonujemy profesjonalne próby szczelności instalacji gazowych na całym Śląsku." />
+        <title>Przegląd Gazowy Śląsk – Szczelność i Przegląd Domu | Przeglądy Budowlane</title>
+        <meta name="description" content="Roczny przegląd instalacji gazowej na Śląsku. Próba szczelności i protokół z uprawnieniami — zamów osobno lub w pakiecie: przegląd domu i przeglądy budowlane." />
         <link rel="canonical" href="https://przeglady-domu.com/przeglad-gazowy" />
       </Helmet>
       <section className="przeglad-gazowy">

@@ -6,6 +6,7 @@ import MainText from "./MainText/MainText";
 import Menu from "../../../components/Menu/Menu";
 import CloseIcon from "@mui/icons-material/Close";
 import { useNavigate } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 
 
 export default function PrzewodnikOcena() {
@@ -358,6 +359,14 @@ export default function PrzewodnikOcena() {
 
   return (
     <div className="przewodnikOcena">
+      <Helmet>
+        <title>Przewodnik: Jak Ocenić Stan Techniczny Domu | Przegląd Domu Śląsk</title>
+        <meta
+          name="description"
+          content="Bezpłatny przewodnik inżyniera: jak samodzielnie ocenić stan techniczny domu i kiedy zamówić okresowe przeglądy budowlane na Śląsku."
+        />
+        <link rel="canonical" href="https://przeglady-domu.com/przewodnik" />
+      </Helmet>
       <div className="close_przewodnik" onClick={() => navigate("/")}>
         <CloseIcon />
       </div>

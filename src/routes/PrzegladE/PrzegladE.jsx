@@ -32,8 +32,8 @@ const PrzegladE = ({ user, isPanelOpen, setIsPanelOpen }) => {
   return (
     <>
       <Helmet>
-        <title>Przegląd Elektryczny Gliwice & Śląsk | Pomiary i Protokół</title>
-        <meta name="description" content="Okresowe pomiary i przeglądy instalacji elektrycznej w Gliwicach. Protokół do ubezpieczenia i gwarancja bezpieczeństwa. Uprawnienia SEP i szybkie terminy na Śląsku." />
+        <title>Przegląd Elektryczny Śląsk – Pomiary i Przegląd Domu | Przeglądy Budowlane</title>
+        <meta name="description" content="Okresowy przegląd elektryczny na Śląsku (uprawnienia SEP). Pomiary instalacji, protokół do polisy, 5-letni przegląd domu i przeglądy budowlane w pakiecie." />
         <link rel="canonical" href="https://przeglady-domu.com/przeglad-elektryczny" />
       </Helmet>
       <section className="przeglad-elektryczny">
