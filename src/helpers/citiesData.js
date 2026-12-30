@@ -31,9 +31,31 @@ export const citiesData = [
     lat: 50.264,
     lng: 19.023,
     slug: "katowice",
-    seoTitle: "Przeglądy Budowlane Katowice | Ekspertyzy i Odbiory Mieszkań",
-    seoDescription: "Inżynier budownictwa w Katowicach. Wykonuję przeglądy 5-letnie, opinie techniczne oraz odbiory deweloperskie w Śródmieściu, Ligocie i na nowych osiedlach.",
+    seoTitle: "Przeglądy Budowlane Katowice – Przegląd Domu 5-letni i Roczny | Śląsk",
+    seoDescription: "Przeglądy budowlane i przegląd domu w Katowicach (Ligota, Kostuchna, Murcki, Piotrowice, Śródmieście). Pakiet 5-letni 900 zł, uprawnienia SLK/2122/OWOK/08.",
     localDescription: "Katowice to miasto kontrastów – od zabytkowych kamienic i modernistycznej architektury po nowoczesne wieżowce. Jako inżynierowie zwracamy tu szczególną uwagę na szkody górnicze w południowych dzielnicach oraz stan techniczny wielkiej płyty.",
+    nearbyCities: [
+      { name: "Chorzów", slug: "chorzow" },
+      { name: "Sosnowiec", slug: "sosnowiec" },
+      { name: "Tychy", slug: "tychy" },
+      { name: "Mikołów", slug: "mikolow" },
+      { name: "Ruda Śląska", slug: "ruda-slaska" },
+      { name: "Gliwice", slug: "gliwice" }
+    ],
+    localFaqs: [
+      {
+        q: "Ile kosztuje 5-letni przegląd domu w Katowicach?",
+        a: "Przegląd budowlany domu jednorodzinnego w Katowicach kosztuje 400 zł, przegląd elektryczny z pomiarami SEP 400 zł, a gazowy 250 zł. W kompletnym pakiecie 5-letnim (budowlany + elektryczny + gazowy) płacisz 900 zł z dojazdem na terenie całych Katowic."
+      },
+      {
+        q: "Które dzielnice Katowic obsługujecie i jak szybko przyjeżdżacie?",
+        a: "Dojeżdżamy do wszystkich dzielnic Katowic — m.in. Ligota, Panewniki, Piotrowice, Kostuchna, Murcki, Podlesie, Brynów, Osiedle Tysiąclecia i Śródmieście. Standardowy termin wizyty to 2–5 dni roboczych, a protokół wystawiamy od razu po kontroli."
+      },
+      {
+        q: "Czy protokół z przeglądu budowlanego w Katowicach wystarczy do ubezpieczenia domu (OWU)?",
+        a: "Tak. Każdy protokół jest sygnowany państwowymi uprawnieniami budowlanymi SLK/2122/OWOK/08 (oraz SEP E/D przy pomiarach elektrycznych) i spełnia wymogi art. 62 Prawa budowlanego, wszystkich towarzystw ubezpieczeniowych oraz PINB Katowice."
+      }
+    ],
     risks: [
       {
         icon: iconFamiloki,
@@ -59,9 +81,31 @@ export const citiesData = [
     lat: 50.294,
     lng: 18.6657,
     slug: "gliwice",
-    seoTitle: "Przeglądy Budowlane Gliwice - 5-letnie i Roczne | Inżynier Budownictwa",
-    seoDescription: "Szukasz inżyniera w Gliwicach? Wykonuję okresowe przeglądy budowlane, odbiory mieszkań i audyty energetyczne na terenie Gliwic i powiatu.",
+    seoTitle: "Przeglądy Budowlane Gliwice – Przegląd Domu 5-letni i Roczny | Śląsk",
+    seoDescription: "Przeglądy budowlane i przegląd domu w Gliwicach (Sośnica, Łabędy, Zatorze, Sikornik, Żerniki). Pakiet 5-letni 900 zł, inżynier z uprawnieniami SLK/2122/OWOK/08.",
     localDescription: "Gliwice to poligon budowlany o dwóch twarzach. Z jednej strony historyczne Zatorze i Śródmieście z wymagającymi drewnianymi stropami. Z drugiej – dynamiczne nowe osiedla, gdzie pośpiech deweloperów często odbija się na izolacji.",
+    nearbyCities: [
+      { name: "Zabrze", slug: "zabrze" },
+      { name: "Pyskowice", slug: "pyskowice" },
+      { name: "Tarnowskie Góry", slug: "tarnowskie-gory" },
+      { name: "Ruda Śląska", slug: "ruda-slaska" },
+      { name: "Rybnik", slug: "rybnik" },
+      { name: "Katowice", slug: "katowice" }
+    ],
+    localFaqs: [
+      {
+        q: "Ile kosztuje przegląd budowlany domu w Gliwicach?",
+        a: "Pojedynczy przegląd budowlany domu w Gliwicach to 400 zł, przegląd elektryczny 400 zł, gazowy 250 zł, a wentylacyjny 350 zł. Najczęściej wybierany kompletny pakiet 5-letni (budowlany + elektryczny + gazowy) kosztuje 900 zł — bez dopłat za dojazd w Gliwicach i powiecie gliwickim."
+      },
+      {
+        q: "Czy wykonujecie przeglądy domów w dzielnicach Sośnica, Łabędy, Żerniki i okolicach Gliwic?",
+        a: "Tak — obsługujemy wszystkie dzielnice Gliwic (Śródmieście, Zatorze, Sośnica, Łabędy, Sikornik, Trynek, Bojków, Żerniki, Czechowice) oraz sąsiednie miejscowości (Knurów, Pilchowice, Gierałtowice, Pyskowice, Zabrze)."
+      },
+      {
+        q: "Na co zwraca uwagę inżynier podczas przeglądu domu w Gliwicach?",
+        a: "Poza pełną listą kontrolną z art. 62 Prawa budowlanego weryfikujemy typowe dla Gliwic ryzyka: stan drenażu opaskowego na gruntach gliniastych, zawilgocenia fundamentów, szczelność dachu oraz ewentualne wychylenia i rysy poeksploatacyjne."
+      }
+    ],
     risks: [
       {
         icon: iconStarowka,
@@ -87,9 +131,31 @@ export const citiesData = [
     lat: 50.3086,
     lng: 18.787,
     slug: "zabrze",
-    seoTitle: "Przegląd Budowlany Zabrze | Szkody Górnicze i Odbiory",
-    seoDescription: "Kompleksowe przeglądy budynków w Zabrzu. Specjalizacja w obiektach na terenach górniczych oraz starych familokach. Szybkie terminy.",
+    seoTitle: "Przeglądy Budowlane Zabrze – Przegląd Domu 5-letni i Roczny | Śląsk",
+    seoDescription: "Przeglądy budowlane i przegląd domu w Zabrzu (Makoszowy, Kończyce, Rokitnica, Mikulczyce, Centrum). Pakiet 5-letni 900 zł, szkody górnicze, protokół do polisy.",
     localDescription: "Zabrze to miasto o wyjątkowej, ale trudnej strukturze geologicznej. Intensywna eksploatacja górnicza w przeszłości wymusiła stosowanie zabezpieczeń (kotwienie), których stan techniczny jest kluczowy dla bezpieczeństwa.",
+    nearbyCities: [
+      { name: "Gliwice", slug: "gliwice" },
+      { name: "Ruda Śląska", slug: "ruda-slaska" },
+      { name: "Bytom", slug: "bytom" },
+      { name: "Tarnowskie Góry", slug: "tarnowskie-gory" },
+      { name: "Chorzów", slug: "chorzow" },
+      { name: "Katowice", slug: "katowice" }
+    ],
+    localFaqs: [
+      {
+        q: "Ile kosztuje przegląd 5-letni domu jednorodzinnego w Zabrzu?",
+        a: "Przegląd budowlany w Zabrzu kosztuje 400 zł, elektryczny (pomiary SEP) 400 zł, gazowy 250 zł, a kompletny pakiet 5-letni (budowlany + elektryczny + gazowy) to 900 zł. Dojazd na terenie całego Zabrza jest w cenie."
+      },
+      {
+        q: "Czy podczas przeglądu w Zabrzu sprawdzacie rysy i skutki szkód górniczych?",
+        a: "Tak. W dzielnicach takich jak Makoszowy, Kończyce, Pawłów, Rokitnica czy Mikulczyce dokładnie oceniamy spękania ścian, stan kotwień i dylatacji oraz szczelność instalacji gazowej narażonej na pracę gruntu."
+      },
+      {
+        q: "Jak szybko otrzymam protokół z przeglądu w Zabrzu?",
+        a: "Protokół z pieczęcią uprawnień budowlanych SLK/2122/OWOK/08 (gotowy do przedłożenia ubezpieczycielowi lub w PINB Zabrze) przekazujemy zazwyczaj w dniu kontroli lub w ciągu 24 godzin w wersji PDF i papierowej."
+      }
+    ],
     risks: [
       {
         icon: iconZabytki,

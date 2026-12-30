@@ -364,6 +364,54 @@ async function main() {
           .map((r) => `<li><strong>${escapeHtml(r.title)}:</strong> ${escapeHtml(r.description)}</li>`)
           .join("")}</ul>`
       : "";
+    const faqsHtml = Array.isArray(city.localFaqs) && city.localFaqs.length > 0
+      ? `<h2>Przegląd domu ${escapeHtml(city.locative || city.name)} – najczęstsze pytania (FAQ)</h2>${city.localFaqs
+          .map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`)
+          .join("")}`
+      : "";
+    const nearbyHtml = Array.isArray(city.nearbyCities) && city.nearbyCities.length > 0
+      ? `<h2>Przeglądy budowlane w okolicznych miastach</h2><ul>${city.nearbyCities
+          .map((nb) => `<li><a href="/przeglad-budowlany-${nb.slug}">Przegląd budowlany ${escapeHtml(nb.name)}</a></li>`)
+          .join("")}</ul>`
+      : "";
+
+    const graphItems = [
+      {
+        "@type": ["LocalBusiness", "ProfessionalService"],
+        "@id": `${pageUrl}#business`,
+        name: `Przeglądy Budowlane ${city.name} – Inżynier Przemysław Rakotny`,
+        url: pageUrl,
+        telephone: "+48690029414",
+        priceRange: "$$",
+        image: `${DOMAIN}/images/v2/hh_desktop6.png`,
+        description,
+        areaServed: [
+          { "@type": "City", name: city.name },
+          { "@type": "AdministrativeArea", name: "Śląsk" },
+          { "@type": "AdministrativeArea", name: "Województwo śląskie" },
+        ],
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Strona Główna", item: `${DOMAIN}/` },
+          { "@type": "ListItem", position: 2, name: "Przeglądy Budowlane", item: `${DOMAIN}/przeglad-budowlany` },
+          { "@type": "ListItem", position: 3, name: `Przegląd Budowlany ${city.name}`, item: pageUrl },
+        ],
+      },
+    ];
+
+    if (Array.isArray(city.localFaqs) && city.localFaqs.length > 0) {
+      graphItems.push({
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: city.localFaqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      });
+    }
 
     return {
       path: `/przeglad-budowlany-${city.slug}`,
@@ -371,31 +419,7 @@ async function main() {
       description,
       jsonLd: {
         "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": ["LocalBusiness", "ProfessionalService"],
-            "@id": `${pageUrl}#business`,
-            name: `Przeglądy Budowlane ${city.name} – Inżynier Przemysław Rakotny`,
-            url: pageUrl,
-            telephone: "+48690029414",
-            priceRange: "$$",
-            image: `${DOMAIN}/images/v2/hh_desktop6.png`,
-            description,
-            areaServed: [
-              { "@type": "City", name: city.name },
-              { "@type": "AdministrativeArea", name: "Śląsk" },
-              { "@type": "AdministrativeArea", name: "Województwo śląskie" },
-            ],
-          },
-          {
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              { "@type": "ListItem", position: 1, name: "Strona Główna", item: `${DOMAIN}/` },
-              { "@type": "ListItem", position: 2, name: "Przeglądy Budowlane", item: `${DOMAIN}/przeglad-budowlany` },
-              { "@type": "ListItem", position: 3, name: `Przegląd Budowlany ${city.name}`, item: pageUrl },
-            ],
-          },
-        ],
+        "@graph": graphItems,
       },
       bodyHtml: `
         <h1>Przegląd budowlany ${escapeHtml(city.name)} – roczny i 5-letni przegląd domu</h1>
@@ -408,6 +432,8 @@ async function main() {
           <li>Kompletny pakiet 5-letni (budowlany + elektryczny + gazowy) – 900 zł</li>
           <li><a href="/przeglad-elektryczny">Przegląd elektryczny (pomiary SEP)</a>, <a href="/przeglad-gazowy">przegląd gazowy</a>, <a href="/przeglad-wentylacyjny">przegląd wentylacji</a></li>
         </ul>
+        ${faqsHtml}
+        ${nearbyHtml}
         <p><a href="/form">Umów przegląd domu ${escapeHtml(city.locative || city.name)}</a> lub zadzwoń: <a href="tel:+48690029414">690 029 414</a>.</p>`,
     };
   });

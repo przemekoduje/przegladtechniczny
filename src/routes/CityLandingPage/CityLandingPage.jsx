@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useLocation, Navigate } from 'react-router-dom';
+import { useLocation, Navigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { citiesData } from '../../helpers/citiesData';
 import { useAuth } from '../../contexts/AuthContext';
@@ -90,6 +90,98 @@ const CityLandingPage = () => {
       />
 
       <Faq customCity={cityData.name} />
+
+      {(cityData.localFaqs?.length > 0 || cityData.nearbyCities?.length > 0) && (
+        <section
+          aria-label={`Najczęstsze pytania i obszar działania – ${cityData.name}`}
+          style={{
+            maxWidth: "1100px",
+            margin: "0 auto",
+            padding: "48px 24px 64px",
+            borderTop: "1px solid #e2e8f0",
+          }}
+        >
+          {cityData.localFaqs?.length > 0 && (
+            <div style={{ marginBottom: "40px" }}>
+              <h2 style={{ fontSize: "1.75rem", marginBottom: "20px", color: "#0f172a" }}>
+                Przegląd domu {cityData.locative} – najczęstsze pytania (FAQ)
+              </h2>
+              <div style={{ display: "grid", gap: "16px" }}>
+                {cityData.localFaqs.map((item, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      background: "#ffffff",
+                      border: "1px solid #e2e8f0",
+                      borderRadius: "12px",
+                      padding: "20px 24px",
+                    }}
+                  >
+                    <h3 style={{ fontSize: "1.05rem", marginBottom: "8px", color: "#0f172a" }}>
+                      {item.q}
+                    </h3>
+                    <p style={{ margin: 0, color: "#475569", lineHeight: 1.6 }}>{item.a}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+              gap: "24px",
+              background: "#f8fafc",
+              borderRadius: "12px",
+              padding: "24px",
+              border: "1px solid #e2e8f0",
+            }}
+          >
+            <div>
+              <h3 style={{ fontSize: "1rem", marginBottom: "10px", color: "#0f172a" }}>
+                Powiązane przeglądy {cityData.locative}
+              </h3>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "6px" }}>
+                <li><Link to="/przeglad-budowlany">Przegląd budowlany roczny i 5-letni (Śląsk)</Link></li>
+                <li><Link to="/przeglad-elektryczny">Przegląd elektryczny i pomiary SEP</Link></li>
+                <li><Link to="/przeglad-gazowy">Roczny przegląd instalacji gazowej</Link></li>
+                <li><Link to="/przeglad-wentylacyjny">Przegląd wentylacji i przewodów kominowych</Link></li>
+                <li><Link to="/form">Formularz zamówienia przeglądu online</Link></li>
+              </ul>
+            </div>
+
+            {cityData.nearbyCities?.length > 0 && (
+              <div>
+                <h3 style={{ fontSize: "1rem", marginBottom: "10px", color: "#0f172a" }}>
+                  Przeglądy budowlane w okolicznych miastach
+                </h3>
+                <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                  {cityData.nearbyCities.map((nb) => (
+                    <li key={nb.slug}>
+                      <Link
+                        to={`/przeglad-budowlany-${nb.slug}`}
+                        style={{
+                          display: "inline-block",
+                          padding: "6px 12px",
+                          background: "#ffffff",
+                          border: "1px solid #cbd5e1",
+                          borderRadius: "999px",
+                          fontSize: "0.9rem",
+                          textDecoration: "none",
+                          color: "#0f172a",
+                        }}
+                      >
+                        Przegląd budowlany {nb.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <Footer />
     </div>

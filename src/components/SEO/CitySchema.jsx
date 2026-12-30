@@ -124,7 +124,23 @@ const CitySchema = ({ cityData }) => {
             "item": pageUrl
           }
         ]
-      }
+      },
+      ...(Array.isArray(cityData.localFaqs) && cityData.localFaqs.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${pageUrl}#faq`,
+              "mainEntity": cityData.localFaqs.map((item) => ({
+                "@type": "Question",
+                "name": item.q,
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": item.a
+                }
+              }))
+            }
+          ]
+        : [])
     ]
   };
 
