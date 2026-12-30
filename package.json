@@ -44,11 +44,12 @@
   "scripts": {
     "start": "react-scripts start",
     "sitemap": "node scripts/generate-sitemap.js",
+    "prerender": "node scripts/prerender-routes.js",
     "seo:audit": "node scripts/seo-audit.js",
     "seo:lighthouse": "node scripts/seo-lighthouse.js",
     "seo:lighthouse:desktop": "node scripts/seo-lighthouse.js --preset=desktop",
     "seo:check": "npm run seo:audit && npm run seo:lighthouse",
-    "build": "npm run sitemap && npm run mobile:build && react-scripts build",
+    "build": "npm run sitemap && npm run mobile:build && react-scripts build && npm run prerender",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "bundle:code": "node scripts/bundle-codebase.js",
