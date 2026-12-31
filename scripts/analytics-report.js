@@ -10,10 +10,13 @@
  */
 
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
 const { google } = require("googleapis");
 
 const KEY_FILE = path.join(__dirname, ".secrets/google-seo-reader.json");
+const ADC_FILE = path.join(os.homedir(), ".config/gcloud/application_default_credentials.json");
+const QUOTA_PROJECT_ID = "przegladtechniczny-6b336";
 const GA4_PROPERTY_ID = process.env.GA4_PROPERTY_ID || "525463473";
 const PREFERRED_SITE_URLS = [
   "sc-domain:przeglady-domu.com",
@@ -318,18 +321,27 @@ function buildMarkdownReport(ga4, gsc) {
 }
 
 async function main() {
-  if (!fs.existsSync(KEY_FILE)) {
-    console.error(`Brak pliku klucza konta usługowego: ${KEY_FILE}`);
+  const scopes = [
+    "https://www.googleapis.com/auth/analytics.readonly",
+    "https://www.googleapis.com/auth/webmasters.readonly",
+  ];
+
+  let auth;
+  const preferSA = args.includes("--sa");
+  if (!preferSA && fs.existsSync(ADC_FILE)) {
+    auth = new google.auth.GoogleAuth({
+      scopes,
+      quotaProjectId: QUOTA_PROJECT_ID,
+    });
+  } else if (fs.existsSync(KEY_FILE)) {
+    auth = new google.auth.GoogleAuth({
+      keyFile: KEY_FILE,
+      scopes,
+    });
+  } else {
+    console.error("Brak poświadczeń Google (ani ADC, ani klucza konta usługowego).");
     process.exit(1);
   }
-
-  const auth = new google.auth.GoogleAuth({
-    keyFile: KEY_FILE,
-    scopes: [
-      "https://www.googleapis.com/auth/analytics.readonly",
-      "https://www.googleapis.com/auth/webmasters.readonly",
-    ],
-  });
 
   const [ga4, gsc] = await Promise.all([fetchGA4(auth), fetchGSC(auth)]);
 
