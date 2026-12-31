@@ -16,73 +16,151 @@ const Terms = () => {
       </Helmet>
       <h1>Regulamin Serwisu</h1>
 
-      <h2>1. Postanowienia ogólne</h2>
+      <h2>1. Postanowienia ogólne i dane Usługodawcy</h2>
       <p>
-        Korzystanie z serwisu przeglady-domu.com oznacza akceptację
-        niniejszego regulaminu.
+        Niniejszy Regulamin określa zasady korzystania z serwisu internetowego{" "}
+        <strong>przeglady-domu.com</strong> (w tym aplikacji mobilnej PWA pod
+        adresem <code>/m/</code>) oraz zasady zamawiania i realizacji usług
+        inżynieryjnych.
       </p>
       <p>
-        Niniejszy Regulamin określa zasady korzystania z serwisu
-        przeglady-domu.com, w tym składania zapytań dotyczących przeglądów
-        technicznych nieruchomości. Właścicielem i administratorem serwisu jest:
-        Przemysław Rakotny, e-mail: przemek.rakotny@gmail.com
+        Właścicielem serwisu i bezpośrednim Usługodawcą jest{" "}
+        <strong>mgr inż. Przemysław Rakotny</strong>, prowadzący działalność
+        nierejestrowaną (nieewidencjonowaną) zgodnie z art. 5 ustawy z dnia 6
+        marca 2018 r. – Prawo przedsiębiorców.
       </p>
-
-      <h2>2. Zakres usług</h2>
-      <ol>
+      <ul>
         <li>
-          Serwis umożliwia użytkownikom: złożenie zapytania o wycenę przeglądów
-          technicznych (m.in. budowlanych, gazowych, elektrycznych,
-          wentylacyjnych), przekazanie zapytania do odpowiednich wykonawców,
-          otrzymanie ofert od specjalistów i kontakt z nimi, dostęp do
-          materiałów informacyjnych (np. blog, przewodnik).{" "}
+          <strong>Adres do korespondencji / siedziba:</strong> ul. Powstańców
+          Warszawy 1a/4, 44-100 Gliwice (usługi wykonywane są w terenie,
+          bezpośrednio w lokalizacji nieruchomości Klienta)
         </li>
         <li>
-          Serwis nie jest wykonawcą przeglądów – pośredniczy w kontakcie między
-          użytkownikiem a specjalistą.
+          <strong>Telefon:</strong>{" "}
+          <a href="tel:+48690029414">690 029 414</a>
+        </li>
+        <li>
+          <strong>E-mail:</strong>{" "}
+          <a href="mailto:kontakt@przeglady-domu.com">
+            kontakt@przeglady-domu.com
+          </a>
+        </li>
+        <li>
+          <strong>Uprawnienia zawodowe:</strong> uprawnienia budowlane bez
+          ograniczeń nr <strong>SLK/2122/OWOK/08</strong> (członek PIIB),
+          Centralny Rejestr Charakterystyki Energetycznej Budynków nr{" "}
+          <strong>38909</strong>
+        </li>
+      </ul>
+
+      <h2>2. Zakres usług i sposób realizacji</h2>
+      <ol>
+        <li>
+          Usługodawca świadczy bezpośrednio usługi inżynieryjne na terenie
+          województwa śląskiego, w szczególności: okresowe kontrole stanu
+          technicznego obiektów budowlanych (roczne i 5-letnie zgodnie z art. 62
+          Prawa budowlanego), odbiory techniczne mieszkań od dewelopera oraz
+          domów przed zakupem, przeglądy wentylacji grawitacyjnej, kontrole
+          instalacji gazowych, inspekcje dronem i badania termowizyjne.
+        </li>
+        <li>
+          W przypadku zlecenia obejmującego pomiary instalacji elektrycznych lub
+          innych instalacji wymagających odrębnych kwalifikacji branżowych (np.
+          uprawnień SEP E/D), Usługodawca realizuje ten zakres wspólnie ze
+          współpracującym uprawnionym specjalistą (m.in. Marcin Wróbel,
+          uprawnienia SEP E-1/1276/691/22, D-1/1277/691/22).
+        </li>
+        <li>
+          Serwis udostępnia również bezpłatne materiały informacyjne (baza
+          wiedzy, interaktywny audyt, poradniki) oraz formularz zgłoszeniowy z
+          kalkulatorem cen.
         </li>
       </ol>
 
-      <h2>3. Warunki korzystania</h2>
+      <h2>3. Składanie zamówień i ustalanie terminu</h2>
       <ol>
-        <li>Złożenie zapytania odbywa się poprzez wypełnienie formularza.</li>
         <li>
-          Użytkownik zobowiązany jest do podania prawdziwych i kompletnych
-          danych.
+          Zamówienie przeglądu lub zapytanie o wycenę składa się za pomocą
+          formularza w serwisie (bez konieczności zakładania konta i logowania)
+          albo telefonicznie pod numerem 690 029 414.
         </li>
         <li>
-          Podanie danych kontaktowych oznacza zgodę na przekazanie ich wybranym
-          wykonawcom, w celu przygotowania oferty.
+          Klient zobowiązany jest do podania prawdziwych danych kontaktowych
+          (imię i nazwisko, numer telefonu, adres e-mail) oraz lokalizacji
+          nieruchomości w celu potwierdzenia terminu wizyty i wystawienia
+          protokołu.
         </li>
         <li>
-          Formularz może być złożony bez rejestracji, jednak dostęp do panelu
-          użytkownika możliwy jest tylko po zalogowaniu.
+          Po wysłaniu zgłoszenia Klient otrzymuje indywidualny numer zgłoszenia
+          oraz wiadomość e-mail z linkiem umożliwiającym podgląd statusu,
+          propozycję lub akceptację terminu wizyty bez logowania.
+        </li>
+        <li>
+          Wizyty realizowane są w dni robocze (Pon–Pt w godz. 07:00–20:00) oraz
+          w soboty (08:00–15:00), z wyłączeniem niedziel i dni ustawowo wolnych
+          od pracy. Wysłanie formularza stanowi zgłoszenie zapotrzebowania —
+          umowa zostaje zawarta z chwilą ostatecznego potwierdzenia terminu i
+          zakresu wizyty przez Usługodawcę (telefonicznie, e-mailowo lub w
+          systemie rezerwacji).
         </li>
       </ol>
 
-      <h2>4. Odpowiedzialność</h2>
+      <h2>4. Ceny i zasady rozliczeń</h2>
       <ol>
-        <li>Administrator nie ponosi odpowiedzialności za działania wykonawców,
-        którzy realizują przeglądy techniczne. </li>
-        <li>Administrator dokłada wszelkich
-        starań, by współpracować wyłącznie ze sprawdzonymi i kompetentnymi
-        specjalistami. </li>
-        <li>Użytkownik zobowiązany jest do samodzielnego wyboru
-        oferty i zawarcia umowy bezpośrednio z wykonawcą. </li>
-        <li>Administrator nie
-        bierze udziału w rozliczeniach między użytkownikiem a wykonawcą.</li>
+        <li>
+          Dla domów jednorodzinnych i mieszkań (B2C) w formularzu prezentowane
+          są dokładne ceny poszczególnych usług oraz pakietów przed wysłaniem
+          zgłoszenia. Dla wspólnot mieszkaniowych, bloków oraz obiektów
+          komercyjnych (B2B) wycena przygotowywana jest indywidualnie.
+        </li>
+        <li>
+          Płatność za usługę następuje dopiero po wykonaniu kontroli na miejscu
+          i sporządzeniu protokołu (gotówką, przelewem lub BLIK-iem).
+        </li>
+        <li>
+          Z uwagi na prowadzenie działalności nierejestrowanej Usługodawca nie
+          jest czynnym podatnikiem VAT; na żądanie Klienta wystawiany jest
+          imienny rachunek potwierdzający wykonanie usługi.
+        </li>
       </ol>
 
-      <h2>5. Dane osobowe</h2>
+      <h2>5. Odstąpienie od umowy i reklamacje</h2>
+      <ol>
+        <li>
+          Klient może bezpłatnie zmienić termin lub odwołać wizytę przed
+          przyjazdem inżyniera, kontaktując się telefonicznie (690 029 414) lub
+          mailowo (kontakt@przeglady-domu.com).
+        </li>
+        <li>
+          Konsumentowi przysługuje prawo do odstąpienia od umowy zawartej na
+          odległość w terminie 14 dni bez podania przyczyny, z zastrzeżeniem
+          art. 38 pkt 1 ustawy o prawach konsumenta (prawo odstąpienia nie
+          przysługuje po pełnym wykonaniu usługi za wyraźną zgodą konsumenta).
+        </li>
+        <li>
+          Ewentualne reklamacje dotyczące wykonanej usługi lub sporządzonego
+          protokołu można zgłaszać mailowo na adres{" "}
+          <a href="mailto:kontakt@przeglady-domu.com">
+            kontakt@przeglady-domu.com
+          </a>
+          . Usługodawca rozpatruje reklamację i udziela odpowiedzi w terminie do
+          14 dni kalendarzowych.
+        </li>
+      </ol>
+
+      <h2>6. Dane osobowe</h2>
       <p>
-        Dane przetwarzane są zgodnie z{" "}
-        <a href="/polityka-prywatnosci">Polityką Prywatności</a>.
+        Zasady przetwarzania danych osobowych oraz wykorzystywania plików
+        cookies opisane są szczegółowo w{" "}
+        <a href="/polityka-prywatnosci">Polityce Prywatności</a>.
       </p>
 
-      <h2>6. Zmiany Regulaminu</h2>
+      <h2>7. Postanowienia końcowe</h2>
       <p>
-        Administrator zastrzega sobie prawo do zmian w regulaminie. Aktualna
-        wersja jest publikowana na stronie.
+        Usługodawca zastrzega sobie prawo do wprowadzania zmian w Regulaminie z
+        ważnych przyczyn (np. zmiany przepisów prawa lub zakresu usług). Zmiany
+        nie naruszają praw nabytych Klientów dla zgłoszeń złożonych przed dniem
+        ich wejścia w życie.
       </p>
     </div>
   );
