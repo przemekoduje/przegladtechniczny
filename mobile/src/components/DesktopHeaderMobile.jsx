@@ -5,7 +5,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { auth, db } from '../services/firebase';
 import logoUmbrella from '../assets/logo_check.png';
-import { trackEvent } from '../utils/analytics';
+import { trackEvent, setDeviceExcludedFromAnalytics } from '../utils/analytics';
 
 export default function DesktopHeaderMobile() {
   const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -27,7 +27,10 @@ export default function DesktopHeaderMobile() {
         try {
           cachedAdmin = sessionStorage.getItem(ADMIN_CACHE_KEY) === u.uid;
         } catch {}
-        if (cachedAdmin) setIsAdmin(true);
+        if (cachedAdmin) {
+          setIsAdmin(true);
+          setDeviceExcludedFromAnalytics(true);
+        }
 
         const q = query(
           collection(db, 'admins'),
@@ -39,6 +42,7 @@ export default function DesktopHeaderMobile() {
           if (!active) return;
           const flag = !snap.empty;
           setIsAdmin(flag);
+          if (flag) setDeviceExcludedFromAnalytics(true);
           try {
             if (flag) sessionStorage.setItem(ADMIN_CACHE_KEY, u.uid);
             else sessionStorage.removeItem(ADMIN_CACHE_KEY);
@@ -50,6 +54,7 @@ export default function DesktopHeaderMobile() {
             if (!active) return;
             const flag = !retrySnap.empty;
             setIsAdmin(flag);
+            if (flag) setDeviceExcludedFromAnalytics(true);
             try {
               if (flag) sessionStorage.setItem(ADMIN_CACHE_KEY, u.uid);
               else sessionStorage.removeItem(ADMIN_CACHE_KEY);
