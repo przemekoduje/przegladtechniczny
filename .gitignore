@@ -74,3 +74,5 @@ mobile/dist/
 reports/
 
 functions/service-account.json
+scripts/.secrets/
+*service-account*.json
