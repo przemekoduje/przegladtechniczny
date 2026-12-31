@@ -35,11 +35,11 @@ const processSteps = [
     {
         id: "04",
         title: "Protokół i Certyfikat bezpieczeństwa",
-        desc: "Zwieńczeniem procesu jest prawomocny protokół z wykonanego przeglądu rocznego lub 5-letniego opatrzony pieczęcią inżyniera z uprawnieniami konstrukcyjno-budowlanymi i instalacyjnymi. Dokument w pełni honorowany m.in. przez PINB czy Nadzór Budowlany (zgodnie z Art. 62 PB) oraz ubezpieczyciela.",
+        desc: "Zwieńczeniem procesu jest prawomocny protokół z wykonanego przeglądu rocznego lub 5-letniego opatrzony pieczęcią inżyniera z uprawnieniami konstrukcyjno-budowlanymi i instalacyjnymi. Gotowy dokument PDF przesyłamy ad hoc na Twój e-mail nawet w 3 godziny od rozpoczęcia wizyty — w pełni honorowany przez PINB (Art. 62 PB) i ubezpieczyciela.",
         data: [
             { label: "STATUS", value: "ZAKOŃCZONO" },
             { label: "MOC PRAWNA", value: "ART. 62 PB" },
-            { label: "CZAS", value: "1H" }
+            { label: "WYSYŁKA PDF", value: "NAWET W 3H (AD HOC)" }
         ]
     }
 ];

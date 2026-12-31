@@ -1238,6 +1238,12 @@ const InspectionFormSlide = ({ customCity = "" }) => {
             <li>
               <Check size={16} />
               <span>
+                <strong>Protokół PDF na e-mail nawet w 3h</strong> — gotowy dokument z pieczęcią ad hoc po wizycie
+              </span>
+            </li>
+            <li>
+              <Check size={16} />
+              <span>
                 <strong>Płatność dopiero po wizycie</strong> i wystawieniu protokołu
               </span>
             </li>

@@ -22,7 +22,7 @@ export default function HomeView() {
         <p className="home-hero-subtitle">
           Roczne i 5-letnie kontrole, odbiory nieruchomości (deweloper i rynek wtórny) oraz inspekcje dronem w termowizji i pomiary terenowe.
           <br />
-          <strong>Inżynier z uprawnieniami SLK/2122/OWOK/08.</strong>
+          <strong>Inżynier SLK/2122/OWOK/08 • Protokół PDF na e-mail nawet w 3h (ad hoc).</strong>
         </p>
 
         {/* Tylko 2 główne, czytelne przyciski */}
@@ -48,16 +48,16 @@ export default function HomeView() {
         {/* 3 szybkie statystyki */}
         <div className="stats-strip">
           <div className="stat-item">
+            <span className="stat-val">3h</span>
+            <span className="stat-lbl">Protokół na mail</span>
+          </div>
+          <div className="stat-item">
             <span className="stat-val">48h</span>
             <span className="stat-lbl">Termin wizyty</span>
           </div>
           <div className="stat-item">
             <span className="stat-val">100%</span>
             <span className="stat-lbl">Ważne do OWU</span>
-          </div>
-          <div className="stat-item">
-            <span className="stat-val">PIIB</span>
-            <span className="stat-lbl">Uprawnienia</span>
           </div>
         </div>
       </section>

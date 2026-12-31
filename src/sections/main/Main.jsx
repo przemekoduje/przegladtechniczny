@@ -97,7 +97,7 @@ export default function Main({ user, customCity }) {
 
           <div className="hero-description-lines">
             <p className="desc-line">Roczne i 5-letnie kontrole, odbiory nieruchomości (deweloper i rynek wtórny) oraz inspekcje dronem w termowizji i pomiary terenowe.</p>
-            <p className="desc-line credentials">Inżynier z uprawnieniami SLK/2122/OWOK/08.</p>
+            <p className="desc-line credentials">Inżynier z uprawnieniami SLK/2122/OWOK/08 • Podpisany protokół PDF na e-mail nawet w 3 godziny (ad hoc).</p>
           </div>
 
           <div className="order-button-wrapper">
