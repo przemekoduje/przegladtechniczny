@@ -14,18 +14,34 @@ const LocalBusinessSchema = () => {
                 "telephone": "+48690029414",
                 "email": "kontakt@przeglady-domu.com",
                 "priceRange": "$$",
-                "openingHoursSpecification": {
-                    "@type": "OpeningHoursSpecification",
-                    "dayOfWeek": [
-                        "Monday",
-                        "Tuesday",
-                        "Wednesday",
-                        "Thursday",
-                        "Friday"
-                    ],
-                    "opens": "08:00",
-                    "closes": "18:00"
+                "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": "ul. Powstańców Warszawy 1a/4",
+                    "addressLocality": "Gliwice",
+                    "postalCode": "44-100",
+                    "addressRegion": "Śląskie",
+                    "addressCountry": "PL"
                 },
+                "openingHoursSpecification": [
+                    {
+                        "@type": "OpeningHoursSpecification",
+                        "dayOfWeek": [
+                            "Monday",
+                            "Tuesday",
+                            "Wednesday",
+                            "Thursday",
+                            "Friday"
+                        ],
+                        "opens": "07:00",
+                        "closes": "20:00"
+                    },
+                    {
+                        "@type": "OpeningHoursSpecification",
+                        "dayOfWeek": ["Saturday"],
+                        "opens": "08:00",
+                        "closes": "15:00"
+                    }
+                ],
                 "sameAs": [
                     "https://www.facebook.com/przegladtechniczny"
                 ],

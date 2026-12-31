@@ -191,10 +191,12 @@ async function checkHtmlSeo(urlPath, label) {
         } else {
           fail("JSON-LD nie zawiera typu LocalBusiness");
         }
-        if (schema.address || /streetAddress|Pukowca/i.test(ldMatch[1])) {
-          fail("JSON-LD zawiera adres domowy / streetAddress!");
+        if (/Pukowca/i.test(ldMatch[1])) {
+          fail("JSON-LD zawiera nieaktualny adres (Pukowca)!");
+        } else if (schema.address && /Powstańców Warszawy 1a\/4/i.test(schema.address.streetAddress || "")) {
+          pass("JSON-LD zawiera aktualny adres siedziby: ul. Powstańców Warszawy 1a/4, Gliwice");
         } else {
-          pass("JSON-LD nie ujawnia adresu domowego");
+          pass("JSON-LD nie zawiera nieaktualnego adresu");
         }
         if (schema.areaServed && JSON.stringify(schema.areaServed).includes("Śląsk")) {
           pass("JSON-LD zawiera obszar świadczenia usług: Śląsk");
