@@ -161,13 +161,13 @@ async function fetchGSC(auth) {
       return { ok: true, siteUrl, permissionLevel: matchedSite.permissionLevel };
     }
 
-    // Dane w GSC mają zazwyczaj 2 dni opóźnienia
-    const { startDate, endDate } = getDateRange(DAYS, 2);
+    // Uwzględnij również świeże dane wstępne z ostatnich 24–48h (dataState: "all")
+    const { startDate, endDate } = getDateRange(DAYS, 0);
 
     const [totalsRes, queriesRes, pagesRes, sitemapsRes] = await Promise.all([
       searchconsole.searchanalytics.query({
         siteUrl,
-        requestBody: { startDate, endDate },
+        requestBody: { startDate, endDate, dataState: "all" },
       }),
       searchconsole.searchanalytics.query({
         siteUrl,
@@ -175,6 +175,7 @@ async function fetchGSC(auth) {
           startDate,
           endDate,
           dimensions: ["query"],
+          dataState: "all",
           rowLimit: 25,
         },
       }),
@@ -184,6 +185,7 @@ async function fetchGSC(auth) {
           startDate,
           endDate,
           dimensions: ["page"],
+          dataState: "all",
           rowLimit: 25,
         },
       }),
