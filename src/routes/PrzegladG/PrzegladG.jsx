@@ -5,18 +5,18 @@ const PrzegladG = () => {
   return (
     <ServicePageTemplate
       path="/przeglad-gazowy"
-      seoTitle="Przegląd Gazowy Śląsk – Szczelność i Przegląd Domu | Przeglądy Budowlane"
-      seoDescription="Roczny przegląd instalacji gazowej na Śląsku. Próba szczelności i protokół z uprawnieniami — zamów osobno lub w pakiecie: przegląd domu i przeglądy budowlane."
+      seoTitle="Przegląd Gazowy Śląsk (250 zł) – Próba Szczelności i Protokół"
+      seoDescription="Obowiązkowy roczny przegląd instalacji gazowej na Śląsku za 250 zł (pakiet 5-letni 900 zł). Detektor gazu, protokół do polisy (OWU) i PSG — PDF nawet w 3h!"
       serviceSchemaName="Roczny przegląd i próba szczelności instalacji gazowej – Śląsk"
       servicePriceNumber={250}
-      badge="OBOWIĄZKOWA KONTROLA ROCZNA · ART. 62"
+      badge="OBOWIĄZKOWA KONTROLA ROCZNA · 250 ZŁ"
       title="Przegląd instalacji gazowej i próba szczelności"
-      lead="Roczny przegląd gazowy domu lub mieszkania wykonywany certyfikowanym detektorem gazu na terenie całego Śląska. Sprawdzamy wszystkie połączenia, zawory, kocioł CO, kuchenkę i wentylację pomieszczeń z urządzeniami gazowymi — z oficjalnym protokołem wymaganym przez prawo i ubezpieczyciela."
+      lead="Roczny przegląd gazowy domu lub mieszkania (250 zł) wykonywany certyfikowanym detektorem gazu na terenie całego Śląska. Sprawdzamy wszystkie połączenia, zawory, kocioł CO, kuchenkę i wentylację — a podpisany protokół PDF do polisy (OWU) i PSG wysyłamy na e-mail nawet w 3 godziny."
       ctaText="Umów przegląd gazowy"
       highlights={[
         "Precyzyjny pomiar elektronicznym detektorem gazu (wykrywa nawet śladowe nieszczelności w ppm)",
-        "Cena 250 zł lub 900 zł w Pakiecie 5-letnim (budowlany + elektryczny + gazowy)",
-        "Szybka wizyta (ok. 30 min) i gotowy protokół honorowany przez gazownię, ubezpieczyciela i PINB",
+        "Dokładna cena 250 zł lub 900 zł w Pakiecie 5-letnim (budowlany + elektryczny + gazowy)",
+        "Szybka wizyta (ok. 30 min) i podpisany protokół PDF na e-mail nawet w 3h — honorowany przez ubezpieczyciela (OWU), PSG i PINB",
       ]}
       specs={{
         price: "250 zł",
@@ -99,6 +99,10 @@ const PrzegladG = () => {
         "Pamiętaj: serwis kotła przez serwisanta nie zastępuje ustawowego przeglądu całej instalacji gazowej",
       ]}
       faqs={[
+        {
+          q: "Czy protokół z przeglądu gazowego jest wymagany przez ubezpieczyciela przy szkodzie?",
+          a: "Tak. W razie pożaru, wybuchu gazu lub szkody w kotłowni towarzystwo ubezpieczeniowe wymaga okazania ważnego (nie starszego niż 12 miesięcy) protokołu kontroli szczelności instalacji gazowej z art. 62 Prawa budowlanego. Jego brak może skutkować obniżeniem lub odmową wypłaty odszkodowania.",
+        },
         {
           q: "Czy coroczny serwis pieca gazowego zastępuje przegląd instalacji gazowej?",
           a: "Nie. Serwisant kotła sprawdza i czyści samo urządzenie grzewcze, natomiast ustawowy przegląd z art. 62 Prawa budowlanego obejmuje szczelność całej instalacji w budynku — od zaworu głównego i gazomierza, przez wszystkie rury i złącza, aż po kuchenkę i kocioł.",

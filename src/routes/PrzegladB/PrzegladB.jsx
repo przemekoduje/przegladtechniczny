@@ -5,18 +5,18 @@ const PrzegladB = () => {
   return (
     <ServicePageTemplate
       path="/przeglad-budowlany"
-      seoTitle="Przeglądy Budowlane Śląsk – Roczny i 5-letni Przegląd Domu"
-      seoDescription="Obowiązkowe przeglądy budowlane roczne i 5-letnie na Śląsku. Rzetelny przegląd domu i budynku wg art. 62 Prawa budowlanego, protokół do ubezpieczenia i PINB."
+      seoTitle="Przegląd Budowlany Śląsk (400 zł) – Protokół do Polisy i Szkód"
+      seoDescription="Przegląd 5-letni i roczny domu (400 zł, pakiet 900 zł). Protokół do polisy (OWU) chroniący przed odmową odszkodowania przy szkodzie budowlanej. PDF w 3h!"
       serviceSchemaName="Okresowe przeglądy budowlane roczne i 5-letnie – Śląsk"
       servicePriceNumber={400}
-      badge="ART. 62 PRAWA BUDOWLANEGO · ŚLĄSK"
+      badge="ART. 62 PRAWA BUDOWLANEGO · OCHRONA POLISY OWU"
       title="Przegląd budowlany roczny i 5-letni"
-      lead="Kompleksowa kontrola stanu technicznego konstrukcji, dachu, elewacji i otoczenia budynku wykonywana przez inżyniera z uprawnieniami budowlanymi SLK/2122/OWOK/08. Obsługujemy domy jednorodzinne, wspólnoty mieszkaniowe oraz obiekty B2B (>2000 m²) na terenie całego Śląska."
+      lead="Kompleksowa kontrola stanu technicznego konstrukcji, dachu, elewacji i otoczenia budynku wykonywana przez inżyniera z uprawnieniami budowlanymi SLK/2122/OWOK/08. Protokół PDF z pieczęcią przesyłamy na e-mail nawet w 3 godziny (ad hoc) — pełna ochrona polisy na wypadek szkody budowlanej oraz zgodność z PINB na całym Śląsku."
       ctaText="Umów przegląd budowlany"
       highlights={[
-        "Pełny protokół z pieczęcią uprawnień honorowany przez ubezpieczycieli (OWU) i PINB",
-        "Możliwość połączenia z elektryką i gazem w Pakiecie 5-letnim za 900 zł (oszczędzasz 150 zł)",
-        "Ocena rys, zawilgoceń i szkód górniczych specyficznych dla aglomeracji śląskiej",
+        "Pełny protokół z pieczęcią SLK/2122/OWOK/08 honorowany przez ubezpieczycieli (OWU) przy szkodach budowlanych i przez PINB",
+        "Gotowy, podpisany protokół PDF na e-mail nawet w 3 godziny (ad hoc) — bez czekania tygodniami na dokument",
+        "Możliwość połączenia z elektryką i gazem w Pakiecie 5-letnim za 900 zł (oszczędzasz 150 zł) + ocena szkód górniczych",
       ]}
       specs={{
         price: "400 zł",
@@ -86,19 +86,31 @@ const PrzegladB = () => {
             "Na bieżąco wskazujemy ewentualne usterki, stopień ich pilności oraz konkretne sposoby zabezpieczenia domu.",
         },
         {
-          title: "Protokół do polisy i PINB",
+          title: "Protokół PDF w 3h do polisy i PINB",
           description:
-            "Otrzymujesz podpisany protokół z numerem uprawnień SLK/2122/OWOK/08 w wersji PDF i papierowej (oraz wpis do c-KOB dla B2B).",
+            "Podpisany protokół z numerem uprawnień SLK/2122/OWOK/08 przesyłamy ad hoc na e-mail nawet w 3 godziny (w razie potrzeby także w wersji papierowej oraz z wpisem do c-KOB dla B2B).",
         },
       ]}
-      warningTitle="Brak przeglądu budowlanego = ryzyko odmowy odszkodowania (OWU)"
-      warningText="Niemal każda polisa mieszkaniowa zawiera klauzulę, zgodnie z którą właściciel ma obowiązek utrzymywać budynek zgodnie z art. 62 Prawa budowlanego. Po wichurze, zalaniu lub pożarze ubezpieczyciel ma prawo zażądać ważnego protokołu z przeglądu 5-letniego — jego brak to częsta podstawa do obniżenia lub odmowy wypłaty odszkodowania, a w przypadku kontroli PINB także mandatu."
+      warningTitle="Szkody budowlane a ubezpieczenie — brak przeglądu = ryzyko odmowy odszkodowania (OWU)"
+      warningText="Niemal każda polisa mieszkaniowa (m.in. PZU, Warta, Ergo Hestia, Allianz, Generali) zawiera w OWU wymóg utrzymywania budynku zgodnie z art. 62 Prawa budowlanego. Gdy wystąpi szkoda budowlana — np. zerwanie dachu przez wichurę, zalanie, pożar lub pęknięcie muru — likwidator szkód żąda aktualnych protokołów przeglądów. Ich brak bywa bezpośrednią podstawą do obniżenia lub całkowitej odmowy wypłaty odszkodowania, a podczas kontroli PINB skutkuje mandatem."
       warningBullets={[
-        "Obowiązek dotyczy każdego właściciela domu jednorodzinnego (nie tylko firm i wspólnot)",
-        "Protokół 5-letni kosztuje 400 zł — czyli zaledwie 6,60 zł miesięcznie za pełne bezpieczeństwo prawne",
-        "W pakiecie 5-letnim za 900 zł załatwiasz budowlany, elektryczny i gazowy podczas jednej wizyty",
+        "Ważny protokół 5-letni (400 zł) to ok. 6,60 zł miesięcznie za ochronę wypłaty odszkodowania wartego setki tysięcy złotych",
+        "Dokumentacja stanu technicznego sprzed szkody ułatwia udowodnienie odpowiedzialności ubezpieczyciela (i przy szkodach górniczych)",
+        "W pakiecie 5-letnim za 900 zł załatwiasz budowlany, elektryczny i gazowy podczas jednej wizyty — z protokołem PDF nawet w 3h",
       ]}
       faqs={[
+        {
+          q: "Czy brak przeglądu 5-letniego grozi odmową odszkodowania przy szkodzie budowlanej (pożar, wichura, zalanie)?",
+          a: "Tak. Większość Ogólnych Warunków Ubezpieczenia (OWU) nakłada na właściciela domu obowiązek wykonywania przeglądów wymaganych art. 62 Prawa budowlanego. Jeśli dojdzie do szkody budowlanej (np. uszkodzenia dachu, pożaru instalacji czy zalania), a właściciel nie posiada ważnych protokołów z przeglądu 5-letniego, elektrycznego lub gazowego, ubezpieczyciel może pomniejszyć wypłatę lub odmówić odszkodowania, powołując się na rażące niedbalstwo lub związek przyczynowy.",
+        },
+        {
+          q: "Jakich protokołów wymagają ubezpieczyciele (PZU, Warta, Ergo Hestia, Allianz) przy likwidacji szkody?",
+          a: "Standardowo likwidator szkody prosi o: aktualny protokół 5-letniego przeglądu ogólnobudowlanego, 5-letni protokół pomiarów instalacji elektrycznej (SEP), coroczny protokół szczelności instalacji gazowej (jeśli budynek ma gaz) oraz coroczny protokół kominiarski/wentylacyjny. Nasz protokół zawiera numer uprawnień budowlanych SLK/2122/OWOK/08 (PIIB) i jest w pełni honorowany przez wszystkie towarzystwa ubezpieczeniowe.",
+        },
+        {
+          q: "Jak szybko po wizycie otrzymam gotowy protokół przeglądu budowlanego?",
+          a: "Podpisany protokół PDF z pieczęcią inżyniera przesyłamy ad hoc na Twój adres e-mail nawet w 3 godziny od rozpoczęcia przeglądu — na życzenie przekazujemy również egzemplarz papierowy.",
+        },
         {
           q: "Czy dom jednorodzinny musi mieć przegląd budowlany co roku, czy co 5 lat?",
           a: "Zgodnie z art. 62 Prawa budowlanego właściciel domu jednorodzinnego musi wykonać pełny przegląd budowlany i elektryczny co najmniej raz na 5 lat. Natomiast co roku w domu jednorodzinnym obowiązkowe są kontrole instalacji gazowej (jeśli występuje) oraz przewodów kominowych i wentylacyjnych.",

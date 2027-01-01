@@ -116,6 +116,8 @@ function buildNavHtml(cities) {
       <a href="/przeglad-elektryczny">Przegląd elektryczny</a> ·
       <a href="/przeglad-gazowy">Przegląd gazowy</a> ·
       <a href="/przeglad-wentylacyjny">Przegląd wentylacyjny</a> ·
+      <a href="/odbior-techniczny">Odbiór techniczny</a> ·
+      <a href="/inspekcje-dronem-termowizja">Dron i termowizja</a> ·
       <a href="/form">Zamów przegląd</a> ·
       <a href="/blog">Poradniki</a>
     </nav>
@@ -222,25 +224,58 @@ async function main() {
   const staticRoutes = [
     {
       path: "/przeglad-budowlany",
-      title: "Przeglądy Budowlane Śląsk – Roczny i 5-letni Przegląd Domu",
+      title: "Przegląd Budowlany Śląsk (400 zł) – Protokół do Polisy i Szkód",
       description:
-        "Obowiązkowe przeglądy budowlane roczne i 5-letnie na Śląsku. Rzetelny przegląd domu i budynku wg art. 62 Prawa budowlanego, protokół do ubezpieczenia i PINB.",
+        "Przegląd 5-letni i roczny domu (400 zł, pakiet 900 zł). Protokół do polisy (OWU) chroniący przed odmową odszkodowania przy szkodzie budowlanej. PDF w 3h!",
       jsonLd: {
         "@context": "https://schema.org",
-        "@type": "Service",
-        name: "Przeglądy budowlane roczne i 5-letnie – Śląsk",
-        provider: { "@id": `${DOMAIN}/#business` },
-        areaServed: { "@type": "AdministrativeArea", name: "Śląsk" },
-        url: `${DOMAIN}/przeglad-budowlany`,
+        "@graph": [
+          {
+            "@type": "Service",
+            name: "Przeglądy budowlane roczne i 5-letnie – Śląsk",
+            provider: { "@id": `${DOMAIN}/#business` },
+            areaServed: { "@type": "AdministrativeArea", name: "Śląsk" },
+            url: `${DOMAIN}/przeglad-budowlany`,
+          },
+          {
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: "Czy brak przeglądu 5-letniego grozi odmową odszkodowania przy szkodzie budowlanej (pożar, wichura, zalanie)?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Tak. Większość Ogólnych Warunków Ubezpieczenia (OWU) nakłada na właściciela domu obowiązek wykonywania przeglądów wymaganych art. 62 Prawa budowlanego. Brak ważnego protokołu może stanowić podstawę do obniżenia lub odmowy wypłaty odszkodowania.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Jakich protokołów wymagają ubezpieczyciele (PZU, Warta, Ergo Hestia, Allianz) przy likwidacji szkody?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Ubezpieczyciele wymagają aktualnego 5-letniego protokołu budowlanego, 5-letnich pomiarów elektrycznych (SEP), corocznego protokołu gazowego (jeśli jest gaz) oraz rocznego protokołu kominiarskiego/wentylacyjnego.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Jak szybko po wizycie otrzymam gotowy protokół przeglądu budowlanego?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Podpisany protokół PDF z pieczęcią inżyniera SLK/2122/OWOK/08 przesyłamy ad hoc na e-mail nawet w 3 godziny od rozpoczęcia przeglądu.",
+                },
+              },
+            ],
+          },
+        ],
       },
       bodyHtml: `
-        <h1>Przegląd budowlany Śląsk – roczny i 5-letni przegląd domu</h1>
-        <p>Zgodnie z art. 62 ustawy Prawo budowlane okresowy przegląd budowlany budynku jest obowiązkowy. Wykonujemy roczne i 5-letnie przeglądy budowlane domów jednorodzinnych, mieszkań i obiektów na całym Śląsku.</p>
-        <h2>Cennik i pakiety</h2>
+        <h1>Przegląd budowlany roczny i 5-letni (Śląsk) – protokół do polisy i ochrony przy szkodach budowlanych</h1>
+        <p>Zgodnie z art. 62 ustawy Prawo budowlane okresowy przegląd budowlany budynku jest obowiązkowy. Aktualny protokół z pieczęcią inżyniera (uprawnienia SLK/2122/OWOK/08) chroni Cię przed odmową wypłaty odszkodowania przez ubezpieczyciela (OWU) po szkodzie budowlanej (wichura, zalanie, pożar, szkody górnicze) oraz przed mandatem PINB.</p>
+        <h2>Cennik i czas realizacji</h2>
         <ul>
-          <li>Przegląd budowlany domu: 400 zł</li>
-          <li>Kompletny pakiet 5-letni (budowlany + elektryczny + gazowy): 900 zł</li>
-          <li>Protokół z uprawnieniami budowlanymi SLK/2122/OWOK/08 honorowany przez ubezpieczycieli (OWU) i PINB.</li>
+          <li>Przegląd budowlany domu (5-letni): <strong>400 zł</strong></li>
+          <li>Kompletny pakiet 5-letni (budowlany + elektryczny + gazowy): <strong>900 zł</strong></li>
+          <li>Podpisany protokół PDF wysyłamy na e-mail nawet w <strong>3 godziny (ad hoc)</strong>.</li>
         </ul>
         <p><a href="/form">Umów przegląd budowlany online</a> lub zadzwoń: <a href="tel:+48690029414">690 029 414</a>.</p>`,
     },
@@ -264,9 +299,9 @@ async function main() {
     },
     {
       path: "/przeglad-gazowy",
-      title: "Przegląd Gazowy Śląsk – Szczelność i Przegląd Domu | Przeglądy Budowlane",
+      title: "Przegląd Gazowy Śląsk (250 zł) – Próba Szczelności i Protokół",
       description:
-        "Roczny przegląd instalacji gazowej na Śląsku. Próba szczelności i protokół z uprawnieniami — zamów osobno lub w pakiecie: przegląd domu i przeglądy budowlane.",
+        "Obowiązkowy roczny przegląd instalacji gazowej na Śląsku za 250 zł (pakiet 5-letni 900 zł). Detektor gazu, protokół do polisy (OWU) i PSG — PDF nawet w 3h!",
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "Service",
@@ -276,9 +311,9 @@ async function main() {
         url: `${DOMAIN}/przeglad-gazowy`,
       },
       bodyHtml: `
-        <h1>Przegląd instalacji gazowej Śląsk – roczna próba szczelności</h1>
-        <p>Zgodnie z art. 62 ust. 1 pkt 1 lit. c Prawa budowlanego kontrola instalacji gazowej jest obowiązkowa co najmniej raz w roku. Wykonujemy próby szczelności i wystawiamy pełny protokół na terenie całego Śląska (cena: 250 zł, lub w pakiecie 5-letnim za 900 zł).</p>
-        <p><a href="/form">Umów przegląd gazowy online</a>.</p>`,
+        <h1>Przegląd instalacji gazowej Śląsk (250 zł) – roczna próba szczelności i protokół do polisy</h1>
+        <p>Zgodnie z art. 62 ust. 1 pkt 1 lit. c Prawa budowlanego kontrola instalacji gazowej jest obowiązkowa co najmniej raz w roku. Wykonujemy próby szczelności detektorem gazu na całym Śląsku za 250 zł (lub w pakiecie 5-letnim za 900 zł) i wysyłamy podpisany protokół PDF na e-mail nawet w 3 godziny.</p>
+        <p><a href="/form">Umów przegląd gazowy online</a> lub zadzwoń: <a href="tel:+48690029414">690 029 414</a>.</p>`,
     },
     {
       path: "/przeglad-wentylacyjny",
