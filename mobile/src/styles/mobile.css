@@ -1071,6 +1071,30 @@ img {
   padding: 20px 18px 40px;
 }
 
+.blog-modal-content a {
+  color: #ea580c;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.blog-modal-content a.main_button,
+.blog-modal-content a.sche_button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 18px;
+  margin: 10px 0;
+  border-radius: 12px;
+  background: #ea580c;
+  color: #ffffff !important;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
 .blog-modal-close-btn {
   display: flex;
   align-items: center;

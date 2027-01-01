@@ -735,7 +735,7 @@ export default function AdminPanel() {
             handlers: {
               button: function () {
                 const cursorPosition = this.quill.getSelection()?.index || 0;
-                const html = `<button class="main_button quill-button"><span>Kliknij mnie</span></button>`;
+                const html = `<a href="/form" class="main_button">Zamów przegląd</a>`;
                 this.quill.clipboard.dangerouslyPasteHTML(cursorPosition, html);
                 this.quill.setSelection(cursorPosition + 1);
               },

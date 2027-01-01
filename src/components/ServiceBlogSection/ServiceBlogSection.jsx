@@ -26,7 +26,7 @@ const TOPIC_CONFIGS = {
       },
       {
         title: "Kompletny przewodnik: Przegląd 5-letni domu jednorodzinnego od A do Z",
-        slug: "kompletny-przewodnik-przeglad-5-letni-domu-jednorodzinnego-od-a-do-z",
+        slug: "kompletny-przewodnik-przeglad-5letni-domu-jednorodzinnego-od-a-do-z",
         image: "https://firebasestorage.googleapis.com/v0/b/przegladtechniczny-6b336.firebasestorage.app/o/images%2Fblog02.png?alt=media&token=f96ef1d7-2f63-470b-967b-fbc3e9be1c8d",
         excerpt: "Wszystko, co musisz wiedzieć o obowiązkowej 5-letniej kontroli stanu technicznego budynku: zakres prac, uprawnienia inżyniera i protokół do ubezpieczenia.",
       },
@@ -80,7 +80,7 @@ const TOPIC_CONFIGS = {
       },
       {
         title: "Przegląd 5-letni domu a ubezpieczenie: Jak nie stracić odszkodowania po pożarze?",
-        slug: "przeglad-5-letni-domu-a-ubezpieczenie-jak-nie-stracic-odszkodowania-po-pozarze",
+        slug: "przeglad-5letni-domu-a-ubezpieczenie-jak-nie-stracic-odszkodowania-po-pozarze",
         image: "/images/blog01.png",
         excerpt: "Większość odmów wypłaty odszkodowania z polisy dotyczy braku aktualnego protokołu pomiarów instalacji elektrycznej i odgromowej.",
       },

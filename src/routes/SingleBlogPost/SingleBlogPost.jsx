@@ -205,7 +205,21 @@ export default function SingleBlogPost() {
             </header>
 
             <main className="post-content-wrapper">
-                <article className="post-content">
+                <article
+                    className="post-content"
+                    onClick={(e) => {
+                        const anchor = e.target.closest && e.target.closest("a");
+                        if (!anchor) return;
+                        const href = anchor.getAttribute("href") || "";
+                        if (href.startsWith("/") && !href.startsWith("/pdfs/")) {
+                            e.preventDefault();
+                            if (href === "/form" || href.startsWith("/form?")) {
+                                trackCtaClick(anchor.textContent?.trim() || "Zamów przegląd", `blog_inline_cta_${slug}`, "/form");
+                            }
+                            navigate(href);
+                        }
+                    }}
+                >
                     {post.content && (
                         <div className="post-lead" dangerouslySetInnerHTML={{ __html: post.content }} />
                     )}
