@@ -5,28 +5,28 @@ const OdbiorTechniczny = () => {
   return (
     <ServicePageTemplate
       path="/odbior-techniczny"
-      seoTitle="Odbiór Techniczny Nieruchomości Śląsk – Deweloper i Rynek Wtórny | Przegląd Domu"
-      seoDescription="Profesjonalny odbiór techniczny mieszkania i domu od dewelopera oraz przegląd przed zakupem na rynku wtórnym na Śląsku (od 600 zł). Termowizja, normy PN, inżynier SLK/2122/OWOK/08."
-      serviceSchemaName="Odbiór techniczny mieszkania i domu (od dewelopera i rynek wtórny) – Śląsk"
+      seoTitle="Odbiór Techniczny Nieruchomości Śląsk (600 zł) i Świadectwa Energetyczne (ŚCHE)"
+      seoDescription="Profesjonalny odbiór techniczny mieszkania i domu od dewelopera oraz przegląd przed zakupem na Śląsku (600 zł). Wykonujemy również Świadectwa Charakterystyki Energetycznej (wpis ŚCHE nr 38909). Termowizja, normy PN, inżynier SLK/2122/OWOK/08."
+      serviceSchemaName="Odbiór techniczny mieszkania i domu (deweloper, rynek wtórny) oraz Świadectwa Charakterystyki Energetycznej (ŚCHE) – Śląsk"
       servicePriceNumber={600}
-      badge="RYNEK PIERWOTNY I WTÓRNY · ŚLĄSK"
-      title="Odbiór techniczny nieruchomości – od dewelopera i rynek wtórny"
-      lead="Kupujesz mieszkanie lub dom od dewelopera albo na rynku wtórnym? Niezależny inżynier z uprawnieniami budowlanymi (SLK/2122/OWOK/08) wykryje usterki, wady ukryte i niezgodności z normami PN, zanim podpiszesz protokół odbioru lub akt notarialny."
-      ctaText="Umów odbiór techniczny"
+      badge="RYNEK PIERWOTNY I WTÓRNY · ŚCHE 38909 · ŚLĄSK"
+      title="Odbiór techniczny nieruchomości i świadectwa energetyczne (ŚCHE)"
+      lead="Kupujesz mieszkanie lub dom od dewelopera albo na rynku wtórnym? Niezależny inżynier z uprawnieniami budowlanymi (SLK/2122/OWOK/08) i wpisem do rejestru ŚCHE (nr 38909) wykryje usterki i wady ukryte przed podpisaniem protokołu odbioru lub aktu notarialnego — a przy okazji może również wykonać obowiązkowe Świadectwo Charakterystyki Energetycznej."
+      ctaText="Umów odbiór lub ŚCHE"
       highlights={[
-        "Odbiór od dewelopera wg Polskich Norm (PN) z pełnym wpisem usterek do protokołu odbioru",
-        "Przegląd domu i mieszkania na rynku wtórnym przed zakupem — wykrywanie wad ukrytych i kosztów remontu",
-        "Pomiary laserowe, wilgotnościomierz, kamera termowizyjna oraz opcjonalna inspekcja dachu dronem",
+        "Odbiór mieszkania lub domu od dewelopera wg Polskich Norm (PN) z pełnym wpisem usterek do protokołu odbioru (600 zł)",
+        "Przegląd domu i mieszkania na rynku wtórnym przed zakupem — wykrywanie wad ukrytych, wilgoci, szkód górniczych i kosztów remontu",
+        "Świadectwa Charakterystyki Energetycznej (ŚCHE, wpis nr 38909) — do aktu notarialnego, wynajmu, odbioru budowy lub weryfikacji świadectwa od sprzedającego",
       ]}
       specs={{
-        price: "od 600 zł",
-        priceNote: "Mieszkanie od 600 zł · Dom / rynek wtórny: wycena wg metrażu",
+        price: "600 zł",
+        priceNote: "Odbiór mieszkania/domu: 600 zł · ŚCHE (nr 38909): wycena indywidualna lub w pakiecie",
         frequency: "Przed podpisaniem protokołu odbioru lub aktu notarialnego (~60–120 min)",
-        credentials: "Uprawnienia budowlane SLK/2122/OWOK/08 (PIIB)",
-        document: "Lista usterek / protokół odbioru + zalecenia do negocjacji ceny",
-        area: "Cały Śląsk (Gliwice, Katowice, Zabrze, Tychy, Rybnik, Sosnowiec)",
+        credentials: "Uprawnienia budowlane SLK/2122/OWOK/08 (PIIB) · Rejestr ŚCHE nr 38909",
+        document: "Protokół odbioru / lista usterek (PDF nawet w 3h) + opcjonalne ŚCHE w centralnym rejestrze",
+        area: "Cały Śląsk (Gliwice, Katowice, Zabrze, Tarnowskie Góry, Tychy, Rybnik, Sosnowiec)",
       }}
-      scopeTitle="Co dokładnie sprawdzamy podczas odbioru technicznego?"
+      scopeTitle="Co dokładnie sprawdzamy podczas odbioru technicznego i audytu?"
       scopeItems={[
         {
           title: "Odbiór od dewelopera (rynek pierwotny)",
@@ -49,23 +49,23 @@ const OdbiorTechniczny = () => {
           ],
         },
         {
-          title: "Termowizja i diagnostyka wilgotności",
+          title: "Świadectwa Charakterystyki Energetycznej (ŚCHE)",
           description:
-            "Sprzęt pomiarowy pokazuje to, czego nie widać gołym okiem ani na zdjęciach z ogłoszenia.",
+            "Posiadamy państwowe uprawnienia i wpis do centralnego rejestru ŚCHE (nr 38909) — wykonujemy świadectwa energetyczne oraz weryfikujemy poprawność świadectw otrzymanych od dewelopera lub sprzedającego.",
           points: [
-            "Kamera termowizyjna: mostki termiczne, braki izolacji, nieszczelne okna, przebieg podłogówki",
-            "Wilgotnościomierz: kontrola zawilgocenia wylewek, tynków, narożników i piwnic",
-            "Dla domów: możliwość rozszerzenia o inspekcję dachu i kominów dronem w 4K i termowizji",
+            "Sporządzanie ŚCHE dla mieszkań i domów jednorodzinnych (sprzedaż, wynajem, odbiór budowy, programy dotacyjne)",
+            "Oficjalna rejestracja w Centralnym Rejestrze Charakterystyki Energetycznej Budynków (MRiT)",
+            "Możliwość połączenia wizji lokalnej do ŚCHE z odbiorem technicznym lub termowizją podczas jednej wizyty",
           ],
         },
         {
-          title: "Wsparcie przy odbiorze i negocjacji ceny",
+          title: "Termowizja, wilgotność i wsparcie w negocjacjach",
           description:
-            "Stoimy wyłącznie po stronie kupującego — rozmawiamy językiem technicznym z przedstawicielem dewelopera lub sprzedającym.",
+            "Sprzęt pomiarowy pokazuje wady niewidoczne gołym okiem i daje twarde argumenty w rozmowie z deweloperem lub sprzedającym.",
           points: [
-            "Pomoc w precyzyjnym sformułowaniu wpisów do protokołu odbioru (podstawa do rękojmi)",
-            "Na rynku wtórnym: oszacowanie skali prac naprawczych jako twardy argument do obniżki ceny",
-            "Możliwość sprawdzenia budynku także przed upływem 5-letniej rękojmi od dewelopera",
+            "Kamera termowizyjna i wilgotnościomierz: mostki termiczne, braki izolacji, nieszczelne okna, zawilgocenia wylewek i piwnic",
+            "Dla domów: opcjonalna inspekcja dachu i kominów dronem w 4K oraz termowizji",
+            "Wpis usterek do protokołu odbioru (rękojmia 5 lat) lub oszacowanie kosztów napraw do negocjacji ceny",
           ],
         },
       ]}
@@ -110,6 +110,10 @@ const OdbiorTechniczny = () => {
         {
           q: "Czy badanie termowizyjne podczas odbioru ma sens latem?",
           a: "Do wiarygodnej oceny mostków termicznych i izolacji potrzebna jest różnica temperatur między wnętrzem a zewnętrzem (ok. 12–15°C), więc najlepiej sprawdza się od jesieni do wiosny. Natomiast wilgotnościomierz, pomiary geometrii, instalacji i inspekcja dachu dronem działają w 100% przez cały rok.",
+        },
+        {
+          q: "Czy wykonujecie również Świadectwa Charakterystyki Energetycznej (ŚCHE)?",
+          a: "Tak — mgr inż. Przemysław Rakotny posiada uprawnienia i wpis do Centralnego Rejestru Charakterystyki Energetycznej Budynków nr 38909. Możesz zamówić samo ŚCHE (do sprzedaży, najmu lub zakończenia budowy) albo połączyć je w jednej wizycie z odbiorem technicznym mieszkania lub domu.",
         },
         {
           q: "Czy wykonujecie też odbiór domu przed upływem 5-letniej rękojmi od dewelopera?",

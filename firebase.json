@@ -12,6 +12,56 @@
         "source": "/przeglad-budowlany-Rybnik",
         "destination": "/przeglad-budowlany-rybnik",
         "type": 301
+      },
+      {
+        "source": "/blog/dom-bez-niespodzianek-10-awarii-ktorym-mozesz-z-latwoscia-zapobiec",
+        "destination": "/przeglad-budowlany",
+        "type": 301
+      },
+      {
+        "source": "/blog/plan-zagospodarowania-przestrzennego-klucz-do-spokojnego-zycia-w-nowym-domu",
+        "destination": "/blog/kupujesz-dom-czesc-615-mpzp-plan-ogolny-gminy-2027-i-ryzyko-sasiedztwa-inwestycji",
+        "type": 301
+      },
+      {
+        "source": "/blog/ubezpieczenia-a-koszty-eksploatacji-budynkow-co-warto-wiedziec",
+        "destination": "/blog/szkody-budowlane-a-ubezpieczenie-domu-owu-kiedy-ubezpieczyciel-moze-odmowic-odszkodowania",
+        "type": 301
+      },
+      {
+        "source": "/blog/-kupujesz-dom-oto-15-rzeczy-o-ktorych-nie-mozesz-zapomniec-zanim-sie-ostatecznie-zdecydujesz-aby-pozniej-mieszkac-i-spac-spokojnie-czesc-115-ksiega-wieczysta",
+        "destination": "/blog/kupujesz-dom-czesc-115-ksiega-wieczysta-i-stan-prawny-nieruchomosci",
+        "type": 301
+      },
+      {
+        "source": "/blog/kupujesz-dom-oto-15-rzeczy-o-ktorych-nie-mozesz-zapomniec-zanim-sie-ostatecznie-zdecydujesz-aby-pozniej-mieszkac-i-spac-spokojnie-czesc-215-pozwoleniu-na-budowe-i-uzytkowanie-odbior-budynku-i-dokumentacja-techniczna",
+        "destination": "/blog/kupujesz-dom-czesc-215-pozwolenie-na-budowe-odbior-budynku-i-dokumentacja-techniczna",
+        "type": 301
+      },
+      {
+        "source": "/blog/kupujesz-dom-oto-15-rzeczy-o-ktorych-nie-mozesz-zapomniec-zanim-sie-ostatecznie-zdecydujesz-aby-pozniej-mieszkac-i-spac-spokojnie-czesc-315-uzytkowanie-wieczyste-i-oplaty-przeksztalceniowe-",
+        "destination": "/blog/kupujesz-dom-czesc-315-uzytkowanie-wieczyste-i-oplaty-przeksztalceniowe",
+        "type": 301
+      },
+      {
+        "source": "/blog/kupujesz-dom-oto-15-rzeczy-o-ktorych-nie-mozesz-zapomniec-zanim-sie-ostatecznie-zdecydujesz-aby-pozniej-mieszkac-i-spac-spokojnie-czesc-415-stan-techniczny-budynku",
+        "destination": "/blog/kupujesz-dom-czesc-415-stan-techniczny-budynku-i-instalacji",
+        "type": 301
+      },
+      {
+        "source": "/blog/kupujesz-dom-oto-15-rzeczy-o-ktorych-nie-mozesz-zapomniec-zanim-sie-ostatecznie-zdecydujesz-aby-pozniej-mieszkac-i-spac-spokojnie-cz-515-dlaczego-warto-zasiegnac-opinii-sasiadow-przed-zakupem-domu",
+        "destination": "/blog/kupujesz-dom-czesc-515-dlaczego-warto-zasiegnac-opinii-sasiadow-przed-zakupem-domu",
+        "type": 301
+      },
+      {
+        "source": "/blog/czy-przeglad-techniczny-budynku-jest-obowiazkowy-w-2025-roku",
+        "destination": "/blog/czy-przeglad-techniczny-budynku-jest-obowiazkowy-przepisy-2027",
+        "type": 301
+      },
+      {
+        "source": "/blog/ile-kosztuje-przeglad-5letni-domu-w-2026-roku-cennik-i-ukryte-pulapki",
+        "destination": "/blog/ile-kosztuje-przeglad-5letni-domu-w-2027-roku-cennik-i-ukryte-pulapki",
+        "type": 301
       }
     ],
     "rewrites": [

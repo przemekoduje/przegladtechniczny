@@ -336,21 +336,48 @@ async function main() {
     },
     {
       path: "/odbior-techniczny",
-      title: "Odbiór Techniczny Nieruchomości Śląsk – Deweloper i Rynek Wtórny | Przegląd Domu",
+      title: "Odbiór Techniczny Nieruchomości Śląsk (600 zł) i Świadectwa Energetyczne (ŚCHE)",
       description:
-        "Profesjonalny odbiór techniczny mieszkania i domu od dewelopera oraz przegląd przed zakupem na rynku wtórnym na Śląsku (od 600 zł). Termowizja, normy PN, inżynier SLK/2122/OWOK/08.",
+        "Profesjonalny odbiór techniczny mieszkania i domu od dewelopera oraz przegląd przed zakupem na Śląsku (600 zł). Wykonujemy również Świadectwa Charakterystyki Energetycznej (wpis ŚCHE nr 38909). Termowizja, normy PN, inżynier SLK/2122/OWOK/08.",
       jsonLd: {
         "@context": "https://schema.org",
-        "@type": "Service",
-        name: "Odbiór techniczny mieszkania i domu (od dewelopera i rynek wtórny) – Śląsk",
-        provider: { "@id": `${DOMAIN}/#business` },
-        areaServed: { "@type": "AdministrativeArea", name: "Śląsk" },
-        url: `${DOMAIN}/odbior-techniczny`,
+        "@graph": [
+          {
+            "@type": "Service",
+            name: "Odbiór techniczny mieszkania i domu oraz Świadectwa Charakterystyki Energetycznej (ŚCHE) – Śląsk",
+            provider: { "@id": `${DOMAIN}/#business` },
+            areaServed: { "@type": "AdministrativeArea", name: "Śląsk" },
+            url: `${DOMAIN}/odbior-techniczny`,
+          },
+          {
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: "Czy wykonujecie również Świadectwa Charakterystyki Energetycznej (ŚCHE)?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Tak — mgr inż. Przemysław Rakotny posiada uprawnienia i wpis do Centralnego Rejestru Charakterystyki Energetycznej Budynków nr 38909. ŚCHE można zamówić samodzielnie (do sprzedaży, najmu, zakończenia budowy) lub w pakiecie z odbiorem technicznym.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Ile kosztuje odbiór techniczny mieszkania od dewelopera lub domu na Śląsku?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Odbiór techniczny mieszkania od dewelopera lub kontrola domu/lokalu przed zakupem na Śląsku kosztuje 600 zł. Wpisujemy usterki do protokołu odbioru i przesyłamy podsumowanie PDF nawet w 3 godziny.",
+                },
+              },
+            ],
+          },
+        ],
       },
       bodyHtml: `
-        <h1>Odbiór techniczny nieruchomości – od dewelopera i rynek wtórny (Śląsk)</h1>
-        <p>Niezależny inżynier z uprawnieniami budowlanymi SLK/2122/OWOK/08 sprawdzi mieszkanie lub dom przed odbiorem od dewelopera lub zakupem na rynku wtórnym. Wykrywamy usterki tynków, posadzek, okien, wilgoć, szkody górnicze i wady instalacji (od 600 zł).</p>
-        <p><a href="/form">Umów odbiór techniczny online</a> · <a href="/inspekcje-dronem-termowizja">Inspekcje dachu dronem i termowizja</a>.</p>`,
+        <h1>Odbiór techniczny nieruchomości (600 zł) i świadectwa energetyczne (ŚCHE) – Śląsk</h1>
+        <p>Niezależny inżynier z uprawnieniami budowlanymi SLK/2122/OWOK/08 oraz wpisem do wykazu uprawnionych ŚCHE nr 38909 sprawdzi mieszkanie lub dom przed odbiorem od dewelopera lub zakupem na rynku wtórnym (600 zł). Wykrywamy usterki tynków, posadzek, okien, wilgoć, szkody górnicze i wady instalacji.</p>
+        <h2>Świadectwa Charakterystyki Energetycznej (ŚCHE – wpis nr 38909)</h2>
+        <p>Wykonujemy również oficjalne Świadectwa Charakterystyki Energetycznej dla mieszkań i domów jednorodzinnych (do aktu notarialnego sprzedaży, umowy najmu lub odbioru budowy) wraz z wpisem do Centralnego Rejestru MRiT — samodzielnie lub podczas tej samej wizyty co odbiór techniczny.</p>
+        <p><a href="/form">Umów odbiór techniczny lub ŚCHE online</a> · <a href="/inspekcje-dronem-termowizja">Inspekcje dachu dronem i termowizja</a>.</p>`,
     },
     {
       path: "/inspekcje-dronem-termowizja",

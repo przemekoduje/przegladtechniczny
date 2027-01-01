@@ -199,6 +199,17 @@ function AppContent() {
             </Layout>
           }
         />
+        {/* Redirect legacy / deleted / renamed blog URLs */}
+        <Route path="/blog/dom-bez-niespodzianek-10-awarii-ktorym-mozesz-z-latwoscia-zapobiec" element={<Navigate to="/przeglad-budowlany" replace />} />
+        <Route path="/blog/plan-zagospodarowania-przestrzennego-klucz-do-spokojnego-zycia-w-nowym-domu" element={<Navigate to="/blog/kupujesz-dom-czesc-615-mpzp-plan-ogolny-gminy-2027-i-ryzyko-sasiedztwa-inwestycji" replace />} />
+        <Route path="/blog/ubezpieczenia-a-koszty-eksploatacji-budynkow-co-warto-wiedziec" element={<Navigate to="/blog/szkody-budowlane-a-ubezpieczenie-domu-owu-kiedy-ubezpieczyciel-moze-odmowic-odszkodowania" replace />} />
+        <Route path="/blog/-kupujesz-dom-oto-15-rzeczy-o-ktorych-nie-mozesz-zapomniec-zanim-sie-ostatecznie-zdecydujesz-aby-pozniej-mieszkac-i-spac-spokojnie-czesc-115-ksiega-wieczysta" element={<Navigate to="/blog/kupujesz-dom-czesc-115-ksiega-wieczysta-i-stan-prawny-nieruchomosci" replace />} />
+        <Route path="/blog/kupujesz-dom-oto-15-rzeczy-o-ktorych-nie-mozesz-zapomniec-zanim-sie-ostatecznie-zdecydujesz-aby-pozniej-mieszkac-i-spac-spokojnie-czesc-215-pozwoleniu-na-budowe-i-uzytkowanie-odbior-budynku-i-dokumentacja-techniczna" element={<Navigate to="/blog/kupujesz-dom-czesc-215-pozwolenie-na-budowe-odbior-budynku-i-dokumentacja-techniczna" replace />} />
+        <Route path="/blog/kupujesz-dom-oto-15-rzeczy-o-ktorych-nie-mozesz-zapomniec-zanim-sie-ostatecznie-zdecydujesz-aby-pozniej-mieszkac-i-spac-spokojnie-czesc-315-uzytkowanie-wieczyste-i-oplaty-przeksztalceniowe-" element={<Navigate to="/blog/kupujesz-dom-czesc-315-uzytkowanie-wieczyste-i-oplaty-przeksztalceniowe" replace />} />
+        <Route path="/blog/kupujesz-dom-oto-15-rzeczy-o-ktorych-nie-mozesz-zapomniec-zanim-sie-ostatecznie-zdecydujesz-aby-pozniej-mieszkac-i-spac-spokojnie-czesc-415-stan-techniczny-budynku" element={<Navigate to="/blog/kupujesz-dom-czesc-415-stan-techniczny-budynku-i-instalacji" replace />} />
+        <Route path="/blog/kupujesz-dom-oto-15-rzeczy-o-ktorych-nie-mozesz-zapomniec-zanim-sie-ostatecznie-zdecydujesz-aby-pozniej-mieszkac-i-spac-spokojnie-cz-515-dlaczego-warto-zasiegnac-opinii-sasiadow-przed-zakupem-domu" element={<Navigate to="/blog/kupujesz-dom-czesc-515-dlaczego-warto-zasiegnac-opinii-sasiadow-przed-zakupem-domu" replace />} />
+        <Route path="/blog/czy-przeglad-techniczny-budynku-jest-obowiazkowy-w-2025-roku" element={<Navigate to="/blog/czy-przeglad-techniczny-budynku-jest-obowiazkowy-przepisy-2027" replace />} />
+        <Route path="/blog/ile-kosztuje-przeglad-5letni-domu-w-2026-roku-cennik-i-ukryte-pulapki" element={<Navigate to="/blog/ile-kosztuje-przeglad-5letni-domu-w-2027-roku-cennik-i-ukryte-pulapki" replace />} />
         {/* Redirect legacy /blogDB URLs to canonical /blog */}
         <Route path="/blogDB" element={<Navigate to="/blog" replace />} />
         <Route path="/blogDB/:slug" element={<BlogSlugRedirect />} />

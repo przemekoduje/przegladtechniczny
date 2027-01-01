@@ -76,7 +76,7 @@ const HOUSE_ITEMS = [
   {
     key: "specjalista",
     title: "Odbiór techniczny mieszkania lub domu",
-    desc: "Odbiór mieszkania od dewelopera lub kontrola domu/lokalu przed zakupem",
+    desc: "Odbiór od dewelopera lub przed zakupem (opcjonalnie również ŚCHE – nr 38909)",
     price: 600,
     priceLabel: "600 zł",
   },
