@@ -1071,7 +1071,7 @@ img {
   padding: 20px 18px 40px;
 }
 
-.blog-modal-content a {
+.blog-modal-content a:not(.main_button):not(.sche_button):not(.hero-btn-primary) {
   color: #ea580c;
   font-weight: 600;
   text-decoration: underline;
@@ -1089,7 +1089,7 @@ img {
   border-radius: 12px;
   background: #ea580c;
   color: #ffffff !important;
-  text-decoration: none;
+  text-decoration: none !important;
   font-size: 14px;
   font-weight: 700;
   text-align: center;

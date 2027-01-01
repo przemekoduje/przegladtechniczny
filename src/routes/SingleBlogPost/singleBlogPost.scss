@@ -163,7 +163,7 @@
       padding-left: 20px;
     }
 
-    a {
+    a:not(.btn-cta):not(.main_button):not(.sche_button) {
       color: #ea580c;
       font-weight: 600;
       text-decoration: underline;
@@ -184,7 +184,7 @@
       margin: 12px 0;
       background: #ea580c;
       color: #ffffff !important;
-      text-decoration: none;
+      text-decoration: none !important;
       font-size: 16px;
       font-weight: 700;
       border-radius: 100px;
@@ -192,9 +192,15 @@
       box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);
       transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 
-      &:hover {
+      &:hover,
+      &:visited,
+      &:focus {
         background: #c2410c;
         color: #ffffff !important;
+        text-decoration: none !important;
+      }
+
+      &:hover {
         transform: translateY(-2px);
         box-shadow: 0 8px 20px rgba(234, 88, 12, 0.32);
       }
@@ -482,12 +488,19 @@
     display: inline-block;
     padding: 16px 36px;
     background: $color-anthracite;
-    color: $color-white;
-    text-decoration: none;
+    color: $color-white !important;
+    text-decoration: none !important;
     font-weight: 700;
     border-radius: 100px;
     transition: all 0.3s ease;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+
+    &:hover,
+    &:visited,
+    &:focus {
+      color: $color-white !important;
+      text-decoration: none !important;
+    }
 
     &:hover {
       transform: translateY(-3px) scale(1.05);
