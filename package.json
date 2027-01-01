@@ -55,7 +55,8 @@
     "bundle:code": "node scripts/bundle-codebase.js",
     "mobile:dev": "npm --prefix mobile run dev",
     "mobile:build": "npm --prefix mobile run build && mkdir -p public/m && cp -R mobile/dist/* public/m/",
-    "report:marketing": "node scripts/analytics-report.js"
+    "report:marketing": "node scripts/analytics-report.js",
+    "report:email": "node scripts/send-weekly-marketing-email.js"
   },
   "eslintConfig": {
     "extends": [
