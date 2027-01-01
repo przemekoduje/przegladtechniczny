@@ -86,6 +86,8 @@ async function fetchBlogPosts() {
           const title = f.title?.stringValue;
           if (!title) continue;
           const contentHtml = f.content?.stringValue || "";
+          const content2Html = f.content2?.stringValue || "";
+          const combinedText = `${stripHtml(contentHtml)} ${stripHtml(content2Html)}`.trim();
           const src = f.src?.stringValue || `${DOMAIN}/images/v2/hh_desktop6.png`;
           const dateVal =
             f.date?.timestampValue || f.date?.stringValue || doc.updateTime || new Date().toISOString();
@@ -93,7 +95,7 @@ async function fetchBlogPosts() {
             title,
             slug: createSlug(title),
             excerpt: stripHtml(contentHtml).slice(0, 160),
-            bodyPreview: stripHtml(contentHtml).slice(0, 1200),
+            bodyPreview: combinedText.slice(0, 2400),
             image: src,
             date: dateVal,
           });
