@@ -5,7 +5,7 @@ import { db, auth } from "../../firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { Helmet } from "react-helmet-async";
 import deburr from "lodash/deburr";
-import { trackBlogPostView } from "../../utils/analytics";
+import { trackBlogPostView, trackCtaClick } from "../../utils/analytics";
 import "./singleBlogPost.scss";
 
 export default function SingleBlogPost() {
@@ -229,8 +229,14 @@ export default function SingleBlogPost() {
 
                     <div className="post-cta">
                         <h3>Potrzebujesz przeglądu technicznego nieruchomości?</h3>
-                        <p>Skontaktuj się ze mną, aby umówić profesjonalny przegląd Twojego domu lub mieszkania.</p>
-                        <Link to="/#scope-container" className="btn-cta">Zobacz Ofertę</Link>
+                        <p>Wypełnij krótki formularz i umów profesjonalny przegląd Twojego domu lub mieszkania na Śląsku.</p>
+                        <Link
+                            to="/form"
+                            className="btn-cta"
+                            onClick={() => trackCtaClick("Zamów przegląd", `blog_post_cta_${slug}`, "/form")}
+                        >
+                            Zamów przegląd
+                        </Link>
                     </div>
                 </article>
 

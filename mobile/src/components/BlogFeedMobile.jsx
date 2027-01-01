@@ -1,6 +1,19 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { BookOpen, ArrowRight, X, Calendar, User, Share2, Sparkles } from 'lucide-react';
 import { db, collection, getDocs, limit, query } from '../services/firebase';
+
+const formatCategoryLabel = (categories, fallback = 'Poradnik') => {
+  if (Array.isArray(categories) && categories.length > 0) {
+    return categories.join(' · ');
+  }
+  if (typeof categories === 'string' && categories.trim()) {
+    return categories;
+  }
+  return fallback;
+};
+
+const hasHtmlTags = (value) => typeof value === 'string' && /<[a-z][\s\S]*>/i.test(value);
 
 const FALLBACK_POSTS = [
   {
@@ -30,19 +43,40 @@ const FALLBACK_POSTS = [
 ];
 
 export default function BlogFeedMobile({ onOpenOrder }) {
+  const navigate = useNavigate();
   const [posts, setPosts] = useState(FALLBACK_POSTS);
   const [selectedPost, setSelectedPost] = useState(null);
+
+  const handleGoToOrderForm = () => {
+    setSelectedPost(null);
+    if (typeof onOpenOrder === 'function') {
+      onOpenOrder();
+    } else {
+      navigate('/zamow');
+    }
+  };
+
+  const handleArticleLinkClick = (e) => {
+    const anchor = e.target.closest && e.target.closest('a');
+    if (!anchor) return;
+    const href = anchor.getAttribute('href') || '';
+    if (href === '/form' || href.startsWith('/form?') || href === '/#inspection-form') {
+      e.preventDefault();
+      handleGoToOrderForm();
+    }
+  };
 
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const q = query(collection(db, "posts"), limit(6));
+        const q = query(collection(db, "posts"), limit(30));
         const snapshot = await getDocs(q);
         if (!snapshot.empty) {
           const fetched = snapshot.docs.map(doc => ({
             id: doc.id,
             ...doc.data()
           }));
+          fetched.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
           setPosts(fetched);
         }
       } catch (err) {
@@ -79,7 +113,7 @@ export default function BlogFeedMobile({ onOpenOrder }) {
               loading="lazy"
             />
             <div className="blog-card-body">
-              <span className="blog-card-tag">{post.categories || 'Poradnik'}</span>
+              <span className="blog-card-tag">{formatCategoryLabel(post.categories, 'Poradnik')}</span>
               <h4 className="blog-card-title">{post.title}</h4>
               <span className="blog-card-readmore">
                 Czytaj artykuł <ArrowRight size={13} />
@@ -108,38 +142,46 @@ export default function BlogFeedMobile({ onOpenOrder }) {
               style={{ width: '100%', maxHeight: '220px', objectFit: 'cover', borderRadius: '12px', marginBottom: '16px' }}
             />
 
-            <span style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 700, textTransform: 'uppercase' }}>
-              {selectedPost.categories || 'Poradnik techniczny'}
+            <span style={{ fontSize: '11px', color: '#ea580c', fontWeight: 700, textTransform: 'uppercase' }}>
+              {formatCategoryLabel(selectedPost.categories, 'Poradnik techniczny')}
             </span>
-            <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#ffffff', lineHeight: '1.3', margin: '8px 0 16px' }}>
+            <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#0f172a', lineHeight: '1.3', margin: '8px 0 16px' }}>
               {selectedPost.title}
             </h2>
 
-            <div style={{ fontSize: '14px', lineHeight: '1.65', color: '#cbd5e1', whiteSpace: 'pre-line', marginBottom: '24px' }}>
-              {selectedPost.content}
+            <div
+              onClick={handleArticleLinkClick}
+              style={{ fontSize: '14.5px', lineHeight: '1.65', color: '#334155', whiteSpace: hasHtmlTags(selectedPost.content) ? 'normal' : 'pre-line', marginBottom: '24px' }}
+            >
+              {hasHtmlTags(selectedPost.content) ? (
+                <div dangerouslySetInnerHTML={{ __html: selectedPost.content }} />
+              ) : (
+                selectedPost.content
+              )}
               {selectedPost.content2 && (
-                <div style={{ marginTop: '16px' }}>
-                  {selectedPost.content2}
-                </div>
+                hasHtmlTags(selectedPost.content2) ? (
+                  <div style={{ marginTop: '16px' }} dangerouslySetInnerHTML={{ __html: selectedPost.content2 }} />
+                ) : (
+                  <div style={{ marginTop: '16px' }}>
+                    {selectedPost.content2}
+                  </div>
+                )
               )}
             </div>
 
-            <div className="summary-estimate-card" style={{ marginTop: '20px', textAlign: 'center' }}>
-              <h4 style={{ color: '#fff', fontSize: '15px', marginBottom: '6px' }}>
-                Potrzebujesz takiego badania w swoim domu?
+            <div className="summary-estimate-card" style={{ marginTop: '20px', textAlign: 'center', padding: '20px 16px' }}>
+              <h4 style={{ color: '#0f172a', fontSize: '16px', fontWeight: 800, marginBottom: '6px' }}>
+                Potrzebujesz przeglądu technicznego nieruchomości?
               </h4>
-              <p style={{ fontSize: '12.5px', color: '#94a3b8', marginBottom: '12px' }}>
-                Nasi inżynierowie z uprawnieniami PIIB przyjadą na Twój obiekt w ciągu 48h.
+              <p style={{ fontSize: '13px', color: '#475569', marginBottom: '14px', lineHeight: '1.45' }}>
+                Wypełnij krótki formularz — uprawniony inżynier PIIB przyjedzie na Twój obiekt w ciągu 48h.
               </p>
               <button 
                 type="button" 
                 className="hero-btn-primary"
-                onClick={() => {
-                  setSelectedPost(null);
-                  onOpenOrder();
-                }}
+                onClick={handleGoToOrderForm}
               >
-                Zamów badanie techniczne
+                Zamów przegląd
               </button>
             </div>
           </div>
