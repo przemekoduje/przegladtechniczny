@@ -31,8 +31,8 @@ export const citiesData = [
     lat: 50.264,
     lng: 19.023,
     slug: "katowice",
-    seoTitle: "Przeglądy Budowlane Katowice – Przegląd Domu 5-letni i Roczny | Śląsk",
-    seoDescription: "Przeglądy budowlane i przegląd domu w Katowicach (Ligota, Kostuchna, Murcki, Piotrowice, Śródmieście). Pakiet 5-letni 900 zł, uprawnienia SLK/2122/OWOK/08.",
+    seoTitle: "Przegląd Budowlany Katowice (400 zł) – Odbiory, Domy, PDF 3h",
+    seoDescription: "Przeglądy budowlane 5-letnie (400 zł, pakiet 900 zł) i odbiory budowlane mieszkań/domów (600 zł) w Katowicach (Ligota, Kostuchna, Śródmieście). PDF w 3h!",
     localDescription: "Katowice to miasto kontrastów – od zabytkowych kamienic i modernistycznej architektury po nowoczesne wieżowce. Jako inżynierowie zwracamy tu szczególną uwagę na szkody górnicze w południowych dzielnicach oraz stan techniczny wielkiej płyty.",
     nearbyCities: [
       { name: "Chorzów", slug: "chorzow" },
@@ -81,8 +81,8 @@ export const citiesData = [
     lat: 50.294,
     lng: 18.6657,
     slug: "gliwice",
-    seoTitle: "Przeglądy Budowlane Gliwice – Przegląd Domu 5-letni i Roczny | Śląsk",
-    seoDescription: "Przeglądy budowlane i przegląd domu w Gliwicach (Sośnica, Łabędy, Zatorze, Sikornik, Żerniki). Pakiet 5-letni 900 zł, inżynier z uprawnieniami SLK/2122/OWOK/08.",
+    seoTitle: "Przegląd Budowlany Gliwice (400 zł) – Odbiory, Domy, PDF 3h",
+    seoDescription: "Przeglądy budowlane 5-letnie (400 zł, pakiet 900 zł) i odbiory budowlane (600 zł + ŚCHE) w Gliwicach (Zatorze, Łabędy, Sośnica, Sikornik). PDF w 3h!",
     localDescription: "Gliwice to poligon budowlany o dwóch twarzach. Z jednej strony historyczne Zatorze i Śródmieście z wymagającymi drewnianymi stropami. Z drugiej – dynamiczne nowe osiedla, gdzie pośpiech deweloperów często odbija się na izolacji.",
     nearbyCities: [
       { name: "Zabrze", slug: "zabrze" },
@@ -131,8 +131,8 @@ export const citiesData = [
     lat: 50.3086,
     lng: 18.787,
     slug: "zabrze",
-    seoTitle: "Przeglądy Budowlane Zabrze – Przegląd Domu 5-letni i Roczny | Śląsk",
-    seoDescription: "Przeglądy budowlane i przegląd domu w Zabrzu (Makoszowy, Kończyce, Rokitnica, Mikulczyce, Centrum). Pakiet 5-letni 900 zł, szkody górnicze, protokół do polisy.",
+    seoTitle: "Przegląd Budowlany Zabrze (400 zł) – Odbiory, Domy, PDF 3h",
+    seoDescription: "Przeglądy budowlane (400 zł, pakiet 900 zł) i odbiory budowlane (600 zł) w Zabrzu (Makoszowy, Rokitnica, Mikulczyce). Szkody górnicze, protokół PDF w 3h!",
     localDescription: "Zabrze to miasto o wyjątkowej, ale trudnej strukturze geologicznej. Intensywna eksploatacja górnicza w przeszłości wymusiła stosowanie zabezpieczeń (kotwienie), których stan techniczny jest kluczowy dla bezpieczeństwa.",
     nearbyCities: [
       { name: "Gliwice", slug: "gliwice" },
@@ -181,8 +181,8 @@ export const citiesData = [
     lat: 50.347,
     lng: 18.9232,
     slug: "bytom",
-    seoTitle: "Przeglądy Techniczne Bytom | Ekspertyzy Budowlane",
-    seoDescription: "Rzetelne przeglądy okresowe w Bytomiu. Sprawdzamy stan techniczny kamienic i budynków narażonych na osiadanie terenu.",
+    seoTitle: "Przegląd Budowlany Bytom (400 zł) – Odbiory, Kamienice, PDF 3h",
+    seoDescription: "Przegląd budowlany 5-letni (400 zł, pakiet 900 zł) i odbiory budowlane (600 zł) w Bytomiu. Kontrole kamienic, szkody górnicze, protokół do polisy w 3h!",
     localDescription: "Bytom posiada piękną architekturę secesyjną, która niestety mocno ucierpiała przez szkody górnicze. Nasze przeglądy w Bytomiu skupiają się na statyce budynków i szczelności instalacji gazowych.",
     risks: [
       {
@@ -209,8 +209,8 @@ export const citiesData = [
     lat: 50.2858,
     lng: 18.8748,
     slug: "ruda-slaska",
-    seoTitle: "Przeglądy Budowlane Ruda Śląska | Inżynier z Uprawnieniami",
-    seoDescription: "Przeglądy roczne i 5-letnie w Rudzie Śląskiej. Obsługa wspólnot mieszkaniowych i domów jednorodzinnych. Halemba, Wirek, Bielszowice.",
+    seoTitle: "Przegląd Budowlany Ruda Śląska (400 zł) – Odbiory, PDF 3h",
+    seoDescription: "Przeglądy budowlane (400 zł, pakiet 900 zł) i odbiory budowlane (600 zł) w Rudzie Śląskiej (Halemba, Wirek, Bielszowice). Protokół do polisy i c-KOB w 3h!",
     localDescription: "Ruda Śląska to aglomeracja wielu dzielnic o zróżnicowanym charakterze. Od szkód górniczych w Halembie po starą zabudowę Wirku. Skupiamy się tu na fundamentach i dylatacjach.",
     risks: [
       {
@@ -237,8 +237,8 @@ export const citiesData = [
     lat: 50.297,
     lng: 18.954,
     slug: "chorzow",
-    seoTitle: "Przegląd Budynku Chorzów | Kontrole Okresowe KOB",
-    seoDescription: "Prowadzenie Książki Obiektu Budowlanego w Chorzowie. Przeglądy instalacji i konstrukcji. Skontaktuj się z inżynierem.",
+    seoTitle: "Przegląd Budowlany Chorzów (400 zł) – Odbiory, KOB, PDF 3h",
+    seoDescription: "Przegląd budowlany 5-letni (400 zł, pakiet 900 zł), odbiory budowlane (600 zł) i wpisy c-KOB w Chorzowie. Domy i wspólnoty, protokół PDF na e-mail w 3h!",
     localDescription: "Chorzów łączy starą tkankę miejską z terenami parkowymi. Głównym wyzwaniem inżynierskim jest tu wiek budynków oraz adaptacja starych konstrukcji do nowych norm energetycznych.",
     risks: [
       {
@@ -265,8 +265,8 @@ export const citiesData = [
     lat: 50.2906,
     lng: 18.9195,
     slug: "swietochlowice",
-    seoTitle: "Przeglądy Budowlane Świętochłowice",
-    seoDescription: "Inżynier budownictwa Świętochłowice. Przeglądy, opinie techniczne, odbiory.",
+    seoTitle: "Przegląd Budowlany Świętochłowice (400 zł) – Odbiory, PDF 3h",
+    seoDescription: "Przegląd budowlany 5-letni (400 zł, pakiet 900 zł) i odbiory budowlane mieszkań/domów (600 zł) w Świętochłowicach. Inżynier SLK/2122/OWOK/08, PDF w 3h!",
     localDescription: "Świętochłowice to miasto o gęstej zabudowie historycznej. Skupiamy się tutaj na ocenie stanu technicznego murów oraz bezpieczeństwie pożarowym (kominy, instalacje).",
     risks: [
       {
@@ -293,8 +293,8 @@ export const citiesData = [
     lat: 50.308,
     lng: 19.03,
     slug: "siemianowice-slaskie",
-    seoTitle: "Inżynier Budowlany Siemianowice Śląskie",
-    seoDescription: "Przeglądy techniczne i odbiory mieszkań Siemianowice. Bytków, Michałkowice, Centrum.",
+    seoTitle: "Przegląd Budowlany Siemianowice (400 zł) – Odbiory, PDF 3h",
+    seoDescription: "Przeglądy budowlane (400 zł, pakiet 900 zł) i odbiory budowlane mieszkań (600 zł) w Siemianowicach Śląskich (Bytków, Michałkowice). Protokół PDF w 3h!",
     localDescription: "Siemianowice to dynamicznie rozwijające się osiedla (np. Bytków) sąsiadujące z postindustrialną historią. Wykonujemy tu dużo odbiorów deweloperskich.",
     risks: [
       {
@@ -321,8 +321,8 @@ export const citiesData = [
     lat: 50.384,
     lng: 18.9456,
     slug: "piekary-slaskie",
-    seoTitle: "Przeglądy Budowlane Piekary Śląskie",
-    seoDescription: "Fachowe przeglądy domów i budynków w Piekarach Śląskich. Zadzwoń i umów termin.",
+    seoTitle: "Przegląd Budowlany Piekary Śląskie (400 zł) – Odbiory, PDF 3h",
+    seoDescription: "Kontrola okresowa domów (400 zł, pakiet 5-letni 900 zł) i odbiory budowlane (600 zł) w Piekarach Śląskich. Protokół do polisy OWU i PINB nawet w 3h!",
     localDescription: "W Piekarach Śląskich dominują domy jednorodzinne oraz osiedla z lat 70-tych. Nasza praca skupia się na audytach energetycznych i kontroli stanu dachów.",
     risks: [
       {
@@ -349,8 +349,8 @@ export const citiesData = [
     lat: 50.1144,
     lng: 18.9966,
     slug: "tychy",
-    seoTitle: "Przegląd Budowlany Tychy | Audytor Energetyczny",
-    seoDescription: "Tychy: Przeglądy 5-letnie, Świadectwa Energetyczne, Odbiory mieszkań. Sprawdź ofertę inżyniera.",
+    seoTitle: "Przegląd Budowlany Tychy (400 zł) – Odbiory, ŚCHE, PDF 3h",
+    seoDescription: "Przeglądy budowlane 5-letnie (400 zł, pakiet 900 zł), odbiory mieszkań (600 zł) i świadectwa ŚCHE (nr 38909) w Tychach. Uprawniony inżynier, PDF w 3h!",
     localDescription: "Tychy to przykład dobrze zaplanowanego miasta modernistycznego, jednak upływ czasu dotyka tutejsze budynki. Skupiamy się na problemach 'wielkiej płyty' oraz termomodernizacji.",
     risks: [
       {
@@ -377,8 +377,8 @@ export const citiesData = [
     lat: 50.2446,
     lng: 19.1391,
     slug: "myslowice",
-    seoTitle: "Przeglądy Budynków Mysłowice",
-    seoDescription: "Mysłowice - przeglądy techniczne, opinie, ekspertyzy. Obsługa firm i klientów indywidualnych.",
+    seoTitle: "Przegląd Budowlany Mysłowice (400 zł) – Odbiory, PDF 3h",
+    seoDescription: "Przegląd budowlany 5-letni (400 zł, pakiet 900 zł) i odbiory budowlane domów oraz mieszkań (600 zł) w Mysłowicach. Protokół PDF do polisy nawet w 3h!",
     localDescription: "Mysłowice to miasto o zróżnicowanej zabudowie, często narażone na podtopienia i szkody górnicze. Wymaga to kompleksowego podejścia do izolacji i konstrukcji.",
     risks: [
       {
@@ -407,8 +407,8 @@ export const citiesData = [
     lat: 50.2781,
     lng: 19.1343,
     slug: "sosnowiec",
-    seoTitle: "Przeglądy Budowlane Sosnowiec | Inżynier Zagłębie",
-    seoDescription: "Profesjonalne przeglądy budowlane w Sosnowcu. Mieszkania, domy, hale przemysłowe.",
+    seoTitle: "Przegląd Budowlany Sosnowiec (400 zł) – Odbiory, Domy, PDF 3h",
+    seoDescription: "Przeglądy budowlane (400 zł, pakiet 900 zł), odbiory budowlane mieszkań (600 zł) i kontrole hal c-KOB w Sosnowcu. Inżynier SLK/2122/OWOK/08, PDF w 3h!",
     localDescription: "Sosnowiec jako stolica Zagłębia posiada wiele terenów poprzemysłowych oraz starą zabudowę czynszową. Problemy często dotyczą osiadania gruntów nasypowych i wilgoci.",
     risks: [
       {
@@ -435,8 +435,8 @@ export const citiesData = [
     lat: 50.3309,
     lng: 19.2079,
     slug: "dabrowa-gornicza",
-    seoTitle: "Inżynier Budownictwa Dąbrowa Górnicza",
-    seoDescription: "Przeglądy techniczne i odbiory Dąbrowa Górnicza. Gołonóg, Centrum, Ząbkowice.",
+    seoTitle: "Przegląd i Odbiory Budowlane Dąbrowa Górnicza (400/600 zł)",
+    seoDescription: "Przeglądy budowlane 5-letnie (400 zł, pakiet 900 zł) i odbiory budowlane mieszkań/domów (600 zł) w Dąbrowie Górniczej (Gołonóg, Ząbkowice). PDF w 3h!",
     localDescription: "Dąbrowa to miasto przestrzenne, z dużą ilością terenów zielonych i jezior, ale też przemysłu. Weryfikujemy tu często wpływ wód gruntowych na piwnice.",
     risks: [
       {
@@ -463,8 +463,8 @@ export const citiesData = [
     lat: 50.3185,
     lng: 19.0737,
     slug: "czeladz",
-    seoTitle: "Przeglądy Budowlane Czeladź",
-    seoDescription: "Usługi inżynierskie w Czeladzi. Przeglądy roczne i 5-letnie, opinie techniczne.",
+    seoTitle: "Przegląd Budowlany Czeladź (400 zł) – Odbiory, Domy, PDF 3h",
+    seoDescription: "Kontrola okresowa domów (400 zł, pakiet 5-letni 900 zł) i odbiory budowlane mieszkań (600 zł) w Czeladzi. Protokół do ubezpieczenia i PINB nawet w 3h!",
     localDescription: "Czeladź, najstarsze miasto Zagłębia, wymaga dbałości o historyczną substancję przy jednoczesnym rozwoju stref logistycznych.",
     risks: [
       {
@@ -491,8 +491,8 @@ export const citiesData = [
     lat: 50.1439,
     lng: 18.7756,
     slug: "orzesze",
-    seoTitle: "Przeglądy Domów Orzesze",
-    seoDescription: "Przeglądy budowlane Orzesze i okolice. Sprawdź stan techniczny swojego domu.",
+    seoTitle: "Przegląd Budowlany Orzesze (400 zł) – Odbiory Domów, PDF 3h",
+    seoDescription: "Przegląd budowlany 5-letni domu (400 zł, pakiet 900 zł) i odbiory budowlane przed zakupem (600 zł) w Orzeszu i okolicach. Protokół PDF na e-mail w 3h!",
     localDescription: "Orzesze to dominująca zabudowa jednorodzinna. Skupiamy się tu na przeglądach okresowych domów prywatnych oraz audytach Czyste Powietrze.",
     risks: [
       {
@@ -519,8 +519,8 @@ export const citiesData = [
     lat: 50.2034,
     lng: 19.2722,
     slug: "jaworzno",
-    seoTitle: "Przeglądy Budowlane Jaworzno",
-    seoDescription: "Inżynier Jaworzno. Przeglądy, odbiory, opinie techniczne. Szybki dojazd.",
+    seoTitle: "Przegląd Budowlany Jaworzno (400 zł) – Odbiory, Domy, PDF 3h",
+    seoDescription: "Przeglądy budowlane 5-letnie (400 zł, pakiet 900 zł) i odbiory budowlane mieszkań oraz domów (600 zł) w Jaworznie. Inżynier PIIB, protokół PDF w 3h!",
     localDescription: "Jaworzno to miasto o dużej powierzchni i zróżnicowanym terenie. Wykonujemy tu przeglądy zarówno w centrum, jak i w dzielnicach podmiejskich.",
     risks: [
       {
@@ -549,8 +549,8 @@ export const citiesData = [
     lat: 50.1692,
     lng: 18.9044,
     slug: "mikolow",
-    seoTitle: "Przeglądy Techniczne Mikołów",
-    seoDescription: "Ekspertyzy i przeglądy budowlane w Mikołowie. Kamionka, Centrum, Borowa Wieś.",
+    seoTitle: "Przegląd Budowlany Mikołów (400 zł) – Odbiory, Domy, PDF 3h",
+    seoDescription: "Przeglądy budowlane (400 zł, pakiet 900 zł) i odbiory budowlane domów (600 zł) w Mikołowie (Kamionka, Borowa Wieś). Protokół do polisy i ŚCHE, PDF w 3h!",
     localDescription: "Mikołów to popularne miejsce do życia z dużą ilością nowych inwestycji deweloperskich, które wymagają wnikliwej kontroli przy odbiorze.",
     risks: [
       {
@@ -579,8 +579,8 @@ export const citiesData = [
     lat: 50.4445,
     lng: 18.8555,
     slug: "tarnowskie-gory",
-    seoTitle: "Przeglądy Budowlane Tarnowskie Góry",
-    seoDescription: "Inżynier Tarnowskie Góry. Zabytki, domy jednorodzinne, obiekty handlowe.",
+    seoTitle: "Przegląd i Odbiory Budowlane Tarnowskie Góry (400/600 zł)",
+    seoDescription: "Przegląd budowlany 5-letni (400 zł, pakiet 900 zł) i odbiory budowlane mieszkań/domów (600 zł + ŚCHE) w Tarnowskich Górach. Inżynier PIIB, PDF w 3h!",
     localDescription: "Miasto Gwarków to specyficzny grunt (dolomit) i historyczne podziemia. Budownictwo tutaj wymaga uwzględnienia stabilności podłoża.",
     risks: [
       {
@@ -607,8 +607,8 @@ export const citiesData = [
     lat: 50.3981,
     lng: 18.6277,
     slug: "pyskowice",
-    seoTitle: "Przegląd Budowlany Pyskowice - Audyty i Odbiory Domów",
-    seoDescription: "Profesjonalne przeglądy techniczne budynków w Pyskowicach. Dojazd w cenie usługi. Sprawdź stan swojego domu przed zakupem lub ubezpieczeniem.",
+    seoTitle: "Przegląd Budowlany Pyskowice (400 zł) – Odbiory Domów, PDF 3h",
+    seoDescription: "Kontrola okresowa domów (400 zł, pakiet 5-letni 900 zł) i odbiory budowlane (600 zł) w Pyskowicach. Dojazd w cenie, protokół PDF do polisy nawet w 3h!",
     localDescription: "Obsługujemy zarówno zabytkowe kamienice w centrum Pyskowic, jak i nową zabudowę jednorodzinną. Gwarantujemy terminy w ciągu 48h dla mieszkańców powiatu gliwickiego.",
     risks: [
       {
@@ -635,8 +635,8 @@ export const citiesData = [
     lat: 50.0956,
     lng: 18.542,
     slug: "rybnik",
-    seoTitle: "Przeglądy Budowlane Rybnik | Inżynier",
-    seoDescription: "Usługi inżynierskie w Rybniku. Przeglądy okresowe, opinie techniczne, odbiory domów.",
+    seoTitle: "Przegląd Budowlany Rybnik (400 zł) – Odbiory, Domy, PDF 3h",
+    seoDescription: "Przeglądy budowlane 5-letnie (400 zł, pakiet 900 zł) i odbiory budowlane mieszkań/domów (600 zł) w Rybniku. Szkody górnicze, protokół PDF na e-mail w 3h!",
     localDescription: "Rybnik to miasto, które mocno stawia na walkę ze smogiem. Nasze usługi tutaj często dotyczą termomodernizacji i wymiany źródeł ciepła.",
     risks: [
       {

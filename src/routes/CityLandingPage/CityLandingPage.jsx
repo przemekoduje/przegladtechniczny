@@ -91,99 +91,171 @@ const CityLandingPage = () => {
 
       <Faq customCity={cityData.name} />
 
-      {(cityData.localFaqs?.length > 0 || cityData.nearbyCities?.length > 0) && (
-        <section
-          aria-label={`Najczęstsze pytania i obszar działania – ${cityData.name}`}
+      <section
+        aria-label={`Odbiory budowlane, pytania i obszar działania – ${cityData.name}`}
+        style={{
+          maxWidth: "1100px",
+          margin: "0 auto",
+          padding: "48px 24px 64px",
+          borderTop: "1px solid #e2e8f0",
+        }}
+      >
+        <div
           style={{
-            maxWidth: "1100px",
-            margin: "0 auto",
-            padding: "48px 24px 64px",
-            borderTop: "1px solid #e2e8f0",
+            background: "#0f172a",
+            color: "#f8fafc",
+            borderRadius: "16px",
+            padding: "28px 30px",
+            marginBottom: "40px",
+            borderLeft: "5px solid #ea580c",
           }}
         >
-          {cityData.localFaqs?.length > 0 && (
-            <div style={{ marginBottom: "40px" }}>
-              <h2 style={{ fontSize: "1.75rem", marginBottom: "20px", color: "#0f172a" }}>
-                Przegląd domu {cityData.locative} – najczęstsze pytania (FAQ)
-              </h2>
-              <div style={{ display: "grid", gap: "16px" }}>
-                {cityData.localFaqs.map((item, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      background: "#ffffff",
-                      border: "1px solid #e2e8f0",
-                      borderRadius: "12px",
-                      padding: "20px 24px",
-                    }}
-                  >
-                    <h3 style={{ fontSize: "1.05rem", marginBottom: "8px", color: "#0f172a" }}>
-                      {item.q}
-                    </h3>
-                    <p style={{ margin: 0, color: "#475569", lineHeight: 1.6 }}>{item.a}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div
+          <span
             style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: "24px",
-              background: "#f8fafc",
-              borderRadius: "12px",
-              padding: "24px",
-              border: "1px solid #e2e8f0",
+              display: "inline-block",
+              fontSize: "0.78rem",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              color: "#fb923c",
+              marginBottom: "8px",
             }}
           >
+            Odbiory budowlane i techniczne · {cityData.name}
+          </span>
+          <h2 style={{ fontSize: "1.55rem", margin: "0 0 12px", color: "#ffffff" }}>
+            Odbiory budowlane mieszkań od dewelopera i domów {cityData.locative} (600 zł)
+          </h2>
+          <p style={{ margin: "0 0 16px", color: "#cbd5e1", lineHeight: 1.65 }}>
+            Kupujesz mieszkanie od dewelopera lub dom na rynku wtórnym {cityData.locative}? Niezależny inżynier z uprawnieniami budowlanymi (SLK/2122/OWOK/08) przeprowadzi szczegółowy odbiór techniczny (tynki, wylewki, okna, wilgotnościomierz, termowizja, szkody górnicze) za stałą cenę <strong>600 zł</strong>. Przy tej samej wizycie możemy również wykonać oficjalne <strong>Świadectwo Charakterystyki Energetycznej (wpis ŚCHE nr 38909)</strong> oraz <Link to="/inspekcje-dronem-termowizja" style={{ color: "#fb923c", fontWeight: 600 }}>inspekcję dachu dronem 4K</Link>.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
+            <Link
+              to="/odbior-techniczny"
+              style={{
+                display: "inline-block",
+                padding: "11px 22px",
+                borderRadius: "999px",
+                background: "#ea580c",
+                color: "#ffffff",
+                fontWeight: 700,
+                textDecoration: "none",
+              }}
+            >
+              Sprawdź odbiory techniczne i ŚCHE
+            </Link>
+            <Link
+              to="/form"
+              style={{
+                display: "inline-block",
+                padding: "11px 22px",
+                borderRadius: "999px",
+                border: "1px solid rgba(255,255,255,0.28)",
+                color: "#ffffff",
+                fontWeight: 600,
+                textDecoration: "none",
+              }}
+            >
+              Umów wizytę {cityData.locative}
+            </Link>
+          </div>
+        </div>
+
+        <div style={{ marginBottom: "40px" }}>
+          <h2 style={{ fontSize: "1.75rem", marginBottom: "20px", color: "#0f172a" }}>
+            Przegląd domu i odbiory budowlane {cityData.locative} – najczęstsze pytania (FAQ)
+          </h2>
+          <div style={{ display: "grid", gap: "16px" }}>
+            {(cityData.localFaqs || []).map((item, idx) => (
+              <div
+                key={idx}
+                style={{
+                  background: "#ffffff",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "12px",
+                  padding: "20px 24px",
+                }}
+              >
+                <h3 style={{ fontSize: "1.05rem", marginBottom: "8px", color: "#0f172a" }}>
+                  {item.q}
+                </h3>
+                <p style={{ margin: 0, color: "#475569", lineHeight: 1.6 }}>{item.a}</p>
+              </div>
+            ))}
+            <div
+              style={{
+                background: "#ffffff",
+                border: "1px solid #e2e8f0",
+                borderRadius: "12px",
+                padding: "20px 24px",
+              }}
+            >
+              <h3 style={{ fontSize: "1.05rem", marginBottom: "8px", color: "#0f172a" }}>
+                Czy wykonujecie odbiory budowlane i techniczne mieszkań od dewelopera {cityData.locative}?
+              </h3>
+              <p style={{ margin: 0, color: "#475569", lineHeight: 1.6 }}>
+                Tak — realizujemy odbiory budowlane mieszkań od dewelopera oraz przeglądy domów przed zakupem na rynku wtórnym {cityData.locative} w stałej cenie 600 zł (laser, łata, wilgotnościomierz, termowizja, normy PN). Możemy też od razu wystawić Świadectwo Charakterystyki Energetycznej (wpis ŚCHE nr 38909).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+            gap: "24px",
+            background: "#f8fafc",
+            borderRadius: "12px",
+            padding: "24px",
+            border: "1px solid #e2e8f0",
+          }}
+        >
+          <div>
+            <h3 style={{ fontSize: "1rem", marginBottom: "10px", color: "#0f172a" }}>
+              Powiązane przeglądy i odbiory {cityData.locative}
+            </h3>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "6px" }}>
+              <li><Link to="/przeglad-budowlany">Kontrola okresowa domu jednorodzinnego i budynków (400 zł)</Link></li>
+              <li><Link to="/przeglad-elektryczny">Przegląd elektryczny i pomiary SEP (400 zł)</Link></li>
+              <li><Link to="/przeglad-gazowy">Roczny przegląd instalacji gazowej (250 zł)</Link></li>
+              <li><Link to="/przeglad-wentylacyjny">Przegląd wentylacji grawitacyjnej anemometrem (350 zł)</Link></li>
+              <li><Link to="/odbior-techniczny">Odbiory budowlane i techniczne {cityData.locative} (600 zł) + ŚCHE</Link></li>
+              <li><Link to="/inspekcje-dronem-termowizja">Inspekcje dronem, termowizja i pomiary terenowe</Link></li>
+              <li><Link to="/form">Formularz zamówienia online (bez logowania)</Link></li>
+            </ul>
+          </div>
+
+          {cityData.nearbyCities?.length > 0 && (
             <div>
               <h3 style={{ fontSize: "1rem", marginBottom: "10px", color: "#0f172a" }}>
-                Powiązane przeglądy {cityData.locative}
+                Przeglądy i odbiory budowlane w okolicznych miastach
               </h3>
-              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "6px" }}>
-                <li><Link to="/przeglad-budowlany">Przegląd budowlany roczny i 5-letni (Śląsk)</Link></li>
-                <li><Link to="/przeglad-elektryczny">Przegląd elektryczny i pomiary SEP</Link></li>
-                <li><Link to="/przeglad-gazowy">Roczny przegląd instalacji gazowej</Link></li>
-                <li><Link to="/przeglad-wentylacyjny">Przegląd wentylacji i przewodów kominowych</Link></li>
-                <li><Link to="/odbior-techniczny">Odbiór techniczny (deweloper i rynek wtórny)</Link></li>
-                <li><Link to="/inspekcje-dronem-termowizja">Inspekcje dronem, termowizja i pomiary terenowe</Link></li>
-                <li><Link to="/form">Formularz zamówienia przeglądu online</Link></li>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {cityData.nearbyCities.map((nb) => (
+                  <li key={nb.slug}>
+                    <Link
+                      to={`/przeglad-budowlany-${nb.slug}`}
+                      style={{
+                        display: "inline-block",
+                        padding: "6px 12px",
+                        background: "#ffffff",
+                        border: "1px solid #cbd5e1",
+                        borderRadius: "999px",
+                        fontSize: "0.9rem",
+                        textDecoration: "none",
+                        color: "#0f172a",
+                      }}
+                    >
+                      Przegląd budowlany {nb.name}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
-
-            {cityData.nearbyCities?.length > 0 && (
-              <div>
-                <h3 style={{ fontSize: "1rem", marginBottom: "10px", color: "#0f172a" }}>
-                  Przeglądy budowlane w okolicznych miastach
-                </h3>
-                <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                  {cityData.nearbyCities.map((nb) => (
-                    <li key={nb.slug}>
-                      <Link
-                        to={`/przeglad-budowlany-${nb.slug}`}
-                        style={{
-                          display: "inline-block",
-                          padding: "6px 12px",
-                          background: "#ffffff",
-                          border: "1px solid #cbd5e1",
-                          borderRadius: "999px",
-                          fontSize: "0.9rem",
-                          textDecoration: "none",
-                          color: "#0f172a",
-                        }}
-                      >
-                        Przegląd budowlany {nb.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+          )}
+        </div>
+      </section>
 
       <Footer />
     </div>

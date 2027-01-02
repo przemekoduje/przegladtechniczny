@@ -271,15 +271,15 @@ async function main() {
         ],
       },
       bodyHtml: `
-        <h1>Przegląd budowlany roczny i 5-letni (Śląsk) – protokół do polisy i ochrony przy szkodach budowlanych</h1>
-        <p>Zgodnie z art. 62 ustawy Prawo budowlane okresowy przegląd budowlany budynku jest obowiązkowy. Aktualny protokół z pieczęcią inżyniera (uprawnienia SLK/2122/OWOK/08) chroni Cię przed odmową wypłaty odszkodowania przez ubezpieczyciela (OWU) po szkodzie budowlanej (wichura, zalanie, pożar, szkody górnicze) oraz przed mandatem PINB.</p>
-        <h2>Cennik i czas realizacji</h2>
+        <h1>Przegląd budowlany i kontrola okresowa domu jednorodzinnego oraz budynków (Śląsk)</h1>
+        <p>Zgodnie z art. 62 ustawy Prawo budowlane okresowa kontrola domu jednorodzinnego i budynków wielorodzinnych jest obowiązkowa. Aktualny protokół z pieczęcią inżyniera (uprawnienia SLK/2122/OWOK/08) chroni Cię przed odmową wypłaty odszkodowania przez ubezpieczyciela (OWU) po szkodzie budowlanej (wichura, zalanie, pożar, szkody górnicze) oraz przed mandatem PINB.</p>
+        <h2>Cennik i czas realizacji kontroli okresowej na Śląsku</h2>
         <ul>
-          <li>Przegląd budowlany domu (5-letni): <strong>400 zł</strong></li>
+          <li>Kontrola okresowa domu jednorodzinnego / przegląd budowlany 5-letni: <strong>400 zł</strong></li>
           <li>Kompletny pakiet 5-letni (budowlany + elektryczny + gazowy): <strong>900 zł</strong></li>
           <li>Podpisany protokół PDF wysyłamy na e-mail nawet w <strong>3 godziny (ad hoc)</strong>.</li>
         </ul>
-        <p><a href="/form">Umów przegląd budowlany online</a> lub zadzwoń: <a href="tel:+48690029414">690 029 414</a>.</p>`,
+        <p><a href="/form">Umów kontrolę okresową domu online</a> lub zadzwoń: <a href="tel:+48690029414">690 029 414</a>.</p>`,
     },
     {
       path: "/przeglad-elektryczny",
@@ -464,13 +464,17 @@ async function main() {
           .map((r) => `<li><strong>${escapeHtml(r.title)}:</strong> ${escapeHtml(r.description)}</li>`)
           .join("")}</ul>`
       : "";
-    const faqsHtml = Array.isArray(city.localFaqs) && city.localFaqs.length > 0
-      ? `<h2>Przegląd domu ${escapeHtml(city.locative || city.name)} – najczęstsze pytania (FAQ)</h2>${city.localFaqs
-          .map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`)
-          .join("")}`
-      : "";
+    const odbioryFaq = {
+      q: `Czy wykonujecie odbiory budowlane i techniczne mieszkań od dewelopera ${city.locative || city.name}?`,
+      a: `Tak — realizujemy odbiory budowlane mieszkań od dewelopera oraz przeglądy domów przed zakupem na rynku wtórnym ${city.locative || city.name} w stałej cenie 600 zł (normy PN, laser, wilgotnościomierz, termowizja). Przy jednej wizycie możemy też wystawić Świadectwo Charakterystyki Energetycznej (wpis ŚCHE nr 38909).`,
+    };
+    const combinedFaqs = [...(Array.isArray(city.localFaqs) ? city.localFaqs : []), odbioryFaq];
+
+    const faqsHtml = `<h2>Przegląd domu i odbiory budowlane ${escapeHtml(city.locative || city.name)} – najczęstsze pytania (FAQ)</h2>${combinedFaqs
+      .map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`)
+      .join("")}`;
     const nearbyHtml = Array.isArray(city.nearbyCities) && city.nearbyCities.length > 0
-      ? `<h2>Przeglądy budowlane w okolicznych miastach</h2><ul>${city.nearbyCities
+      ? `<h2>Przeglądy i odbiory budowlane w okolicznych miastach</h2><ul>${city.nearbyCities
           .map((nb) => `<li><a href="/przeglad-budowlany-${nb.slug}">Przegląd budowlany ${escapeHtml(nb.name)}</a></li>`)
           .join("")}</ul>`
       : "";
@@ -479,7 +483,7 @@ async function main() {
       {
         "@type": ["LocalBusiness", "ProfessionalService"],
         "@id": `${pageUrl}#business`,
-        name: `Przeglądy Budowlane ${city.name} – Inżynier Przemysław Rakotny`,
+        name: `Przeglądy i Odbiory Budowlane ${city.name} – Inżynier Przemysław Rakotny`,
         url: pageUrl,
         telephone: "+48690029414",
         priceRange: "$$",
@@ -499,19 +503,16 @@ async function main() {
           { "@type": "ListItem", position: 3, name: `Przegląd Budowlany ${city.name}`, item: pageUrl },
         ],
       },
-    ];
-
-    if (Array.isArray(city.localFaqs) && city.localFaqs.length > 0) {
-      graphItems.push({
+      {
         "@type": "FAQPage",
         "@id": `${pageUrl}#faq`,
-        mainEntity: city.localFaqs.map((f) => ({
+        mainEntity: combinedFaqs.map((f) => ({
           "@type": "Question",
           name: f.q,
           acceptedAnswer: { "@type": "Answer", text: f.a },
         })),
-      });
-    }
+      },
+    ];
 
     return {
       path: `/przeglad-budowlany-${city.slug}`,
@@ -522,19 +523,21 @@ async function main() {
         "@graph": graphItems,
       },
       bodyHtml: `
-        <h1>Przegląd budowlany ${escapeHtml(city.name)} – roczny i 5-letni przegląd domu</h1>
+        <h1>Przegląd budowlany i odbiory budowlane ${escapeHtml(city.name)} – kontrola okresowa domu (400 zł)</h1>
         <p>${escapeHtml(description)}</p>
         ${city.localDescription ? `<p>${escapeHtml(city.localDescription)}</p>` : ""}
         ${risksHtml}
-        <h2>Zakres przeglądów ${escapeHtml(city.locative || city.name)}</h2>
+        <h2>Odbiory budowlane i techniczne ${escapeHtml(city.locative || city.name)} (600 zł) + ŚCHE</h2>
+        <p>Wykonujemy niezależne <a href="/odbior-techniczny">odbiory budowlane i techniczne mieszkań od dewelopera oraz domów na rynku wtórnym ${escapeHtml(city.locative || city.name)}</a> za 600 zł (laser, wilgotnościomierz, termowizja, opcjonalnie <a href="/inspekcje-dronem-termowizja">inspekcja dachu dronem</a> oraz Świadectwo Charakterystyki Energetycznej – wpis ŚCHE nr 38909).</p>
+        <h2>Zakres przeglądów i kontroli okresowych ${escapeHtml(city.locative || city.name)}</h2>
         <ul>
-          <li>Przegląd budowlany roczny i 5-letni (art. 62 Prawa budowlanego) – 400 zł</li>
+          <li>Kontrola okresowa domu jednorodzinnego / przegląd budowlany 5-letni (art. 62 PB) – 400 zł (PDF w 3h)</li>
           <li>Kompletny pakiet 5-letni (budowlany + elektryczny + gazowy) – 900 zł</li>
-          <li><a href="/przeglad-elektryczny">Przegląd elektryczny (pomiary SEP)</a>, <a href="/przeglad-gazowy">przegląd gazowy</a>, <a href="/przeglad-wentylacyjny">przegląd wentylacji</a></li>
+          <li><a href="/przeglad-elektryczny">Przegląd elektryczny (pomiary SEP – 400 zł)</a>, <a href="/przeglad-gazowy">przegląd gazowy (250 zł)</a>, <a href="/przeglad-wentylacyjny">wentylacja anemometrem (350 zł)</a></li>
         </ul>
         ${faqsHtml}
         ${nearbyHtml}
-        <p><a href="/form">Umów przegląd domu ${escapeHtml(city.locative || city.name)}</a> lub zadzwoń: <a href="tel:+48690029414">690 029 414</a>.</p>`,
+        <p><a href="/form">Umów przegląd lub odbiór budowlany ${escapeHtml(city.locative || city.name)}</a> lub zadzwoń: <a href="tel:+48690029414">690 029 414</a>.</p>`,
     };
   });
 

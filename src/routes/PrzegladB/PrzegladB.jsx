@@ -10,8 +10,8 @@ const PrzegladB = () => {
       serviceSchemaName="Okresowe przeglądy budowlane roczne i 5-letnie – Śląsk"
       servicePriceNumber={400}
       badge="ART. 62 PRAWA BUDOWLANEGO · OCHRONA POLISY OWU"
-      title="Przegląd budowlany roczny i 5-letni"
-      lead="Kompleksowa kontrola stanu technicznego konstrukcji, dachu, elewacji i otoczenia budynku wykonywana przez inżyniera z uprawnieniami budowlanymi SLK/2122/OWOK/08. Protokół PDF z pieczęcią przesyłamy na e-mail nawet w 3 godziny (ad hoc) — pełna ochrona polisy na wypadek szkody budowlanej oraz zgodność z PINB na całym Śląsku."
+      title="Przegląd budowlany i kontrola okresowa domu jednorodzinnego (Śląsk)"
+      lead="Kompleksowa kontrola okresowa domu jednorodzinnego oraz budynków wielorodzinnych i komercyjnych (konstrukcja, dach, elewacja, otoczenie) wykonywana przez inżyniera z uprawnieniami budowlanymi SLK/2122/OWOK/08. Protokół PDF z pieczęcią przesyłamy na e-mail nawet w 3 godziny (ad hoc) — pełna ochrona polisy na wypadek szkody budowlanej oraz zgodność z PINB na całym Śląsku."
       ctaText="Umów przegląd budowlany"
       highlights={[
         "Pełny protokół z pieczęcią SLK/2122/OWOK/08 honorowany przez ubezpieczycieli (OWU) przy szkodach budowlanych i przez PINB",
@@ -26,7 +26,7 @@ const PrzegladB = () => {
         document: "Protokół PDF + wersja papierowa / wpis do KOB (c-KOB)",
         area: "Cały Śląsk (Gliwice, Katowice, Zabrze, Tychy, Rybnik i okolice)",
       }}
-      scopeTitle="Co dokładnie sprawdzamy podczas przeglądu budowlanego?"
+      scopeTitle="Co dokładnie obejmuje kontrola okresowa budynków i przegląd budowlany?"
       scopeItems={[
         {
           title: "Fundamenty, ściany nośne i konstrukcja",
@@ -94,7 +94,7 @@ const PrzegladB = () => {
       warningTitle="Szkody budowlane a ubezpieczenie — brak przeglądu = ryzyko odmowy odszkodowania (OWU)"
       warningText="Niemal każda polisa mieszkaniowa (m.in. PZU, Warta, Ergo Hestia, Allianz, Generali) zawiera w OWU wymóg utrzymywania budynku zgodnie z art. 62 Prawa budowlanego. Gdy wystąpi szkoda budowlana — np. zerwanie dachu przez wichurę, zalanie, pożar lub pęknięcie muru — likwidator szkód żąda aktualnych protokołów przeglądów. Ich brak bywa bezpośrednią podstawą do obniżenia lub całkowitej odmowy wypłaty odszkodowania, a podczas kontroli PINB skutkuje mandatem."
       warningBullets={[
-        "Ważny protokół 5-letni (400 zł) to ok. 6,60 zł miesięcznie za ochronę wypłaty odszkodowania wartego setki tysięcy złotych",
+        "Ważny protokół 5-letni (400 zł) to ok. 6,67 zł miesięcznie za ochronę wypłaty odszkodowania wartego setki tysięcy złotych",
         "Dokumentacja stanu technicznego sprzed szkody ułatwia udowodnienie odpowiedzialności ubezpieczyciela (i przy szkodach górniczych)",
         "W pakiecie 5-letnim za 900 zł załatwiasz budowlany, elektryczny i gazowy podczas jednej wizyty — z protokołem PDF nawet w 3h",
       ]}
@@ -112,8 +112,8 @@ const PrzegladB = () => {
           a: "Podpisany protokół PDF z pieczęcią inżyniera przesyłamy ad hoc na Twój adres e-mail nawet w 3 godziny od rozpoczęcia przeglądu — na życzenie przekazujemy również egzemplarz papierowy.",
         },
         {
-          q: "Czy dom jednorodzinny musi mieć przegląd budowlany co roku, czy co 5 lat?",
-          a: "Zgodnie z art. 62 Prawa budowlanego właściciel domu jednorodzinnego musi wykonać pełny przegląd budowlany i elektryczny co najmniej raz na 5 lat. Natomiast co roku w domu jednorodzinnym obowiązkowe są kontrole instalacji gazowej (jeśli występuje) oraz przewodów kominowych i wentylacyjnych.",
+          q: "Jak często wymagana jest kontrola okresowa domu jednorodzinnego (roczna czy 5-letnia)?",
+          a: "Zgodnie z art. 62 Prawa budowlanego obowiązkowa kontrola okresowa domu jednorodzinnego obejmuje pełny przegląd budowlany i elektryczny co najmniej raz na 5 lat. Natomiast co roku w domu jednorodzinnym obowiązkowe są kontrole instalacji gazowej (jeśli występuje) oraz przewodów kominowych i wentylacyjnych.",
         },
         {
           q: "Czy właściciel domu jednorodzinnego musi prowadzić Książkę Obiektu Budowlanego (KOB)?",
