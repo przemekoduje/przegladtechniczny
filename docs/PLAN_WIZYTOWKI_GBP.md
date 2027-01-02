@@ -111,8 +111,21 @@ Link do utworzenia profilu: https://business.google.com/create *(zaloguj się ko
 
 ## Krok 6. Plan na pierwsze 10 opinii 5★ (klucz do TOP 3 w Mapach Google!)
 
-Po weryfikacji wizytówki skopiuj w panelu GBP swój krótki link „Poproś o opinie” (`g.page/r/.../review`) i wysyłaj klientom **w tym samym mailu / SMS-ie, w którym dostają protokół PDF po 3 godzinach** (wtedy zadowolenie z szybkości jest najwyższe!):
+Twój wygenerowany, aktywny krótki link do zbierania opinii z panelu GBP:
+- **`https://g.page/r/CYSQyADIHJM-ECE/review`**
 
-> *Dzień dobry Panie/Pani [Imię], właśnie wysłałem podpisany protokół PDF na e-mail. Jeśli jest Pan/Pani zadowolony z przebiegu przeglądu i tempa dostarczenia dokumentu, będę bardzo wdzięczny za 2 zdania opinii w Google (pomaga mi to rozwijać lokalną praktykę inżynierską na Śląsku): [TWÓJ_LINK_DO_OPINII]. Dziękuję i pozdrawiam, mgr inż. Przemysław Rakotny.*
+Wysyłaj go klientom **w tym samym mailu / SMS-ie, w którym dostają protokół PDF po 3 godzinach** (wtedy zadowolenie z szybkości jest najwyższe!):
+
+> *Dzień dobry Panie/Pani [Imię], właśnie wysłałem podpisany protokół PDF na e-mail. Jeśli jest Pan/Pani zadowolony z przebiegu przeglądu i tempa dostarczenia dokumentu, będę bardzo wdzięczny za 2 zdania opinii w Google (pomaga mi to rozwijać lokalną praktykę inżynierską na Śląsku): https://g.page/r/CYSQyADIHJM-ECE/review . Dziękuję i pozdrawiam, mgr inż. Przemysław Rakotny.*
+
+---
+
+## Checklista poprawek po zakończeniu weryfikacji (stan ze skanu `02.01.2027`)
+*(Nie edytuj nazwy/kategorii/adresu dopóki trwa status „Przetwarzanie”; wprowadź od razu po przejściu na „Zweryfikowano”):*
+- [ ] Dodać **logo z parasolem + 4–5 prawdziwych zdjęć z terenu** (obecnie: `0` zdjęć).
+- [ ] Dodać brakujące 2 usługi: **Kompletny Pakiet 5-letni (900 zł)** oraz **Przegląd wentylacji grawitacyjnej (350 zł)** i poprawić zapis `przegląd instalacji gazowej — 250 zł` (wielka litera, bez dublowania ceny).
+- [ ] Ujednolicić godziny otwarcia ze stroną: **Pon–Pt `07:00–20:00`, Sob `08:00–15:00`** (obecnie `08:00–18:00` i zamknięte w soboty).
+- [ ] W polu Witryna dodać UTM: `https://przeglady-domu.com/?utm_source=google&utm_medium=gbp&utm_campaign=wizytowka` oraz dopisać w opisie **protokół PDF w 3h** i **ŚCHE nr 38909**.
+- [ ] Opublikować **Wpis 1 (Szkody budowlane + OWU)** i 6 pytań Q&A.
 
 *(Wskazówka: nie proś o „5 gwiazdek” wprost, tylko o szczerą opinię o przebiegu przeglądu i szybkości protokołu — gdy klienci naturalnie napiszą w opiniach słowa „przegląd budowlany”, „Gliwice/Katowice”, „protokół w 3 godziny”, Google natychmiast podbije wizytówkę w wynikach lokalnych!)*

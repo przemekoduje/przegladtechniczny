@@ -28,7 +28,7 @@ Reklamy uruchamiamy **wyłącznie w Sieci Wyszukiwania Google (Google Search)** 
 ### A. Profil płatności i konto (`ads.google.com`)
 - **Logowanie:** to samo konto Google co GA4 i GSC (`przemek.rakotny@gmail.com`).
 - **Typ konta płatności (ważne przy działalności nierejestrowanej / NDG):** wybierz **Osoba fizyczna** (bez NIP-u firmowego VAT-UE), aby uniknąć obowiązku rejestracji VAT-UE przy fakturach z Google Ireland.
-- **Kod promocyjny na start:** aktywuj ofertę powitalną Google dla nowych kont (zazwyczaj bonus w stylu „wydaj X zł, odbierz X zł w środkach reklamowych”).
+- **Kod promocyjny na start:** aktywuj ofertę powitalną Google dla nowych kont — na panelu Twojej wizytówki GBP czeka już aktywny voucher **`1 200 zł` na Google Ads** (*Odbierz środki*).
 - **Tryb tworzenia kampanii:** na pierwszym ekranie kliknij mały link **„Przełącz na tryb eksperta”** → **„Utwórz kampanię bez korzystania z podpowiedzi dotyczących celu”** → **„Sieć wyszukiwania”**.
 
 ### B. Ustawienia kampanii (NIE pomijaj żadnego!)
@@ -211,6 +211,14 @@ stacja kontroli
 rejestracyjny
 dowód rejestracyjny
 diagnostyka samochodowa
+g607
+dvgw
+kamper
+kampera
+przyczepa
+przyczepy
+kemping
+kempingowy
 kominiarz
 kominiarski
 kominiarskie
