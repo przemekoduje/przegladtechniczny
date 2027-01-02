@@ -6,6 +6,7 @@ Wszystkie plany, audyty i raporty zebrane w jednym miejscu w repozytorium Git (d
 
 | Plik | Zawartość |
 |---|---|
+| [PLAN_MATERIALOW_PATAGONIA.md](./PLAN_MATERIALOW_PATAGONIA.md) | Kompletny system komunikacji „Droga Patagonii” (teksty copy-paste: Manifest, Anty-reklama, Worn Wear, Bezpieczny sąsiad, LinkedIn c-KOB, piątki GBP + lista 6 surowych zdjęć z telefonu) oraz wykaz gotowych grafik w [`materialy-reklamowe-patagonia/`](./materialy-reklamowe-patagonia/). |
 | [PLAN_REKLAMOWY_GOOGLE_ADS.md](./PLAN_REKLAMOWY_GOOGLE_ADS.md) | Kompletny plan kampanii **Google Ads (Search)**: budżety, konfiguracja Trybu Eksperta (NDG / Osoba fizyczna), podpięcie konwersji GA4, 3 grupy reklam (nagłówki ≤ 30 zn., opisy ≤ 90 zn.), 70+ wykluczeń, rozszerzenia i plan optymalizacji. |
 | [PLAN_WIZYTOWKI_GBP.md](./PLAN_WIZYTOWKI_GBP.md) | Kompletny pakiet **Google Business Profile (Wizytówka Google)**: konfiguracja SAB (ukryty adres mieszkania), opis 738 znaków, 7 usług z cenami, 60-sekundowy scenariusz wideo weryfikacyjnego bez szyldu, 4 gotowe wpisy na pierwszy miesiąc, Q&A i szablon zbierania opinii. |
 | [PLAN_MATERIALOW_REKLAMOWYCH.md](./PLAN_MATERIALOW_REKLAMOWYCH.md) | Plan materiałów reklamowych (checklista 10 zdjęć z telefonu, 2 scenariusze filmów 9:16, specyfikacja magnesu na samochód, 3 gotowe szablony wiadomości B2B) + gotowe pliki do druku i social media w folderze [`docs/materialy-reklamowe/`](./materialy-reklamowe/). |
